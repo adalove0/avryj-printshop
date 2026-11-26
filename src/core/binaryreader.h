@@ -3,7 +3,7 @@
 
 #include <QByteArrayView>
 #include <QtEndian>
-
+#include <bit>
 #include <stdexcept>
 
 namespace printworks {
@@ -70,6 +70,17 @@ public:
             bytes(offset, 4).data());
     }
 
+    quint64 u64(qsizetype offset) const
+    {
+        return qFromLittleEndian<quint64>(
+            bytes(offset, 8).data());
+    }
+
+    double f64(qsizetype offset) const
+    {
+        return std::bit_cast<double>(u64(offset));
+    }
+    
 private:
     QByteArrayView m_data;
 };

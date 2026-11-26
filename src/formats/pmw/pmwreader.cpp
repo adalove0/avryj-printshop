@@ -10,8 +10,8 @@ namespace {
 constexpr auto Signature = "PrintMaster Gold Document";
 
 constexpr qsizetype SizeOffset = 0x29;
-constexpr qsizetype IndexPointers[] = {0x47, 0x4B};
-
+constexpr qsizetype IndexPointerOffset = 0x47;
+constexpr qsizetype MaxIndexes = 16;
 constexpr qsizetype IndexEntries = 64;
 constexpr qsizetype IndexEntrySize = 6;
 constexpr qsizetype RecordHeaderSize = 8;
@@ -43,14 +43,37 @@ PmwDocument PmwReader::parse(const QByteArray &stream)
     document.rawData = stream;
     document.declaredSize = reader.u32(SizeOffset);
 
-    for (const auto pointer : IndexPointers)
+    for (qsizetype slot = 0; slot < MaxIndexes; ++slot)
     {
+        const auto pointer =
+            IndexPointerOffset + slot * sizeof(quint32);
+
         PmwIndex index;
         index.offset = reader.u32(pointer);
 
         if (index.offset == 0)
             continue;
 
+        if (index.offset < RecordHeaderSize)
+            throw std::runtime_error(
+                "Invalid PMW index offset");
+
+        const qsizetype header =
+            index.offset - RecordHeaderSize;
+
+        const auto marker = reader.u8(header);
+        const auto size = reader.u24(header + 1);
+        const auto id = reader.u32(header + 4);
+
+        if (marker != 3 ||
+            size != IndexEntries * IndexEntrySize ||
+            id != slot)
+        {
+            throw std::runtime_error(
+                "Invalid PMW index header");
+        }
+
+        // Existing index parsing continues here.
         reader.bytes(
             index.offset,
             IndexEntries * IndexEntrySize

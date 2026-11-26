@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.21)
 
 project(Printworks
@@ -6,7 +5,7 @@ project(Printworks
     LANGUAGES CXX
 )
 
-# compiler configuration
+# Compiler configuration
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,7 +18,7 @@ set(CMAKE_AUTORCC ON)
 
 add_compile_definitions(QT_NO_KEYWORDS)
 
-# dependencies
+# Dependencies
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS
     Core
@@ -33,17 +32,27 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GSF REQUIRED IMPORTED_TARGET libgsf-1)
 
-# core library
+# Core library
 
 add_library(printworks_core STATIC
+    # Public headers
     include/printworks/compoundfile.h
     include/printworks/pmwreader.h
+    include/printworks/pmwarrayreader.h
+    include/printworks/pmwscenereader.h
+    include/printworks/pmwpreviewrenderer.h
 
+    # Core utilities
     src/core/library.cpp
     src/core/compoundfile.cpp
     src/core/binaryreader.h
 
+    # PMW format support
     src/formats/pmw/pmwreader.cpp
+    src/formats/pmw/pmwarrayreader.cpp
+    src/formats/pmw/pmwscenereader.cpp
+    src/formats/pmw/pmwpreviewrenderer.cpp
+    src/formats/pmw/pmwimage.h
 )
 
 target_include_directories(printworks_core PUBLIC
@@ -58,7 +67,7 @@ target_link_libraries(printworks_core
         PkgConfig::GSF
 )
 
-# export library
+# Export library
 
 add_library(printworks_export INTERFACE)
 
@@ -67,7 +76,7 @@ target_link_libraries(printworks_export INTERFACE
     Qt6::Svg
 )
 
-# printing library
+# Printing library
 
 add_library(printworks_print INTERFACE)
 
@@ -76,10 +85,11 @@ target_link_libraries(printworks_print INTERFACE
     Qt6::PrintSupport
 )
 
-# desktop application
+# Desktop application
 
 add_executable(printworks
     apps/desktop/main.cpp
+    apps/desktop/previewwidget.h
 )
 
 target_link_libraries(printworks PRIVATE
@@ -89,7 +99,7 @@ target_link_libraries(printworks PRIVATE
     Qt6::Widgets
 )
 
-# command-line application
+# Command-line application
 
 add_executable(printworks-cli
     apps/cli/main.cpp
@@ -99,6 +109,6 @@ target_link_libraries(printworks-cli PRIVATE
     printworks_core
 )
 
-# testing
+# Testing
 
 include(CTest)
