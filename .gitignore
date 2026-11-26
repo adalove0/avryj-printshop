@@ -1,0 +1,8 @@
+/build/
+/.cache/
+/CMakeUserPresets.json
+/compile_commands.json
+*.user
+*.user.*
+__pycache__/
+.venv/
