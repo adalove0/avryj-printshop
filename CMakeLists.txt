@@ -59,6 +59,7 @@ add_library(printworks_core STATIC
     src/formats/pmw/pmwtext.cpp
     src/formats/pmw/pmwgraphics.cpp
     src/formats/pmw/pmwrender_p.h
+    src/formats/pmw/pmwwarp_p.h
     src/formats/pmw/pmwtextrenderer.cpp
     src/formats/pmw/pmwgraphicrenderer.cpp
 )

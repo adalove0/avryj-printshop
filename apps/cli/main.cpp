@@ -210,6 +210,9 @@ static void inspectScene(
                     object.formattingArrayId, 16)
                 << '\n';
 
+            if (object.textWarpId)
+                out << "  Text warp: " << object.textWarpName << " (record 0x"
+                    << QString::number(object.textWarpId,16) << ")\n";
             out << "  Text length: "
                 << object.text.size() << '\n';
 
@@ -243,6 +246,9 @@ static void inspectScene(
             out << "  Headline: " << object.headlineText << " (" << object.headlineFont << ")\n"
                 << "  Gradient stops: " << object.headlineGradientStops.size() << '\n'
                 << "  Warp kind: " << object.headlineWarpKind << '\n'
+                << "  Warp preset: " << object.headlineWarpPreset << '\n'
+                << "  Font style fields: " << object.headlineWeightRaw << "/" << object.headlineSlantRaw << '\n'
+                << "  Stroke fields: " << object.headlineStrokeKind << "/" << object.headlineStrokeWidthRaw << '\n'
                 << "  Gradient angle (candidate radians): " << object.headlineGradientAngle << '\n';
             for (const auto &stop : object.headlineGradientStops)
                 out << "    " << stop.first << " " << stop.second.name() << '\n';
@@ -485,7 +491,7 @@ int main(int argc, char *argv[])
     {
         const auto document =
             printworks::PmwReader::read(args[1]);
-    
+
         if (needsGui) {
             using namespace printworks;
             const auto scene = PmwSceneReader::read(document);

@@ -55,3 +55,18 @@ media, original software and fonts.
   checked on actual hardware. There is no silent fit-to-page behavior.
 - This is an engineering preview, not a production-hardened reader for hostile
   files. No proprietary installation files or bundled fonts are distributed.
+
+## Second comparison update
+
+The supplied v2 exports show correct stacking and compound-mask composition,
+and the missing-family warnings have cleared. The primary remaining visible
+errors are text warping, stroke appearance, and headline face selection.
+Decode the two named text deformation records; add an approximate vector
+arch renderer and preserve raw data. Decode candidate headline style and
+stroke fields; render candidate outline modes, request synthesized styled
+faces, and expose raw fields and unsupported warp IDs in diagnostics.
+The original curve control-point algorithm, headline preset 59 and secondary
+appearance blocks are unresolved. The CONSUME background is still upright;
+no italic attribute has been established for that text. The synthetic arch
+test is added but not executed here; Qt/libgsf development packages remain
+unavailable. No font files or user artwork are bundled.

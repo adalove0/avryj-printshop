@@ -46,10 +46,15 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
     const auto text = head.bytes(textStart,textLength);
     object.headlineText = QString::fromLatin1(text.data(),text.size());
     if (length-end >= 0x4a) {
+        object.headlineWeightRaw = head.u16(end+2);
+        object.headlineSlantRaw = head.u16(end+4);
         object.headlineWarpKind = head.u16(end+0x26);
+        object.headlineWarpPreset = head.u16(end+0x28);
+        qsizetype strokeOffset = -1;
         const auto fillKind = head.u32(end+0x40);
         if (fillKind == 1) {
             object.headlineColor = QColor::fromRgba64(head.u16(end+0x44),head.u16(end+0x46),head.u16(end+0x48),65535);
+            strokeOffset = end+0x4a;
         } else if (fillKind == 2 && textStart-end >= 0x94) {
             // Observed linear multistop fill structure, same 14-byte
             // stop encoding as Path gradients. Other gradient types
@@ -70,7 +75,17 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
                     stops.append({position,QColor::fromRgba64(head.u16(o),head.u16(o+2),head.u16(o+4),65535)});
                 }
                 object.headlineGradientStops=stops;
+                if (!stops.isEmpty()) strokeOffset = end+0x94+14*qsizetype(count);
             }
+        }
+        // Candidate stroke block immediately after the fill (solid or
+        // observed multistop gradient). The physical width is unresolved.
+        if (strokeOffset >= 0 && strokeOffset <= textStart-10) {
+            object.headlineStrokeKind = head.u16(strokeOffset);
+            object.headlineStrokeWidthRaw = head.u16(strokeOffset+2);
+            object.headlineStrokeColor = QColor::fromRgba64(
+                head.u16(strokeOffset+4), head.u16(strokeOffset+6),
+                head.u16(strokeOffset+8), 65535);
         }
     }
 }

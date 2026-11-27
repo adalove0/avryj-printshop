@@ -1,4 +1,8 @@
 #include "pmwrender_p.h"
+#include "pmwwarp_p.h"
+#include <QGlyphRun>
+#include <QRawFont>
+#include <QTransform>
 #include <QFont>
 #include <QFontDatabase>
 #include <QPen>
@@ -173,6 +177,49 @@ void paintText(
 
             layout.endLayout();
 
+            const bool archUp = object.textWarpName == QStringLiteral("Arch Up");
+            const bool archDown = object.textWarpName == QStringLiteral("Arch Down");
+            // In the observed warped titles each drawable fragment has a
+            // single uniform format. Mixed-format warps still use flat text.
+            if ((archUp || archDown) && formats.size() == 1 && kind == 0 &&
+                !formats.first().format.fontUnderline()) {
+                const double actual = shapedLine.horizontalAdvance();
+                const double candidate = actual > 0 ? fragment.advance / actual : 1.0;
+                const double fit = std::isfinite(candidate) && candidate >= 0.02 &&
+                    candidate <= 50.0 ? candidate : 1.0;
+                QPainterPath glyphs;
+                glyphs.setFillRule(Qt::WindingFill);
+                bool complete = true;
+                for (const auto &run : layout.glyphRuns()) {
+                    const auto font = run.rawFont();
+                    const auto indexes = run.glyphIndexes();
+                    const auto positions = run.positions();
+                    if (!font.isValid() || indexes.size() != positions.size()) {
+                        complete = false; break;
+                    }
+                    for (qsizetype i=0;i<indexes.size();++i) {
+                        QTransform move;
+                        move.translate(positions[i].x(),positions[i].y()-shapedLine.ascent());
+                        glyphs.addPath(move.map(font.pathForGlyph(indexes[i])));
+                    }
+                }
+                if (complete && !glyphs.isEmpty()) {
+                    QTransform place;
+                    place.translate(object.bounds.left()+fragment.x,
+                                    object.bounds.top()+line.baseline);
+                    place.scale(fit,1.0);
+                    glyphs = archPath(place.map(glyphs),object.bounds,archUp,0.30);
+                    const auto format = formats.first().format;
+                    painter.fillPath(glyphs,format.foreground());
+                    auto pen = format.textOutline();
+                    if (format.hasProperty(QTextFormat::TextOutline) &&
+                        pen.style() != Qt::NoPen && pen.widthF() > 0) {
+                        pen.setWidthF(pen.widthF()*object.textScaleY);
+                        painter.strokePath(glyphs,pen);
+                    }
+                    continue;
+                }
+            }
             painter.save();
 
             painter.translate(

@@ -125,6 +125,17 @@ def inspect(raw):
             counts['paths']+=1; counts['gradients']+=check_path(v)
         if t==0x22 and v[0x7c:0x85]==b'Headline\0':
             check_headline(v); counts['headlines']+=1
+            e=len(v)-128+64; start=0x78+u32(v,e+12)
+            q=v[start:start+u32(v,e+16)]; tail=q[0x3c+u32(q,0x38):]
+            assert len(tail)>=0x4a
+            weight,slant=u16(tail,2),u16(tail,4)
+            if (weight,slant)!=(0,0): counts['styled_headlines']+=1
+            if u16(tail,0x26): counts['warped_headlines']+=1
+            fill=u32(tail,0x40)
+            off=0x4a if fill==1 else (0x94+14*u32(tail,0x90) if fill==2 else None)
+            if off is not None:
+                assert off+10<=len(tail)
+                counts['headline_stroke_blocks']+=1
         if t==0x22 and v[0x78:0x7c]==b'DIPL':
             d=len(v)-256; e=d+32; assert v[e:e+4]==b'WEIV'
             start=0x78+u32(v,e+12); a,b_,c,d_=s.unpack_from('<4f',v,start+0x3d8)
@@ -132,6 +143,12 @@ def inspect(raw):
             if a*d_-b_*c<0: counts['reflected_images']+=1
     for id,layout,res,text,f,p,l,fr in texts(r):
         counts['text_layouts']+=1; counts['paragraphs']+=len(p)
+        if len(layout)>=0x70 and u32(layout,0x6c):
+            typ,warp=r[u32(layout,0x6c)]; assert typ==0x0e and len(warp)>=0x90
+            length=u16(warp,0x8e); assert 0<length<=len(warp)-0x90
+            name=warp[0x90:0x90+length].rstrip(b'\0').decode('latin1')
+            assert name
+            counts['text_warp_references']+=1
         text_units=len(text.encode('utf-16le'))//2
         assert sum(u32(x,0) for x in p)==sum(u32(x,0) for x in l)==text_units
         cursor=0

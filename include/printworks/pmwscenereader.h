@@ -155,6 +155,9 @@ struct PmwSceneObject
 
     QByteArray formattingData;
     double textScaleY = 1.0; // candidate resource-level font scale
+    quint32 textWarpId = 0;
+    QString textWarpName;
+    QByteArray textWarpData;
 
     // Embedded raster image, if present.
     quint32 imageMetadataId = 0;
@@ -172,6 +175,12 @@ struct PmwSceneObject
     QColor headlineColor = Qt::black;
     QGradientStops headlineGradientStops;
     quint16 headlineWarpKind = 0;
+    quint16 headlineWarpPreset = 0;
+    quint16 headlineWeightRaw = 0;
+    quint16 headlineSlantRaw = 0;
+    quint16 headlineStrokeKind = 0;
+    quint16 headlineStrokeWidthRaw = 0;
+    QColor headlineStrokeColor;
     double headlineGradientAngle = 0.0; // candidate radians, Y-up
     qsizetype groupDepth = 0;
 

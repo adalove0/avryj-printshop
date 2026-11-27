@@ -103,6 +103,10 @@ void paintGraphic(
         // Approximation: fit an ordinary shaped glyph outline to the box.
         // Original headline warp and effects remain unresolved.
         QFont font(object.headlineFont);
+        // Observed (1,2) on both styled headlines; this interpretation
+        // is provisional, based on the reference artwork. Qt may synthesize.
+        if (object.headlineWeightRaw == 1) font.setWeight(QFont::DemiBold);
+        if (object.headlineSlantRaw == 2) font.setItalic(true);
         font.setPixelSize(1000);
         QPainterPath glyphs;
         glyphs.addText(QPointF(),font,object.headlineText);
@@ -128,6 +132,17 @@ void paintGraphic(
                                          center+half*direction);
                 gradient.setStops(object.headlineGradientStops);
                 painter.fillPath(glyphs,QBrush(gradient));
+            }
+            // Candidate outline modes: plain=1, outlined=4, SO COOL=2,
+            // CONSUME=17. Approximate widths in object coordinates only.
+            if (object.headlineStrokeColor.isValid() &&
+                (object.headlineStrokeKind == 2 || object.headlineStrokeKind == 4 ||
+                 object.headlineStrokeKind == 17)) {
+                const double fraction = object.headlineStrokeKind == 17 ? 0.008 :
+                    0.012 * qBound(1, int(object.headlineStrokeWidthRaw), 6);
+                QPen pen(object.headlineStrokeColor, object.bounds.height()*fraction);
+                pen.setJoinStyle(Qt::RoundJoin);
+                painter.strokePath(glyphs,pen);
             }
             painter.restore();
             return;

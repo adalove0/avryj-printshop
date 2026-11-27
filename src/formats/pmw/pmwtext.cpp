@@ -142,6 +142,13 @@ static void applyTextAttribute(
         break;
 
     case PmwAttribute::TextOutlineColor:
+        // All-ones occurs in both outlined cigarette titles. Treat it
+        // as an unresolved/default color, rather than decoding it as white.
+        // The reference render shows a dark outline; black is provisional.
+        if (entry.value == 0xffffffffu) {
+            style.outlineColor = Qt::black;
+            break;
+        }
         style.outlineColor = QColor(
             255 - ((entry.value >> 16) & 0xff),
             255 - ((entry.value >> 8) & 0xff),
@@ -526,6 +533,26 @@ void decodeText(
     );
 
     BinaryReader layoutReader(layout.payload);
+
+    // Named deformation records (observed Arch Up / Arch Down).
+    // Keep the original payload; only the preset name is resolved here.
+    if (layoutReader.size() >= 0x70) {
+        object.textWarpId = layoutReader.u32(0x6c);
+        if (object.textWarpId) {
+            const auto &warp = requireRecord(document, object.textWarpId, 0x0e);
+            object.textWarpData = warp.payload;
+            const BinaryReader w(warp.payload);
+            if (w.size() >= 0x90) {
+                const auto size = w.u16(0x8e);
+                if (size > 0 && size <= w.size() - 0x90) {
+                    const auto name = w.bytes(0x90, size);
+                    object.textWarpName = QString::fromLatin1(name.data(), name.size());
+                    const auto zero = object.textWarpName.indexOf(QChar(u'\0'));
+                    if (zero >= 0) object.textWarpName.truncate(zero);
+                }
+            }
+        }
+    }
 
     object.textResourceId =
         layoutReader.u32(0x02);

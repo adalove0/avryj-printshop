@@ -162,6 +162,9 @@ PmwScene PmwSceneReader::read(
                 object.recordId = objectReader.u32(0xe0);
                 if (object.type == PmwObjectType::Text) {
                     decodeText(document,object);
+                    if (object.textWarpId)
+                        scene.warnings << QString("Text deformation is provisional: %1 (record %2)")
+                            .arg(object.textWarpName).arg(object.textWarpId);
                     if (object.textScaleY != 1.0)
                         scene.warnings << "Fitted text scaling is provisional";
                     for (const auto &span : object.textSpans) {
@@ -179,6 +182,8 @@ PmwScene PmwSceneReader::read(
                         scene.warnings << QString("Unsupported graphic record %1").arg(object.recordId);
                     if (!object.graphicDecodeWarning.isEmpty()) scene.warnings << object.graphicDecodeWarning;
                     if (object.isMetafile) scene.warnings << "WMF polygon mapping, strokes and PMW crop/transform semantics are provisional";
+                    if (object.headlineWarpKind != 0)
+                        scene.warnings << QString("Headline warp preset %1 is not rendered").arg(object.headlineWarpPreset);
                     if (!object.headlineGradientStops.isEmpty()) scene.warnings << "Headline gradient direction/interpolation is provisional";
                     if (!object.image.isNull()) scene.warnings << "Raster crop/transform semantics are provisional";
                     if (objectReader.u32(0x60) != 0)

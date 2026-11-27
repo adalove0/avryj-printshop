@@ -290,3 +290,29 @@ candidate enable), 0x12 (=786 or 491, candidate 16.16-inch width), and 0x14
 candidate at font-end+0x4e is float -0 in CONSUME and pi/4 in SO COOL.
 The gradient is applied in object coordinates rather than anisotropically
 scaled glyph coordinates. Angle convention and extent are provisional.
+
+### Second reference comparison: text deformation and headline styles
+
+The two fitted red titles reference type 0x0e records from their text layout
+(type 0x1f) at +0x6c, with name length u16 at +0x8e of the deformation record
+and Latin-1 name at +0x90. The observed names are `Arch Up` and `Arch Down`.
+Their raw control data is preserved. A provisional parabolic envelope uses
+30% of the object height for vertical deformation; this is a visual model,
+not a decoded original curve. The current implementation uses shaped glyph
+outlines for uniform, non-underlined fragments; other formatting stays flat.
+The outline color value 0xffffffff is treated as an unresolved/default color
+and rendered black provisionally rather than white, based on the reference.
+The outline width is scaled with the fitted text on the warped path branch.
+
+Headline fields relative to the font-name end: +0x02 and +0x04 are u16 candidate
+weight and slant fields (1/2 for CONSUME and SO COOL, 0/0 in the plain controlled
+specimens). Request demi-bold and italic for 1/2; the exact mapping and face
+availability remain unverified. +0x28 is a candidate warp preset ID (59 for
+SO COOL, 64 for controlled curved headline, 70 for accidental wordart).
+No headline warp geometry is inferred solely from these IDs.
+A candidate stroke block starts at +0x4a after a solid fill, or at
++0x94 + 14*stopCount after the observed gradient. It contains two u16 fields
+and RGB16 color. Plain headline: 1/1; outline fixture: 4/3, white;
+SO COOL: 2/3, black; CONSUME: 17/0, black. The renderer approximates outlines
+for 2, 4, and 17 with object-relative width; exact units and semantics remain
+unknown. Other effects, including second gradient blocks, are not decoded.

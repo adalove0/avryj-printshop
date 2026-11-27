@@ -2,6 +2,7 @@
 #include <printworks/pmwreader.h>
 #include <printworks/pmwscenereader.h>
 #include "../../src/formats/pmw/pmwwmf.h"
+#include "../../src/formats/pmw/pmwwarp_p.h"
 #include <QGuiApplication>
 #include <QTemporaryDir>
 #include <QFile>
@@ -36,6 +37,19 @@ void syntheticWmf() {
     try { pmw_detail::decodeWmf(data.chopped(1),target); }
     catch (const std::exception &) { rejected=true; }
     check(rejected,"Truncated WMF must fail");
+}
+void syntheticArch() {
+    QPainterPath source;
+    source.setFillRule(Qt::OddEvenFill);
+    source.addRect(QRectF(0,0,1000,1000));
+    source.addRect(QRectF(400,400,200,200));
+    const auto up = pmw_detail::archPath(source,QRectF(0,0,1000,1000),true,0.30);
+    const auto down = pmw_detail::archPath(source,QRectF(0,0,1000,1000),false,0.30);
+    check(up.contains(QPointF(500,50)),"Arch Up lifts center");
+    check(!up.contains(QPointF(10,50)),"Arch Up lowers edge relative to center");
+    check(down.contains(QPointF(10,50)),"Arch Down lifts edge");
+    check(!down.contains(QPointF(500,50)),"Arch Down lowers center");
+    check(!up.contains(QPointF(500,350)),"Arch retains interior hole");
 }
 void syntheticComposition() {
     PmwScene scene;
@@ -136,6 +150,7 @@ int main(int argc,char **argv) {
         if (app.arguments().size()>1) return corpus(app.arguments().at(1));
         syntheticWmf();
         syntheticComposition();
+        syntheticArch();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }
