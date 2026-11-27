@@ -3,6 +3,11 @@
 #include <QPainterPath>
 #include <QFont>
 #include <QPen>
+#include <QTextLayout>
+#include <QTextCharFormat>
+#include <QTextOption>
+#include <QtMath>
+#include <cmath>
 
 #include <algorithm>
 
@@ -10,81 +15,164 @@ namespace {
 
 using namespace printworks;
 
+
+QTextCharFormat makeTextFormat(
+    const PmwTextStyle &style)
+{
+    QFont font(style.fontFamily);
+
+    const double size =
+        style.pointSize * 25.0;
+
+    // Prevent malformed documents from requesting
+    // absurdly large font allocations.
+    const int pixelSize =
+        std::isfinite(size)
+            ? qRound(std::clamp(
+                  size, 1.0, 16384.0))
+            : 900;
+
+    font.setPixelSize(pixelSize);
+
+    font.setBold(style.bold);
+    font.setItalic(style.italic);
+    font.setUnderline(style.underline);
+
+    QTextCharFormat format;
+
+    format.setFont(font);
+
+    format.setProperty(
+        QTextFormat::FontPixelSize,
+        pixelSize
+    );
+
+    format.setForeground(style.color);
+
+    return format;
+}
+
 void paintText(
     QPainter &painter,
     const PmwSceneObject &object,
-    const QSizeF &pageSize)
+    const QSizeF & /*pageSize*/)
 {
-    if (object.text.isEmpty())
-        return;
-
-    QFont font;
-
-    painter.setPen(Qt::black);
-
-    // For single characters, fit the glyph into
-    // the object bounds as a diagnostic preview.
-
-    if (object.text.size() == 1)
+    for (const auto &line : object.lines)
     {
-        font.setPixelSize(1000);
+        for (const auto &fragment :
+             line.fragments)
+        {
+            if (fragment.characterCount == 0)
+                continue;
 
-        QPainterPath path;
+            // Only the observed drawable text
+            // and whitespace fragment kinds.
+            const auto kind =
+                fragment.kind & 0xffff;
 
-        path.addText(
-            QPointF(0, 0),
-            font,
-            object.text
-        );
+            if (kind != 0 && kind != 1)
+                continue;
 
-        const QRectF glyphBounds =
-            path.boundingRect();
+            const qsizetype start =
+                fragment.textOffset;
 
-        if (glyphBounds.isEmpty())
-            return;
+            const qsizetype end =
+                start + fragment.characterCount;
 
-        const double scale = 0.8 * std::min(
-            object.bounds.width()
-                / glyphBounds.width(),
-            object.bounds.height()
-                / glyphBounds.height()
-        );
+            const QString text =
+                object.text.mid(
+                    start,
+                    fragment.characterCount
+                );
 
-        painter.save();
+            if (text.isEmpty())
+                continue;
 
-        painter.translate(
-            object.bounds.center());
+            QList<QTextLayout::FormatRange> formats;
 
-        painter.scale(scale, scale);
+            for (const auto &span :
+                 object.textSpans)
+            {
+                const qsizetype spanEnd =
+                    span.textOffset +
+                    span.characterCount;
 
-        painter.translate(
-            -glyphBounds.center());
+                const qsizetype overlapStart =
+                    std::max(
+                        start,
+                        span.textOffset
+                    );
 
-        painter.fillPath(path, Qt::black);
+                const qsizetype overlapEnd =
+                    std::min(end, spanEnd);
 
-        painter.restore();
+                if (overlapStart >= overlapEnd)
+                    continue;
 
-        return;
+                QTextLayout::FormatRange range;
+
+                range.start =
+                    int(overlapStart - start);
+
+                range.length =
+                    int(overlapEnd - overlapStart);
+
+                range.format =
+                    makeTextFormat(span.style);
+
+                formats.append(range);
+            }
+
+            QFont baseFont;
+            baseFont.setPixelSize(900);
+
+            QTextLayout layout(text, baseFont);
+
+            QTextOption option;
+            option.setWrapMode(
+                QTextOption::NoWrap
+            );
+
+            layout.setTextOption(option);
+            layout.setFormats(formats);
+
+            layout.beginLayout();
+
+            QTextLine shapedLine =
+                layout.createLine();
+
+            if (!shapedLine.isValid())
+            {
+                layout.endLayout();
+                continue;
+            }
+
+            shapedLine.setPosition(
+                QPointF(0, 0)
+            );
+
+            layout.endLayout();
+
+            painter.save();
+
+            painter.translate(
+                object.bounds.left() +
+                    fragment.x,
+                object.bounds.top() +
+                    line.baseline
+            );
+
+            layout.draw(
+                &painter,
+                QPointF(
+                    0,
+                    -shapedLine.ascent()
+                )
+            );
+
+            painter.restore();
+        }
     }
-
-    // Temporary typography for longer text.
-    // Replace this with decoded PMW formatting
-    // and layout information later.
-
-    font.setPixelSize(
-        std::max(
-            1,
-            qRound(pageSize.width() / 36.0)
-        )
-    );
-
-    painter.setFont(font);
-
-    painter.drawText(
-        object.bounds,
-        Qt::AlignCenter | Qt::TextWordWrap,
-        object.text
-    );
 }
 
 void paintGraphicPlaceholder(
@@ -111,28 +199,66 @@ void paintGraphicPlaceholder(
     );
 }
 
+
 void paintGraphic(
     QPainter &painter,
     const PmwSceneObject &object)
 {
-    if (object.image.isNull())
+    if (!object.vectorPath.isEmpty())
     {
-        paintGraphicPlaceholder(
-            painter,
-            object
+        if (!object.vectorAppearanceSupported)
+        {
+            // Show the actual geometry even when
+            // its appearance is not yet supported.
+            QPen diagnosticPen(Qt::gray);
+
+            diagnosticPen.setCosmetic(true);
+            diagnosticPen.setStyle(Qt::DashLine);
+
+            painter.setPen(diagnosticPen);
+            painter.setBrush(Qt::NoBrush);
+
+            painter.drawPath(object.vectorPath);
+
+            return;
+        }
+
+        painter.setPen(object.vectorStroke);
+
+        if (object.vectorFill.isValid())
+        {
+            painter.setBrush(
+                QBrush(object.vectorFill)
+            );
+        }
+        else
+        {
+            painter.setBrush(Qt::NoBrush);
+        }
+
+        painter.drawPath(object.vectorPath);
+
+        return;
+    }
+
+    if (!object.image.isNull())
+    {
+        painter.setRenderHint(
+            QPainter::SmoothPixmapTransform,
+            true
+        );
+
+        painter.drawImage(
+            object.bounds,
+            object.image
         );
 
         return;
     }
 
-    painter.setRenderHint(
-        QPainter::SmoothPixmapTransform,
-        true
-    );
-
-    painter.drawImage(
-        object.bounds,
-        object.image
+    paintGraphicPlaceholder(
+        painter,
+        object
     );
 }
 

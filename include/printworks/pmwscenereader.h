@@ -2,8 +2,12 @@
 
 #include <printworks/pmwreader.h>
 #include <QImage>
+#include <QMarginsF>
+#include <QPainterPath>
+#include <QPen>
 #include <QRectF>
 #include <QSizeF>
+#include <QColor>
 
 namespace printworks {
 
@@ -11,6 +15,105 @@ enum class PmwObjectType : quint16
 {
     Text = 0x000e,
     Graphic = 0x0016
+};
+
+struct PmwTextFragment
+{
+    qsizetype textOffset = 0;
+    quint32 characterCount = 0;
+    quint32 kind = 0;
+
+    qint32 x = 0;
+    qint32 advance = 0;
+
+    qint32 metric1 = 0;
+    qint32 metric2 = 0;
+    qint32 metric3 = 0;
+    qint32 metric4 = 0;
+};
+
+struct PmwTextLine
+{
+    qsizetype textOffset = 0;
+    quint32 characterCount = 0;
+
+    qint32 baseline = 0;
+    qint32 metric1 = 0;
+    qint32 metric2 = 0;
+
+    qint32 left = 0;
+    qint32 width = 0;
+
+    QList<PmwTextFragment> fragments;
+};
+
+enum class PmwAttribute : quint16
+{
+    FontFamily       = 0x0000,
+    FontSize         = 0x0002,
+
+    Bold             = 0x0008,
+    Italic           = 0x0009,
+    Underline        = 0x000a,
+
+    TextColor        = 0x000f,
+
+    Alignment        = 0x1000,
+    LineSpacing      = 0x1002,
+    ParagraphSpaceAfter = 0x1007
+};
+
+struct PmwFormatEntry
+{
+    quint32 index = 0;
+
+    quint32 spanLength = 0;
+    quint32 nextIndex = 0;
+
+    quint16 attribute = 0;
+    quint16 unknown = 0;
+
+    quint32 value = 0;
+    quint32 auxiliaryValue = 0;
+};
+
+struct PmwTextStyle
+{
+    QString fontFamily;
+
+    double pointSize = 36.0;
+
+    QColor color = Qt::black;
+
+    bool bold = false;
+    bool italic = false;
+    bool underline = false;
+};
+
+struct PmwTextSpan
+{
+    qsizetype textOffset = 0;
+    qsizetype characterCount = 0;
+
+    PmwTextStyle style;
+};
+
+struct PmwTextParagraph
+{
+    qsizetype textOffset = 0;
+    quint32 characterCount = 0;
+
+    quint32 styleId = 0;
+    quint32 defaultFontId = 0;
+
+    quint32 initialSpanLength = 0;
+    quint32 initialFormattingRoot = 0;
+    quint32 localFormattingRoot = 0;
+
+    QList<PmwFormatEntry> initialFormatting;
+    QList<PmwFormatEntry> localFormatting;
+
+    QByteArray rawData;
 };
 
 struct PmwSceneObject
@@ -30,6 +133,11 @@ struct PmwSceneObject
     quint32 formattingArrayId = 0;
 
     QString text;
+    QList<PmwTextParagraph> paragraphs;
+    QList<PmwTextLine> lines;
+    QList<PmwTextSpan> textSpans;
+
+    QByteArray formattingData;
 
     // Embedded raster image, if present.
     quint32 imageMetadataId = 0;
@@ -37,17 +145,43 @@ struct PmwSceneObject
 
     QImage image;
 
+    // Decoded vector graphic.
+    QPainterPath vectorPath;
+    QColor vectorFill;
+    QPen vectorStroke{Qt::NoPen};
+
+    quint32 vectorFillKind = 0;
+    quint16 vectorStrokeKind = 0;
+    quint16 vectorStrokeWidthRaw = 0;
+
+    bool vectorAppearanceSupported = true;
+
     QByteArray rawData;
     
     double rotationDegrees() const;
 };
 
+inline constexpr double PmwUnitsPerInch = 1800.0;
+inline constexpr double PmwMmPerUnit =
+    25.4 / PmwUnitsPerInch;
+
 struct PmwScene
 {
+    // Usable artwork canvas in native units.
     QSizeF pageSize;
 
-    QList<PmwSceneObject> objects;
+    // Physical paper geometry.
+    QSizeF paperSizeMm;
+    QMarginsF marginsMm;
 
+    bool landscape = false;
+
+    QSizeF canvasSizeMm() const
+    {
+        return pageSize * PmwMmPerUnit;
+    }
+
+    QList<PmwSceneObject> objects;
     QList<quint16> unhandledTypes;
 
     QByteArray trailingData;

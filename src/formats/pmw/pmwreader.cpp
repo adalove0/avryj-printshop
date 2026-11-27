@@ -3,6 +3,7 @@
 
 #include "../../core/binaryreader.h"
 
+#include <stdexcept>
 #include <utility>
 
 namespace {
@@ -10,8 +11,11 @@ namespace {
 constexpr auto Signature = "PrintMaster Gold Document";
 
 constexpr qsizetype SizeOffset = 0x29;
-constexpr qsizetype IndexPointerOffset = 0x47;
+constexpr qsizetype IndexDirectoryPointerOffset = 0x37;
+constexpr qsizetype IndexDirectoryPrefixSize = 4;
 constexpr qsizetype MaxIndexes = 16;
+constexpr qsizetype IndexDirectorySize =
+    IndexDirectoryPrefixSize + MaxIndexes * sizeof(quint32);
 constexpr qsizetype IndexEntries = 64;
 constexpr qsizetype IndexEntrySize = 6;
 constexpr qsizetype RecordHeaderSize = 8;
@@ -43,10 +47,30 @@ PmwDocument PmwReader::parse(const QByteArray &stream)
     document.rawData = stream;
     document.declaredSize = reader.u32(SizeOffset);
 
+    const qsizetype directoryOffset =
+        reader.u32(IndexDirectoryPointerOffset);
+
+    if (directoryOffset < RecordHeaderSize)
+        throw std::runtime_error(
+            "Invalid PMW index directory offset");
+
+    reader.bytes(directoryOffset, IndexDirectorySize);
+
+    const qsizetype directoryHeader =
+        directoryOffset - RecordHeaderSize;
+
+    if (reader.u8(directoryHeader) != 4 ||
+        reader.u24(directoryHeader + 1) != IndexDirectorySize)
+    {
+        throw std::runtime_error(
+            "Invalid PMW index directory header");
+    }
+
     for (qsizetype slot = 0; slot < MaxIndexes; ++slot)
     {
         const auto pointer =
-            IndexPointerOffset + slot * sizeof(quint32);
+            directoryOffset + IndexDirectoryPrefixSize +
+            slot * sizeof(quint32);
 
         PmwIndex index;
         index.offset = reader.u32(pointer);
@@ -73,7 +97,6 @@ PmwDocument PmwReader::parse(const QByteArray &stream)
                 "Invalid PMW index header");
         }
 
-        // Existing index parsing continues here.
         reader.bytes(
             index.offset,
             IndexEntries * IndexEntrySize

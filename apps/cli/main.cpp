@@ -135,6 +135,26 @@ static void inspectScene(
         << scene.pageSize.height()
         << " (native units)\n";
 
+    out << "Paper: "
+        << scene.paperSizeMm.width() << " x "
+        << scene.paperSizeMm.height() << " mm\n";
+
+    out << "Canvas: "
+        << scene.canvasSizeMm().width() << " x "
+        << scene.canvasSizeMm().height() << " mm\n";
+
+    out << "Margins (L/T/R/B): "
+        << scene.marginsMm.left() << " / "
+        << scene.marginsMm.top() << " / "
+        << scene.marginsMm.right() << " / "
+        << scene.marginsMm.bottom() << " mm\n";
+
+    out << "Orientation: "
+        << (scene.landscape
+            ? "landscape"
+            : "portrait")
+        << '\n';
+
     out << "Objects: "
         << scene.objects.size() << "\n\n";
 
@@ -207,6 +227,35 @@ static void inspectScene(
             }
             else
             {
+                if (!object.vectorPath.isEmpty())
+                {
+                    out << "  Vector elements: "
+                        << object.vectorPath.elementCount()
+                        << '\n';
+
+                    out << "  Fill kind: "
+                        << object.vectorFillKind
+                        << '\n';
+
+                    out << "  Fill color: "
+                        << (object.vectorFill.isValid()
+                            ? object.vectorFill.name()
+                            : QString("none"))
+                        << '\n';
+
+                    out << "  Stroke kind: "
+                        << object.vectorStrokeKind
+                        << '\n';
+
+                    out << "  Raw stroke width: "
+                        << object.vectorStrokeWidthRaw
+                        << '\n';
+
+                    out << "  Appearance supported: "
+                        << object.vectorAppearanceSupported
+                        << '\n';
+                }
+                
                 out << "  Graphic: embedded raster\n";
 
                 out << "  Metadata record: 0x"
@@ -246,6 +295,198 @@ static void inspectScene(
         << scene.trailingData.size() << '\n';
 }
 
+static void inspectLayout(
+    QTextStream &out,
+    const printworks::PmwDocument &document)
+{
+    using namespace printworks;
+
+    const auto scene =
+        PmwSceneReader::read(document);
+
+    for (const auto &object : scene.objects)
+    {
+        if (object.type != PmwObjectType::Text)
+            continue;
+
+        out << "Text object: 0x"
+            << QString::number(object.recordId, 16)
+            << '\n';
+
+        out << "Characters: "
+            << object.text.size() << '\n';
+
+        out << "Paragraphs: "
+            << object.paragraphs.size() << '\n';
+
+        out << "Lines: "
+            << object.lines.size() << "\n\n";
+
+        for (qsizetype p = 0;
+             p < object.paragraphs.size();
+             ++p)
+        {
+            const auto &paragraph =
+                object.paragraphs[p];
+
+            out << "Paragraph " << p
+                << " | offset="
+                << paragraph.textOffset
+                << " count="
+                << paragraph.characterCount
+                << " style=0x"
+                << QString::number(
+                    paragraph.styleId, 16)
+                << " initialLength="
+                << paragraph.initialSpanLength
+                << " initialRoot="
+                << paragraph.initialFormattingRoot
+                << " localRoot="
+                << paragraph.localFormattingRoot
+                << '\n';
+
+                auto printFormatting =
+                    [&out](const PmwFormatEntry &entry)
+                {
+                    out << "    entry=" << entry.index
+                        << " attribute=0x"
+                        << QString::number(entry.attribute, 16)
+                        << " value=0x"
+                        << QString::number(entry.value, 16)
+                        << " auxiliary=0x"
+                        << QString::number(
+                            entry.auxiliaryValue, 16)
+                        << " next=" << entry.nextIndex
+                        << '\n';
+                };
+
+                out << "  Initial formatting:\n";
+
+                for (const auto &entry :
+                    paragraph.initialFormatting)
+                {
+                    printFormatting(entry);
+                }
+
+                out << "  Local formatting:\n";
+
+                qsizetype cursor =
+                    paragraph.textOffset +
+                    paragraph.initialSpanLength;
+
+                for (const auto &entry :
+                    paragraph.localFormatting)
+                {
+                    out << "    Span: ["
+                        << cursor << ", "
+                        << cursor + entry.spanLength
+                        << ")\n";
+
+                    printFormatting(entry);
+
+                    cursor += entry.spanLength;
+                }
+
+        }
+
+        out << '\n';
+
+        for (qsizetype l = 0;
+             l < object.lines.size();
+             ++l)
+        {
+            const auto &line = object.lines[l];
+
+            out << "Line " << l
+                << " | offset="
+                << line.textOffset
+                << " count="
+                << line.characterCount
+                << " baseline="
+                << line.baseline
+                << " left="
+                << line.left
+                << " width="
+                << line.width
+                << '\n';
+
+            for (const auto &fragment :
+                 line.fragments)
+            {
+                QString text = object.text.mid(
+                    fragment.textOffset,
+                    fragment.characterCount
+                );
+
+                text.replace('\n', "\\n");
+                text.replace('\r', "\\r");
+
+                out << "  kind="
+                    << fragment.kind
+                    << " offset="
+                    << fragment.textOffset
+                    << " count="
+                    << fragment.characterCount
+                    << " x="
+                    << fragment.x
+                    << " advance="
+                    << fragment.advance
+                    << " text=\"" << text << "\"\n";
+            }
+
+            out << '\n';
+        }
+
+        out << "Resolved text spans:\n";
+
+        for (const auto &span : object.textSpans)
+        {
+            const auto &style = span.style;
+
+            QString text = object.text.mid(
+                span.textOffset,
+                span.characterCount
+            );
+
+            text.replace('\n', "\\n");
+            text.replace('\r', "\\r");
+
+            out << "  [" << span.textOffset
+                << ", "
+                << span.textOffset +
+                    span.characterCount
+                << ") \"" << text << "\""
+                << " font=\"" << style.fontFamily << "\""
+                << " size=" << style.pointSize
+                << "pt"
+                << " color=" << style.color.name()
+                << " bold=" << style.bold
+                << " italic=" << style.italic
+                << " underline=" << style.underline
+                << '\n';
+        }
+
+        out << '\n';
+
+        out << "Formatting entries:\n";
+
+        for (qsizetype offset = 0;
+             offset < object.formattingData.size();
+             offset += 20)
+        {
+            out << "  "
+                << offset / 20
+                << ": "
+                << object.formattingData
+                       .mid(offset, 20)
+                       .toHex(' ')
+                << '\n';
+        }
+
+        out << '\n';
+    }
+}
+
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
@@ -268,6 +509,12 @@ int main(int argc, char *argv[])
     
         if (args.size() == 3)
         {
+            if (args[2] == "--layout")
+            {
+                inspectLayout(out, document);
+                return 0;
+            }
+
             if (args[2] == "--scene")
             {
                 inspectScene(out, document);
