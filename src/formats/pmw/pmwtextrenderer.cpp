@@ -1,5 +1,7 @@
 #include "pmwrender_p.h"
 #include <QFont>
+#include <QFontDatabase>
+#include <QPen>
 #include <QTextLayout>
 #include <QTextCharFormat>
 #include <QTextOption>
@@ -10,12 +12,24 @@
 namespace printworks::pmw_detail {
 
 static QTextCharFormat makeTextFormat(
-    const PmwTextStyle &style)
+    const PmwTextStyle &style, double scaleY)
 {
     QFont font(style.fontFamily);
+    // Some legacy records encode a face name as the family. Qt may
+    // otherwise fall back to an unrelated regular face.
+    const auto family = style.fontFamily;
+    const auto extraBold = family.endsWith(" ExtraBold", Qt::CaseInsensitive)
+                        || family.endsWith(" Extra Bold", Qt::CaseInsensitive);
+    if (extraBold) {
+        QString base = family;
+        base.chop(family.endsWith(" Extra Bold", Qt::CaseInsensitive) ? 11 : 10);
+        const auto families = QFontDatabase::families();
+        if (!families.contains(family, Qt::CaseInsensitive))
+            font.setFamily(base);
+    }
 
     const double size =
-        style.pointSize * 25.0;
+        style.pointSize * 25.0 * scaleY;
 
     // Prevent malformed documents from requesting
     // absurdly large font allocations.
@@ -27,7 +41,8 @@ static QTextCharFormat makeTextFormat(
 
     font.setPixelSize(pixelSize);
 
-    font.setBold(style.bold);
+    font.setWeight(extraBold ? QFont::ExtraBold :
+                   (style.bold ? QFont::Bold : QFont::Normal));
     font.setItalic(style.italic);
     font.setUnderline(style.underline);
 
@@ -41,6 +56,12 @@ static QTextCharFormat makeTextFormat(
     );
 
     format.setForeground(style.color);
+    if (style.outline && style.outlineWidth > 0 &&
+        style.outlineWidth <= 1800) {
+        QPen outline(style.outlineColor, style.outlineWidth);
+        outline.setJoinStyle(Qt::RoundJoin);
+        format.setTextOutline(outline);
+    }
 
     return format;
 }
@@ -116,7 +137,7 @@ void paintText(
                     int(overlapEnd - overlapStart);
 
                 range.format =
-                    makeTextFormat(span.style);
+                    makeTextFormat(span.style, object.textScaleY);
 
                 formats.append(range);
             }
@@ -160,6 +181,15 @@ void paintText(
                 object.bounds.top() +
                     line.baseline
             );
+
+            // Match the original horizontal advance, including when
+            // the installed font differs. Keep cached baseline and x.
+            const double actual = shapedLine.horizontalAdvance();
+            if (fragment.advance > 0 && actual > 0 && std::isfinite(actual)) {
+                const double fit = fragment.advance / actual;
+                if (fit >= 0.02 && fit <= 50.0)
+                    painter.scale(fit, 1.0);
+            }
 
             layout.draw(
                 &painter,

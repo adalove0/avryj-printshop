@@ -37,6 +37,33 @@ void syntheticWmf() {
     catch (const std::exception &) { rejected=true; }
     check(rejected,"Truncated WMF must fail");
 }
+void syntheticComposition() {
+    PmwScene scene;
+    scene.pageSize = QSizeF(1800,1800);
+    scene.paperSizeMm = QSizeF(25.4,25.4);
+    PmwSceneObject background;
+    background.bounds = QRectF(0,0,1800,1800);
+    background.vectorPath.addRect(background.bounds);
+    background.vectorBrush = QBrush(Qt::red);
+    PmwSceneObject mask;
+    mask.bounds = background.bounds;
+    mask.vectorPath.setFillRule(Qt::OddEvenFill);
+    mask.vectorPath.addRect(mask.bounds);
+    mask.vectorPath.addEllipse(QRectF(450,450,900,900));
+    mask.vectorBrush = QBrush(Qt::green);
+    PmwSceneObject foreground;
+    foreground.bounds = QRectF(800,800,200,200);
+    foreground.vectorPath.addRect(foreground.bounds);
+    foreground.vectorBrush = QBrush(Qt::blue);
+    scene.objects = {background, mask, foreground};
+    OutputOptions options;
+    options.area = OutputArea::Canvas;
+    options.dpi = 180;
+    const auto img = Output::raster(scene,options);
+    check(img.pixelColor(10,10)==QColor(Qt::green),"Compound mask above background");
+    check(img.pixelColor(65,90)==QColor(Qt::red),"Hole exposes previous object");
+    check(img.pixelColor(90,90)==QColor(Qt::blue),"Later object is foremost");
+}
 void synthetic() {
     PmwScene scene;
     scene.paperSizeMm = QSizeF(215.9,279.4);
@@ -108,6 +135,7 @@ int main(int argc,char **argv) {
     try {
         if (app.arguments().size()>1) return corpus(app.arguments().at(1));
         syntheticWmf();
+        syntheticComposition();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }

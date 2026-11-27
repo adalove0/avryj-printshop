@@ -242,7 +242,8 @@ static void inspectScene(
         } else if (!object.headlineText.isEmpty()) {
             out << "  Headline: " << object.headlineText << " (" << object.headlineFont << ")\n"
                 << "  Gradient stops: " << object.headlineGradientStops.size() << '\n'
-                << "  Warp kind: " << object.headlineWarpKind << '\n';
+                << "  Warp kind: " << object.headlineWarpKind << '\n'
+                << "  Gradient angle (candidate radians): " << object.headlineGradientAngle << '\n';
             for (const auto &stop : object.headlineGradientStops)
                 out << "    " << stop.first << " " << stop.second.name() << '\n';
         } else if (object.type == PmwObjectType::Graphic) {
@@ -433,6 +434,9 @@ static void inspectLayout(
                 << " bold=" << style.bold
                 << " italic=" << style.italic
                 << " underline=" << style.underline
+                << " outline=" << style.outline
+                << " outlineWidth=" << style.outlineWidth
+                << " scaleY=" << object.textScaleY
                 << '\n';
         }
 

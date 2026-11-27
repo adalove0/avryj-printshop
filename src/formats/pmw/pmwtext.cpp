@@ -141,6 +141,18 @@ static void applyTextAttribute(
         );
         break;
 
+    case PmwAttribute::TextOutlineColor:
+        style.outlineColor = QColor(
+            255 - ((entry.value >> 16) & 0xff),
+            255 - ((entry.value >> 8) & 0xff),
+            255 - (entry.value & 0xff));
+        break;
+    case PmwAttribute::TextOutlineEnabled:
+        style.outline = entry.value != 0;
+        break;
+    case PmwAttribute::TextOutlineWidth:
+        style.outlineWidth = entry.value * PmwUnitsPerInch / 65536.0;
+        break;
     default:
         // Paragraph geometry is handled by
         // the cached layout. Unknown attributes
@@ -525,6 +537,16 @@ void decodeText(
     );
 
     BinaryReader resourceReader(resource.payload);
+
+    // The two fitted cigarette titles carry a nonzero fixed-point
+    // scale here. Ordinary text resources in the corpus have zero.
+    // Horizontal fit is handled by the cached fragment advance.
+    if (resourceReader.size() >= 0x20 &&
+        resourceReader.u32(0x18) == 0x00010000) {
+        const double scale = resourceReader.u32(0x14) / 65536.0;
+        if (scale >= 0.01 && scale <= 100.0)
+            object.textScaleY = scale;
+    }
 
     object.textArrayId =
         resourceReader.u32(0x04);

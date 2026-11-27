@@ -160,7 +160,17 @@ PmwScene PmwSceneReader::read(
                 scene.warnings << "Line direction and stroke are provisional";
             } else {
                 object.recordId = objectReader.u32(0xe0);
-                if (object.type == PmwObjectType::Text) decodeText(document,object);
+                if (object.type == PmwObjectType::Text) {
+                    decodeText(document,object);
+                    if (object.textScaleY != 1.0)
+                        scene.warnings << "Fitted text scaling is provisional";
+                    for (const auto &span : object.textSpans) {
+                        if (span.style.outline) {
+                            scene.warnings << "Text outline color and width are provisional";
+                            break;
+                        }
+                    }
+                }
                 else {
                     decodeGraphic(document,object);
                     if (!object.headlineFont.isEmpty())

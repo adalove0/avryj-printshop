@@ -2,7 +2,9 @@
 #include <QFont>
 #include <QPainterPath>
 #include <QPen>
+#include <QTransform>
 #include <QLinearGradient>
+#include <cmath>
 
 namespace printworks::pmw_detail {
 
@@ -107,13 +109,23 @@ void paintGraphic(
         const auto bounds = glyphs.boundingRect();
         if (!bounds.isEmpty()) {
             painter.save();
-            painter.translate(object.bounds.topLeft());
-            painter.scale(object.bounds.width()/bounds.width(),object.bounds.height()/bounds.height());
-            painter.translate(-bounds.topLeft());
+            QTransform fit;
+            fit.translate(object.bounds.left(), object.bounds.top());
+            fit.scale(object.bounds.width()/bounds.width(), object.bounds.height()/bounds.height());
+            fit.translate(-bounds.left(), -bounds.top());
+            glyphs = fit.map(glyphs);
             if (object.headlineGradientStops.isEmpty()) {
                 painter.fillPath(glyphs,object.headlineColor);
             } else {
-                QLinearGradient gradient(bounds.topLeft(),bounds.topRight());
+                // Candidate angle is in radians in the source Y-up
+                // coordinate system. Use object space, not font space.
+                const QPointF direction(std::cos(object.headlineGradientAngle),
+                                        -std::sin(object.headlineGradientAngle));
+                const auto center = object.bounds.center();
+                const double half = (std::abs(direction.x())*object.bounds.width() +
+                                     std::abs(direction.y())*object.bounds.height())/2.0;
+                QLinearGradient gradient(center-half*direction,
+                                         center+half*direction);
                 gradient.setStops(object.headlineGradientStops);
                 painter.fillPath(glyphs,QBrush(gradient));
             }

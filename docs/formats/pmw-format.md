@@ -93,8 +93,11 @@ length zero ends the table. 0x0fa0 and 0x0fa1 are non-artwork entries.
 | 0xe0 | graphic/text record id for types 0x16/0x0e |
 
 Type 0x0e is text, 0x16 graphic, 0x0b independent line, 0x05 group.
-The overlap fixtures put the named foreground object first; rendering traverses
-stored order backwards. This interpretation still needs visual confirmation.
+The real CONSUME and cigarette artwork establish that stored drawable objects
+are painted in forward order (later objects overlay earlier objects). The earlier
+interpretation from overlap specimen names was wrong. The cigarette green oval
+is a two-subpath compound path, with the smaller ellipse cutting a hole via the
+odd-even fill rule. It is not a clip region attached to the WMF.
 
 In both group fixtures the child table starts at entry+0xf0. Its two children
 already have absolute positions and carry the group's rotation; applying that
@@ -270,3 +273,20 @@ candidate: 0 for plain and 2 for the curved controlled specimen and
 SO COOL. The stops are decoded; gradient direction, outlines,
 warping, shadows and exact font geometry remain provisional. Do not
 consider a structurally successful decode a faithful reference render.
+
+### Comparison-driven findings
+
+Two fitted cigarette titles have resource +0x14 values 0x458e0 and 0x421da
+(candidate 16.16 vertical scale, 4.347 and 4.132), +0x18 = 0x10000,
+and nonzero +0x1c (possibly horizontal scale). Their baseline/ascent values
+are 4325 and 4125 native units. The ordinary 36-point Comic Sans specimens
+have far smaller ascents. The renderer applies the candidate vertical scale
+and fits fragment advance to the cached width. This is a provisional geometry
+reconstruction, not a verified exact font metric algorithm.
+
+The red titles have attributes 0x10 (candidate outline color), 0x11 (=1,
+candidate enable), 0x12 (=786 or 491, candidate 16.16-inch width), and 0x14
+(unresolved). Outline rendering is provisional. Headline gradient angle
+candidate at font-end+0x4e is float -0 in CONSUME and pi/4 in SO COOL.
+The gradient is applied in object coordinates rather than anisotropically
+scaled glyph coordinates. Angle convention and extent are provisional.

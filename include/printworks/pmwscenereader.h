@@ -60,6 +60,9 @@ enum class PmwAttribute : quint16
     Underline        = 0x000a,
 
     TextColor        = 0x000f,
+    TextOutlineColor = 0x0010, // provisional
+    TextOutlineEnabled = 0x0011,
+    TextOutlineWidth = 0x0012, // candidate 16.16 inches
 
     Alignment        = 0x1000,
     LineSpacing      = 0x1002,
@@ -91,6 +94,9 @@ struct PmwTextStyle
     bool bold = false;
     bool italic = false;
     bool underline = false;
+    bool outline = false;
+    QColor outlineColor = Qt::black;
+    double outlineWidth = 0.0; // native units; provisional
 };
 
 struct PmwTextSpan
@@ -148,6 +154,7 @@ struct PmwSceneObject
     QList<PmwTextSpan> textSpans;
 
     QByteArray formattingData;
+    double textScaleY = 1.0; // candidate resource-level font scale
 
     // Embedded raster image, if present.
     quint32 imageMetadataId = 0;
@@ -165,6 +172,7 @@ struct PmwSceneObject
     QColor headlineColor = Qt::black;
     QGradientStops headlineGradientStops;
     quint16 headlineWarpKind = 0;
+    double headlineGradientAngle = 0.0; // candidate radians, Y-up
     qsizetype groupDepth = 0;
 
     // Decoded vector graphic.

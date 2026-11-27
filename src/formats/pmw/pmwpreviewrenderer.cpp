@@ -49,10 +49,9 @@ void PmwPreviewRenderer::paint(
         Qt::IntersectClip
     );
 
-    // The overlap specimens serialize the foremost object first.
-    for (auto it = scene.objects.crbegin(); it != scene.objects.crend(); ++it)
+    // Real artwork establishes that entries are painted back to front.
+    for (const auto &object : scene.objects)
     {
-        const auto &object = *it;
         if (!object.bounds.isValid() && object.type != PmwObjectType::Line)
             continue;
 

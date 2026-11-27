@@ -54,6 +54,9 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
             // Observed linear multistop fill structure, same 14-byte
             // stop encoding as Path gradients. Other gradient types
             // and their transform/angle fields remain unverified.
+            const double angle = std::bit_cast<float>(head.u32(end+0x4e));
+            if (std::isfinite(angle) && std::abs(angle) <= 100.0)
+                object.headlineGradientAngle = angle;
             const auto count = head.u32(end+0x90);
             if (count > 0 && count <= 256 &&
                 qsizetype(count)*14 <= textStart-end-0x94) {

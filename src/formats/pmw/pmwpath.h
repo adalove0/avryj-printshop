@@ -109,6 +109,8 @@ public:
         };
 
         PmwPathGraphic result;
+        // Compound paths may intentionally cut holes in the artwork.
+        result.path.setFillRule(Qt::OddEvenFill);
         bool started = false, ended = false;
         while (ci < commandCount && !ended) {
             switch (command()) {
