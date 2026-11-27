@@ -53,6 +53,7 @@ add_library(printworks_core STATIC
     src/formats/pmw/pmwscenereader.cpp
     src/formats/pmw/pmwpreviewrenderer.cpp
     src/formats/pmw/pmwimage.h
+    src/formats/pmw/pmwwmf.h
     src/formats/pmw/pmwpath.h
     src/formats/pmw/pmwdecode_p.h
     src/formats/pmw/pmwtext.cpp

@@ -165,8 +165,11 @@ PmwScene PmwSceneReader::read(
                     decodeGraphic(document,object);
                     if (!object.headlineFont.isEmpty())
                         scene.warnings << "Headline effects and glyph geometry are provisional";
-                    if (object.image.isNull() && object.vectorPath.isEmpty() && object.headlineText.isEmpty())
+                    if (object.image.isNull() && object.metafilePrimitives.isEmpty() && object.vectorPath.isEmpty() && object.headlineText.isEmpty())
                         scene.warnings << QString("Unsupported graphic record %1").arg(object.recordId);
+                    if (!object.graphicDecodeWarning.isEmpty()) scene.warnings << object.graphicDecodeWarning;
+                    if (object.isMetafile) scene.warnings << "WMF polygon mapping, strokes and PMW crop/transform semantics are provisional";
+                    if (!object.headlineGradientStops.isEmpty()) scene.warnings << "Headline gradient direction/interpolation is provisional";
                     if (!object.image.isNull()) scene.warnings << "Raster crop/transform semantics are provisional";
                     if (objectReader.u32(0x60) != 0)
                         scene.warnings << "Object effects (including shadows) may not be rendered";

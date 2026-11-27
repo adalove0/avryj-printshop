@@ -1,0 +1,39 @@
+Page: 13499 x 17999 (native units)
+Paper: 215.9 x 279.4 mm
+Canvas: 190.486 x 253.986 mm
+Margins (L/T/R/B): 12.7004 / 12.7004 / 12.7004 / 12.7004 mm
+Orientation: portrait
+Objects: 2
+
+Object: text
+  Record: 0x32
+  Scene offset: 0x0
+  Bounds: (-1891, -1074) -> (16649, 20789)
+  Transformed bounds: (-1891, -1074) -> (16649, 20789)
+  Rotation: 0 rad / 0 deg
+  Text array: 0x42
+  Formatting array: 0x45
+  Text length: 4608
+  Text: consume comprar consume comprar consume comprar consume comprar consume comprar ...
+  Group depth: 0
+
+Object: graphic
+  Record: 0x6f
+  Scene offset: 0xe8
+  Bounds: (297, 7713) -> (13255, 10304)
+  Transformed bounds: (297, 7713) -> (13255, 10304)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Headline: CONSUME (BBH Bogle)
+  Gradient stops: 6
+  Warp kind: 0
+    0.05 #cc0000
+    0.23 #cccc00
+    0.41 #00cc00
+    0.59 #00cccc
+    0.77 #0000cc
+    0.95 #cc00cc
+
+Warning: Headline effects and glyph geometry are provisional
+Warning: Headline gradient direction/interpolation is provisional
+Trailing bytes: 0

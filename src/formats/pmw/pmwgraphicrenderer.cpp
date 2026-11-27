@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QPainterPath>
 #include <QPen>
+#include <QLinearGradient>
 
 namespace printworks::pmw_detail {
 
@@ -63,6 +64,21 @@ void paintGraphic(
         return;
     }
 
+    if (!object.metafilePrimitives.isEmpty()) {
+        painter.save();
+        const auto center = object.bounds.center();
+        painter.translate(center);
+        painter.scale(object.imageMirrorX ? -1 : 1, object.imageMirrorY ? -1 : 1);
+        painter.translate(-center);
+        for (const auto &primitive : object.metafilePrimitives) {
+            painter.setPen(primitive.pen);
+            painter.setBrush(primitive.brush);
+            painter.drawPath(primitive.path);
+        }
+        painter.restore();
+        return;
+    }
+
     if (!object.image.isNull())
     {
         painter.setRenderHint(
@@ -94,7 +110,13 @@ void paintGraphic(
             painter.translate(object.bounds.topLeft());
             painter.scale(object.bounds.width()/bounds.width(),object.bounds.height()/bounds.height());
             painter.translate(-bounds.topLeft());
-            painter.fillPath(glyphs,object.headlineColor);
+            if (object.headlineGradientStops.isEmpty()) {
+                painter.fillPath(glyphs,object.headlineColor);
+            } else {
+                QLinearGradient gradient(bounds.topLeft(),bounds.topRight());
+                gradient.setStops(object.headlineGradientStops);
+                painter.fillPath(glyphs,QBrush(gradient));
+            }
             painter.restore();
             return;
         }

@@ -119,6 +119,13 @@ struct PmwTextParagraph
     QByteArray rawData;
 };
 
+struct PmwMetafilePrimitive
+{
+    QPainterPath path;
+    QBrush brush;
+    QPen pen;
+};
+
 struct PmwSceneObject
 {
     PmwObjectType type = PmwObjectType::Graphic;
@@ -147,11 +154,17 @@ struct PmwSceneObject
     quint32 imageDataId = 0;
 
     QImage image;
+    QByteArray embeddedImageData;
+    QList<PmwMetafilePrimitive> metafilePrimitives;
+    bool isMetafile = false;
+    QString graphicDecodeWarning;
     bool imageMirrorX = false;
     bool imageMirrorY = false;
     QString headlineText;
     QString headlineFont;
     QColor headlineColor = Qt::black;
+    QGradientStops headlineGradientStops;
+    quint16 headlineWarpKind = 0;
     qsizetype groupDepth = 0;
 
     // Decoded vector graphic.

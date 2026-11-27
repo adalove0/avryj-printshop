@@ -1,6 +1,7 @@
 #include <printworks/output.h>
 #include <printworks/pmwreader.h>
 #include <printworks/pmwscenereader.h>
+#include "../../src/formats/pmw/pmwwmf.h"
 #include <QGuiApplication>
 #include <QTemporaryDir>
 #include <QFile>
@@ -13,6 +14,28 @@ using namespace printworks;
 namespace {
 void check(bool value, const char *message) {
     if (!value) throw std::runtime_error(message);
+}
+void syntheticWmf() {
+    // Placeable WMF with a red triangle and a null pen.
+    const auto data=QByteArray::fromHex(
+        "d7cdc69a000000000000640064006400000000000000"
+        "0100090000033700000002000a0000000000"
+        "050000000b0200000000050000000c0264006400"
+        "08000000fa0205000000000000000000"
+        "07000000fc020000ff0000000000"
+        "040000002d010000040000002d010100"
+        "0a00000024030300000000006400000032006400"
+        "030000000000");
+    const QRectF target(10,20,200,300);
+    const auto primitives=pmw_detail::decodeWmf(data,target);
+    check(primitives.size()==1,"WMF polygon count");
+    check(primitives[0].brush.color()==QColor(Qt::red),"WMF RGB brush");
+    check(primitives[0].pen.style()==Qt::NoPen,"WMF null pen");
+    check(primitives[0].path.boundingRect()==target,"WMF window mapping");
+    bool rejected=false;
+    try { pmw_detail::decodeWmf(data.chopped(1),target); }
+    catch (const std::exception &) { rejected=true; }
+    check(rejected,"Truncated WMF must fail");
 }
 void synthetic() {
     PmwScene scene;
@@ -84,6 +107,7 @@ int main(int argc,char **argv) {
     QGuiApplication app(argc,argv);
     try {
         if (app.arguments().size()>1) return corpus(app.arguments().at(1));
+        syntheticWmf();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }

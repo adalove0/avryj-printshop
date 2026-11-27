@@ -1,0 +1,6 @@
+Headline effects and glyph geometry are provisional
+Headline gradient direction/interpolation is provisional
+Missing font: Comic Sans MS
+Text shaping and glyph advances have not been reference-render validated
+Vector stroke widths are provisional
+WMF polygon mapping, strokes and PMW crop/transform semantics are provisional

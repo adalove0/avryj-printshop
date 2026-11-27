@@ -230,12 +230,21 @@ static void inspectScene(
                 << "  Stroke kind: " << object.vectorStrokeKind << '\n'
                 << "  Raw stroke width: " << object.vectorStrokeWidthRaw << '\n'
                 << "  Appearance supported: " << object.vectorAppearanceSupported << '\n';
+        } else if (object.isMetafile) {
+            out << "  Graphic: embedded WMF\n"
+                << "  Metafile polygons: " << object.metafilePrimitives.size() << '\n'
+                << "  Embedded bytes: " << object.embeddedImageData.size() << '\n';
+            if (!object.graphicDecodeWarning.isEmpty()) out << "  " << object.graphicDecodeWarning << '\n';
         } else if (!object.image.isNull()) {
             out << "  Graphic: embedded raster\n"
                 << "  Image dimensions: " << object.image.width() << " x " << object.image.height() << '\n'
                 << "  Mirror X/Y: " << object.imageMirrorX << "/" << object.imageMirrorY << '\n';
         } else if (!object.headlineText.isEmpty()) {
-            out << "  Headline: " << object.headlineText << " (" << object.headlineFont << ")\n";
+            out << "  Headline: " << object.headlineText << " (" << object.headlineFont << ")\n"
+                << "  Gradient stops: " << object.headlineGradientStops.size() << '\n'
+                << "  Warp kind: " << object.headlineWarpKind << '\n';
+            for (const auto &stop : object.headlineGradientStops)
+                out << "    " << stop.first << " " << stop.second.name() << '\n';
         } else if (object.type == PmwObjectType::Graphic) {
             out << "  Graphic: unsupported subtype\n";
         }

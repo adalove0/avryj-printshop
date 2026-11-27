@@ -225,3 +225,48 @@ CFB variants. It is not a hardened untrusted-file parser. Native Qt tests use
 libgsf and the production parser. No reference renders have been supplied, so
 binary invariants do not establish visual fidelity. Do not treat an export as
 print-calibrated merely because the geometry is in millimeters.
+
+## Placeable WMF clipart (real artwork batch)
+
+DIPL -> type 0x05 -> type 0x0b is not raster-specific. Nine distinct
+embedded assets in the two cigarette posters start with the placeable
+WMF key `d7 cd c6 9a`. Their original filenames point to both Print Shop
+clipart libraries and imported WMFs. The files contain full metafile
+bytes, not just catalog references. Each poster has ten WMF object
+references, nine distinct data records, two Paths, three text objects
+and one displayed Headline (one additional active Headline record is
+not referenced by the drawable scene).
+
+The new interpreter is based on the standard Microsoft [MS-WMF]
+specification (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wmf/),
+not an assumed proprietary bitmap layout. Observed operations are
+window origin/extent, anisotropic mapping, solid/null pen and brush
+creation, select/delete object, polygon fill mode, polygon and EOF,
+plus background/stretch/text-alignment state irrelevant to polygons.
+The object table uses the lowest free slot. Polygon point pairs are
+signed little-endian 16-bit x/y; window parameters are y/x. Negative
+window extents are meaningful. WMF COLORREF stores RGB bytes in that
+order. Each polygon has its own selected pen and brush. The decoder
+preserves the source bytes and rejects unsupported operations without
+executing them. It does not implement arbitrary WMF/EMF, bitmap
+operations, clipping, fonts, complex mapping modes or native GDI.
+
+An independent SVG/Cairo rendering of all nine assets using the same
+window mapping was compared against Inkscape WMF imports at width 400;
+white-composited RGB mean absolute errors ranged from 0.10 to 0.93
+on the 0–255 scale. This validates the candidate mapping in isolation,
+not Qt rendering or final PMW object placement/crop effects.
+
+## Headline gradient fills (real artwork batch)
+
+Offsets in this subsection are relative to the end of the font name
+(including its NUL terminator) in the Head section. `+0x40` u32 is the
+observed fill kind (1 solid, 2 gradient). The gradient variants have a
+u32 stop count at `+0x90`, with stops starting at `+0x94` (14 bytes each:
+three u16 RGB channels, float midpoint, float position). Seven active
+headline records across the corpus have six stops each, including the
+CONSUME rainbow and SO COOL gradients. `+0x26` u16 is a warp-kind
+candidate: 0 for plain and 2 for the curved controlled specimen and
+SO COOL. The stops are decoded; gradient direction, outlines,
+warping, shadows and exact font geometry remain provisional. Do not
+consider a structurally successful decode a faithful reference render.

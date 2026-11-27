@@ -1,6 +1,7 @@
 #include "pmwdecode_p.h"
 #include "pmwimage.h"
 #include "pmwpath.h"
+#include "pmwwmf.h"
 #include <bit>
 #include <cmath>
 
@@ -44,9 +45,31 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
     if (textStart < 0) return;
     const auto text = head.bytes(textStart,textLength);
     object.headlineText = QString::fromLatin1(text.data(),text.size());
-    // Solid variants only: gradient/effect colors are not yet resolved.
-    if (length-end == 262)
-        object.headlineColor = QColor::fromRgba64(head.u16(end+0x44),head.u16(end+0x46),head.u16(end+0x48),65535);
+    if (length-end >= 0x4a) {
+        object.headlineWarpKind = head.u16(end+0x26);
+        const auto fillKind = head.u32(end+0x40);
+        if (fillKind == 1) {
+            object.headlineColor = QColor::fromRgba64(head.u16(end+0x44),head.u16(end+0x46),head.u16(end+0x48),65535);
+        } else if (fillKind == 2 && textStart-end >= 0x94) {
+            // Observed linear multistop fill structure, same 14-byte
+            // stop encoding as Path gradients. Other gradient types
+            // and their transform/angle fields remain unverified.
+            const auto count = head.u32(end+0x90);
+            if (count > 0 && count <= 256 &&
+                qsizetype(count)*14 <= textStart-end-0x94) {
+                QGradientStops stops;
+                for (quint32 i=0;i<count;++i) {
+                    const qsizetype o=end+0x94+14*qsizetype(i);
+                    const auto position=std::bit_cast<float>(head.u32(o+10));
+                    if (!std::isfinite(position) || position<0 || position>1) {
+                        stops.clear(); break;
+                    }
+                    stops.append({position,QColor::fromRgba64(head.u16(o),head.u16(o+2),head.u16(o+4),65535)});
+                }
+                object.headlineGradientStops=stops;
+            }
+        }
+    }
 }
 
 void decodeGraphic(
@@ -121,7 +144,19 @@ void decodeGraphic(
         0x0b
     );
 
-    object.image = PmwImage::decode(imageData);
+    object.embeddedImageData = PmwImage::extract(imageData);
+    object.isMetafile = object.embeddedImageData.startsWith(QByteArray::fromHex("d7cdc69a"));
+    if (object.isMetafile) {
+        try {
+            object.metafilePrimitives = decodeWmf(object.embeddedImageData, object.bounds);
+        } catch (const std::exception &e) {
+            object.graphicDecodeWarning = QString("WMF record %1: %2").arg(object.recordId).arg(QString::fromUtf8(e.what()));
+        }
+    } else {
+        object.image = QImage::fromData(object.embeddedImageData);
+        if (object.image.isNull())
+            object.graphicDecodeWarning = QString("Cannot decode embedded image record %1").arg(object.imageDataId);
+    }
     // Locate the DIPL transform section by its directory tag. The
     // determinant distinguishes reflected from ordinary transforms even
     // when rotation is also present. Reflection axis is provisional.
