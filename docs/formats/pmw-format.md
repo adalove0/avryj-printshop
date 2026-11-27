@@ -1,0 +1,227 @@
+# PMW / Print Shop 21 reverse-engineering notes
+
+Status: empirical specification for the 94-document local corpus, not an official
+format specification. Offsets are hexadecimal unless otherwise stated; integers
+are little-endian. Unknown fields must not be treated as constants. Original
+fixtures, fonts, artwork and application binaries are not redistributed here.
+
+## Container and record storage
+
+The `.sig` files in this corpus are OLE compound files (CFB). Read the stream
+named `PMW Document`; the `Contents` stream is not the document itself.
+The PMW stream starts with `PrintMaster Gold Document` and, in the observed
+files, the four following bytes are `0d 0a 1a 00`.
+
+| Stream offset | Meaning |
+|---|---|
+| 0x29 | declared stream size, u32 |
+| 0x37 | index directory payload offset, u32 |
+
+A record header precedes a record payload by eight bytes: marker u8, payload
+length u24, identifier u32. Marker 2 denotes active records, marker 3 indexes,
+marker 4 the index directory. Other/unindexed regions can retain deleted data.
+The index directory is 68 bytes: four bytes of unknown meaning followed by
+16 u32 index pointers. Its location is *not fixed*: it is 0x43 for 89 specimens
+and 0x7017 for five image specimens. Index payloads are 384 bytes, containing
+64 entries `{u16 type, u32 payloadOffset}`. Type zero is unused. The index
+header id equals its zero-based directory slot. Active record ids in the corpus
+are `64 * indexSlot + entrySlot + 1`; they are not stable across saves.
+
+| Type | Observed role |
+|---|---|
+| 0x02 | page geometry (record id 2) |
+| 0x03 | font family record; name byte count u16 at 0x0c, bytes at 0x0e |
+| 0x04 | scene table |
+| 0x05 | raster metadata, image-data id at 0x06 |
+| 0x0b | embedded image bytes |
+| 0x12–0x1d | alternating array descriptor/block types |
+| 0x1e | text resource |
+| 0x1f | text layout |
+| 0x20 | named paragraph style |
+| 0x22 | graphic data (`Path`, `DIPL`, `Headline`) |
+
+## Linked arrays
+
+Descriptor types 0x12, 0x14, 0x16, 0x18, 0x1a, 0x1c correspond to observed
+element sizes 4, 2, 32, 20, 36, 44 respectively. Blocks have type descriptor+1.
+
+| Descriptor offset | Field |
+|---|---|
+| 0x00 | u16 header size 20 |
+| 0x02 | u32 element size |
+| 0x06 | u32 total count |
+| 0x0a | unknown u32 |
+| 0x0e | first block id |
+| 0x12 | allocation parameter |
+
+Blocks: u16 header size 12 at 0, u32 element size at 2, u32 count at 6,
+u32 next block id at 0x0a, elements at 0x0e. Follow the ids, concatenate only
+counted elements, ignore allocation padding, reject cycles and size mismatches.
+
+## Physical page geometry
+
+The one-inch square and paragraph-spacing tests establish 1800 native units
+per inch (25 per typographic point). Paper and effective artwork canvas are
+separate. The page record contains:
+
+| Offset | Field |
+|---|---|
+| 0x04 | u16 orientation (0 tall, 1 wide) |
+| 0x0a, 0x0e | i32 artwork canvas width/height in native units |
+| 0x12 | scene record id |
+| 0x68, 0x6c | nominal paper width/height in unsigned 16.16 inches |
+| 0x86, 0x8a | repeated nominal paper dimensions in observed records |
+| 0xc0–0xcc | four u32 effective margins, unsigned 16.16 inches |
+
+Landscape swaps the nominal dimensions, not the stored canvas width/height.
+The assumed left/top/right/bottom ordering of margins is provisional: all
+measured specimens have symmetric margins. Paper and canvas differ by these
+margins to within integer quantization. Never stretch the artwork to fill a
+physical page by default. `1x1_filled_rect.sig` has a 1800×1800 native-unit box.
+
+## Scene objects
+
+A scene entry is `{u16 type,u32 payloadLength,payload...}`. Offsets below are
+relative to the entire entry, including its six-byte header. Type zero with
+length zero ends the table. 0x0fa0 and 0x0fa1 are non-artwork entries.
+
+| Entry offset | Field |
+|---|---|
+| 0x08 | f64 rotation radians; Qt angle = negative degrees |
+| 0xa8 | transformed bounds (four i32 L,T,R,B) |
+| 0xb8 | original bounds (four i32 L,T,R,B) |
+| 0xe0 | graphic/text record id for types 0x16/0x0e |
+
+Type 0x0e is text, 0x16 graphic, 0x0b independent line, 0x05 group.
+The overlap fixtures put the named foreground object first; rendering traverses
+stored order backwards. This interpretation still needs visual confirmation.
+
+In both group fixtures the child table starts at entry+0xf0. Its two children
+already have absolute positions and carry the group's rotation; applying that
+rotation again would double-transform them. The current reader flattens groups,
+retaining depth, and bounds recursion at 32. Arbitrary nested group semantics
+remain unknown. The single line fixture has a 1800×1800 diagonal box; endpoint
+orientation and exact stroke fields are unresolved, so the line preview is
+explicitly approximate.
+
+## Text storage and formatting
+
+Text layout 0x1f references resource 0x1e at +2, line array 0x1c at +0x12,
+fragment array 0x16 at +0x16. Resource references UTF-16LE text array 0x14 at
++4, formatting array 0x18 at +8, paragraph array 0x1a at +0x0c.
+Offsets/counts are UTF-16 code units, not Unicode scalar or grapheme counts.
+
+Paragraph (36 bytes):
+
+| Offset | Field |
+|---|---|
+| 0x00 | character count |
+| 0x04 | named style record id |
+| 0x08 | length using initial formatting |
+| 0x0c | local formatting root |
+| 0x1c | initial formatting root |
+| 0x20 | resolved default font record id |
+
+Both roots are one-based indexes into the formatting array, not PMW record ids.
+Formatting entry (20 bytes): u32 span length at 0 (not meaningful for initial
+entries), u32 next index at 4, u16 attribute at 8, u16 unknown at 0x0a, u32
+new value at 0x0c, u32 previous/auxiliary value at 0x10. Zero next means end.
+Apply initial entries, emit initial span, then apply each local entry and emit
+its span. Zero-length entries change state without consuming characters.
+Unused array entries may remain after edits. Do not apply unreachable entries.
+
+| Attribute | Value |
+|---|---|
+| 0x0000 | font record id |
+| 0x0002 | point size, unsigned 16.16 |
+| 0x0008 | bold |
+| 0x0009 | italic |
+| 0x000a | underline |
+| 0x000f | color: inverted BGR bytes in low 24 bits |
+| 0x1000 | alignment; 1 center, 2 right, 3 justified |
+| 0x1002 | line-spacing multiplier, 16.16 |
+| 0x1007 | spacing after paragraph, 16.16 inches |
+
+The observed `Pos` named styles have size 36 pt at style record +0x64 (16.16).
+Other named styles and defaults are not fully decoded. The inherited font is
+resolved from the paragraph, not hardcoded. `abc_bold_red_b.sig` confirms
+zero-length transitions, and `abc_overlapping.sig` confirms overlapping states.
+
+Visual line (44 bytes): character count +0, fragment count +4, baseline +8;
+other metrics +0x0c..+0x18 are provisionally named. Fragment (32 bytes): count
++0, kind/flags +4, horizontal offset +8, advance +0x0c. Ordinary text has
+low 16 bits 0, whitespace 1, and zero-count terminators 4. High bits can carry
+flags (0x00200000 appears in wrapped text). Every paragraph, line and fragment
+count sums correctly in the corpus. Cached positions already include alignment
+and line/paragraph spacing, so the renderer does not apply them again.
+
+Symbol fonts need original glyph mapping. In the consume symbol test, stored
+`þ` in PressWriter Symbols means trademark, `ß` means a nuclear symbol, and
+`test` in Webdings represents glyphs, not the literal word. Preserve the font
+and raw Unicode values. Do not replace those code points globally.
+
+## Graphics
+
+### Paths
+
+Type 0x22 records with `Path\0` at +0x7c have a six-entry, 32-byte-per-entry
+section directory at their end. Section offset/length are u32 at entry+12/+16;
+offsets are relative to graphic+0x78. Tags are stored reversed: `CODC`, `WEIV`,
+`SREV`, `HTAP`, `PORP`, `PMOC`. Relevant section headers contain `5DSPCODR`
+at +0x0c. The observed PATH section stores command count u32 at +0x38, then
+u16 opcodes/operands at +0x3c, then u32 point count and pairs of f32 coordinates.
+
+| Opcode | Operation |
+|---|---|
+| 0 | move to one point |
+| 1 | close subpath |
+| 2 | next u16 is line segment count |
+| 3 | next u16 is cubic curve count, three points per curve |
+| 4 | end |
+
+After points are 24 bytes of intrinsic extents/unknown fields, then six f32
+transform parameters. First four extents are i32 maxX,maxY,minX,minY. The current
+renderer maps into the original scene bounds, inverting y; full matrix semantics
+remain unresolved. 32 path records pass command/point consumption checks.
+
+PROP section +0x38: fill kind u32. 0 none, 1 solid (three u16 RGB at +0x3c),
+2 gradient. The one gradient specimen contains stop count u32 +0x88, followed
+by 14-byte stops (three u16 RGB, f32 midpoint, f32 position). Current horizontal
+linear interpolation is an approximation; original direction and midpoint
+semantics are unknown. For solid fills, stroke kind/width are at +0x42/+0x44;
+for no fill at +0x3c/+0x3e. RGB bytes follow. Stroke width units remain unknown.
+The scene flags at +0x60 differ in the shadow fixtures; effects are not rendered.
+
+### Raster images
+
+Graphic+0x78 `DIPL`, metadata id +0x7c; metadata+6 refers to image data record.
+Image data starts at 0x0a+pathLength (u16 at +8), byte length u32 at +4;
+header-size u16 at +0 is 6. Two initial fixtures were byte-identical to their
+source BMP/JPEG. The 8-entry DIPL directory includes `WEIV`; four f32 linear
+matrix terms at VIEW+0x3d8. Determinant distinguishes reflections (two specimens).
+Current renderer treats negative determinant as horizontal reflection before
+scene rotation. Rotation/stretch use scene bounds. Cropping, alternate reflection
+axes and full affine transforms are not verified.
+
+### Headline / wordart
+
+`Headline\0` at graphic+0x7c. Four-entry terminal directory with `daeH` third;
+section offsets relative to +0x78. Head+0x38 is font string length, +0x3c font
+bytes, terminated by NUL. In all nine records the text suffix is preceded by
+u32 0xffff and u32 length including NUL, followed by 40–43 bytes of trailer.
+The implementation searches a bounded suffix for a unique match. For the six
+fixed-layout solid variants (262 bytes after the font), RGB u16 begins at
+font-end+0x44. This includes `headline_red.sig` and `headline_comic_sans.sig`.
+The long `CONSUME` headline and accidental wordart have variable effect blocks;
+text/font can be recovered, but colors and effects are not yet understood.
+Current preview fits ordinary glyph outlines into the bounds, with a warning.
+Curvature, outlines, gradients, shadows and original glyph geometry remain open.
+
+## Validation and limitations
+
+Run `python3 tools/verify_binary.py <paths or archives>` independently of Qt.
+The research checker supports the observed regular CFB streams, not arbitrary
+CFB variants. It is not a hardened untrusted-file parser. Native Qt tests use
+libgsf and the production parser. No reference renders have been supplied, so
+binary invariants do not establish visual fidelity. Do not treat an export as
+print-calibrated merely because the geometry is in millimeters.

@@ -1,4 +1,7 @@
 #include <QCoreApplication>
+#include <QGuiApplication>
+#include <memory>
+#include <printworks/output.h>
 #include <QTextStream>
 #include <QStringDecoder>
 #include <printworks/pmwarrayreader.h>
@@ -172,7 +175,7 @@ static void inspectScene(
     {
         out << "Object: "
             << (object.type == PmwObjectType::Text
-                ? "text" : "graphic")
+                ? "text" : object.type == PmwObjectType::Line ? "line" : "graphic")
             << '\n';
 
         out << "  Record: 0x"
@@ -219,66 +222,22 @@ static void inspectScene(
             out << '\n';
         }
 
-        if (object.type == PmwObjectType::Graphic)
-        {
-            if (object.image.isNull())
-            {
-                out << "  Graphic: unsupported subtype\n";
-            }
-            else
-            {
-                if (!object.vectorPath.isEmpty())
-                {
-                    out << "  Vector elements: "
-                        << object.vectorPath.elementCount()
-                        << '\n';
-
-                    out << "  Fill kind: "
-                        << object.vectorFillKind
-                        << '\n';
-
-                    out << "  Fill color: "
-                        << (object.vectorFill.isValid()
-                            ? object.vectorFill.name()
-                            : QString("none"))
-                        << '\n';
-
-                    out << "  Stroke kind: "
-                        << object.vectorStrokeKind
-                        << '\n';
-
-                    out << "  Raw stroke width: "
-                        << object.vectorStrokeWidthRaw
-                        << '\n';
-
-                    out << "  Appearance supported: "
-                        << object.vectorAppearanceSupported
-                        << '\n';
-                }
-                
-                out << "  Graphic: embedded raster\n";
-
-                out << "  Metadata record: 0x"
-                    << QString::number(
-                        object.imageMetadataId, 16)
-                    << '\n';
-
-                out << "  Image record: 0x"
-                    << QString::number(
-                        object.imageDataId, 16)
-                    << '\n';
-
-                out << "  Image dimensions: "
-                    << object.image.width()
-                    << " x "
-                    << object.image.height()
-                    << " px\n";
-
-                out << "  Alpha channel: "
-                    << (object.image.hasAlphaChannel()
-                        ? "yes" : "no")
-                    << '\n';
-            }
+        out << "  Group depth: " << object.groupDepth << '\n';
+        if (!object.vectorPath.isEmpty()) {
+            out << "  Vector elements: " << object.vectorPath.elementCount() << '\n'
+                << "  Fill kind: " << object.vectorFillKind << '\n'
+                << "  Fill color: " << (object.vectorFill.isValid() ? object.vectorFill.name() : QString("none")) << '\n'
+                << "  Stroke kind: " << object.vectorStrokeKind << '\n'
+                << "  Raw stroke width: " << object.vectorStrokeWidthRaw << '\n'
+                << "  Appearance supported: " << object.vectorAppearanceSupported << '\n';
+        } else if (!object.image.isNull()) {
+            out << "  Graphic: embedded raster\n"
+                << "  Image dimensions: " << object.image.width() << " x " << object.image.height() << '\n'
+                << "  Mirror X/Y: " << object.imageMirrorX << "/" << object.imageMirrorY << '\n';
+        } else if (!object.headlineText.isEmpty()) {
+            out << "  Headline: " << object.headlineText << " (" << object.headlineFont << ")\n";
+        } else if (object.type == PmwObjectType::Graphic) {
+            out << "  Graphic: unsupported subtype\n";
         }
 
         out << '\n';
@@ -290,6 +249,8 @@ static void inspectScene(
             << QString::number(type, 16)
             << '\n';
     }
+
+    for (const auto &warning : scene.warnings) out << "Warning: " << warning << '\n';
 
     out << "Trailing bytes: "
         << scene.trailingData.size() << '\n';
@@ -489,17 +450,22 @@ static void inspectLayout(
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv);
+    const bool needsGui = argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings");
+    std::unique_ptr<QCoreApplication> app;
+    if (needsGui) {
+        if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM","offscreen");
+        app = std::make_unique<QGuiApplication>(argc,argv);
+    } else app = std::make_unique<QCoreApplication>(argc,argv);
 
     QTextStream out(stdout);
     QTextStream err(stderr);
 
-    const auto args = app.arguments();
+    const auto args = app->arguments();
 
-    if (args.size() != 2 && args.size() != 3)
+    if (args.size() < 2 || (!needsGui && args.size() > 3))
     {
         err << "usage: printworks-cli <file.sig> "
-            "[record-id|--arrays|--text]\n";
+            "[record-id|--arrays|--text|--scene|--layout|--warnings|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
         return 1;
     }
     try
@@ -507,6 +473,29 @@ int main(int argc, char *argv[])
         const auto document =
             printworks::PmwReader::read(args[1]);
     
+        if (needsGui) {
+            using namespace printworks;
+            const auto scene = PmwSceneReader::read(document);
+            if (args[2] == "--warnings" && args.size() == 3) {
+                for (const auto &warning : Output::warnings(scene)) out << warning << '\n';
+                return 0;
+            }
+            if (args[2] != "--export" || args.size() < 4) throw std::runtime_error("Expected export destination");
+            OutputOptions options;
+            for (qsizetype i=4; i<args.size(); ++i) {
+                if (args[i] == "--canvas") options.area = OutputArea::Canvas;
+                else if (args[i] == "--allow-approximate") options.allowApproximate = true;
+                else if (args[i] == "--dpi" && i+1 < args.size()) {
+                    bool ok = false; options.dpi = args[++i].toInt(&ok);
+                    if (!ok) throw std::runtime_error("Invalid DPI");
+                } else throw std::runtime_error("Unknown export option");
+            }
+            if (options.allowApproximate)
+                for (const auto &warning : Output::warnings(scene)) err << "Warning: " << warning << '\n';
+            Output::save(args[3],scene,options);
+            return 0;
+        }
+
         if (args.size() == 3)
         {
             if (args[2] == "--layout")

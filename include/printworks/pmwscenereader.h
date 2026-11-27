@@ -8,11 +8,14 @@
 #include <QRectF>
 #include <QSizeF>
 #include <QColor>
+#include <QBrush>
+#include <QStringList>
 
 namespace printworks {
 
 enum class PmwObjectType : quint16
 {
+    Line = 0x000b,
     Text = 0x000e,
     Graphic = 0x0016
 };
@@ -118,7 +121,7 @@ struct PmwTextParagraph
 
 struct PmwSceneObject
 {
-    PmwObjectType type;
+    PmwObjectType type = PmwObjectType::Graphic;
 
     quint32 recordId = 0;
     qsizetype sceneOffset = 0;
@@ -144,10 +147,17 @@ struct PmwSceneObject
     quint32 imageDataId = 0;
 
     QImage image;
+    bool imageMirrorX = false;
+    bool imageMirrorY = false;
+    QString headlineText;
+    QString headlineFont;
+    QColor headlineColor = Qt::black;
+    qsizetype groupDepth = 0;
 
     // Decoded vector graphic.
     QPainterPath vectorPath;
     QColor vectorFill;
+    QBrush vectorBrush{Qt::NoBrush};
     QPen vectorStroke{Qt::NoPen};
 
     quint32 vectorFillKind = 0;
@@ -183,6 +193,7 @@ struct PmwScene
 
     QList<PmwSceneObject> objects;
     QList<quint16> unhandledTypes;
+    QStringList warnings;
 
     QByteArray trailingData;
 };

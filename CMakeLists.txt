@@ -53,6 +53,13 @@ add_library(printworks_core STATIC
     src/formats/pmw/pmwscenereader.cpp
     src/formats/pmw/pmwpreviewrenderer.cpp
     src/formats/pmw/pmwimage.h
+    src/formats/pmw/pmwpath.h
+    src/formats/pmw/pmwdecode_p.h
+    src/formats/pmw/pmwtext.cpp
+    src/formats/pmw/pmwgraphics.cpp
+    src/formats/pmw/pmwrender_p.h
+    src/formats/pmw/pmwtextrenderer.cpp
+    src/formats/pmw/pmwgraphicrenderer.cpp
 )
 
 target_include_directories(printworks_core PUBLIC
@@ -69,19 +76,22 @@ target_link_libraries(printworks_core
 
 # Export library
 
-add_library(printworks_export INTERFACE)
+add_library(printworks_export STATIC
+    include/printworks/output.h
+    src/export/output.cpp
+)
 
-target_link_libraries(printworks_export INTERFACE
+target_link_libraries(printworks_export PUBLIC
     printworks_core
     Qt6::Svg
 )
 
 # Printing library
 
-add_library(printworks_print INTERFACE)
+add_library(printworks_print STATIC src/printing/printer.cpp)
 
-target_link_libraries(printworks_print INTERFACE
-    printworks_core
+target_link_libraries(printworks_print PUBLIC
+    printworks_export
     Qt6::PrintSupport
 )
 
@@ -106,9 +116,17 @@ add_executable(printworks-cli
 )
 
 target_link_libraries(printworks-cli PRIVATE
-    printworks_core
+    printworks_export
 )
 
 # Testing
 
 include(CTest)
+if(BUILD_TESTING)
+    add_executable(printworks-output-test tests/unit/outputtest.cpp)
+    target_link_libraries(printworks-output-test PRIVATE printworks_export)
+    add_test(NAME output-geometry COMMAND printworks-output-test)
+    add_test(NAME pmw-corpus COMMAND printworks-output-test ${PROJECT_SOURCE_DIR}/tests/fixtures)
+    set_tests_properties(output-geometry pmw-corpus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(pmw-corpus PROPERTIES SKIP_RETURN_CODE 77)
+endif()

@@ -17,6 +17,12 @@
 #include <QDropEvent>
 #include <QMimeData>
 #include <QUrl>
+#include <QInputDialog>
+#include <QPrintDialog>
+#include <QPrinter>
+#include <QPageSize>
+#include <QPageLayout>
+#include <printworks/output.h>
 
 #include <exception>
 #include <utility>
@@ -54,11 +60,12 @@ public:
                 );
 
             const auto status = QString(
-                "%1 x %2 native units | %3 objects"
+                "%1 x %2 mm paper | %3 objects | %4 warnings"
             )
-                .arg(scene.pageSize.width())
-                .arg(scene.pageSize.height())
-                .arg(scene.objects.size());
+                .arg(scene.paperSizeMm.width(),0,'f',2)
+                .arg(scene.paperSizeMm.height(),0,'f',2)
+                .arg(scene.objects.size())
+                .arg(printworks::Output::warnings(scene).size());
 
             m_preview->setScene(
                 std::move(scene));
@@ -113,6 +120,64 @@ protected:
     }
 
 private:
+    bool approveOutput(const printworks::PmwScene &scene, printworks::OutputOptions &options)
+    {
+        const auto issues = printworks::Output::warnings(scene);
+        if (issues.isEmpty()) return true;
+        options.allowApproximate = QMessageBox::warning(this,"Approximate output",
+            "The following issues may change the artwork:\n\n" + issues.join("\n") +
+            "\n\nContinue anyway?",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel) == QMessageBox::Yes;
+        return options.allowApproximate;
+    }
+
+    void exportDocument()
+    {
+        using namespace printworks;
+        const auto *scene = m_preview->scene();
+        if (!scene) return;
+        OutputOptions options;
+        bool ok = false;
+        const auto area = QInputDialog::getItem(this,"Export area","Area",{"Full paper","Artwork canvas"},0,false,&ok);
+        if (!ok) return;
+        options.area = area == "Full paper" ? OutputArea::Paper : OutputArea::Canvas;
+        options.dpi = QInputDialog::getInt(this,"Export DPI","DPI (SVG remains vector)",300,1,9600,1,&ok);
+        if (!ok || !approveOutput(*scene,options)) return;
+        QString filter;
+        auto path = QFileDialog::getSaveFileName(this,"Export document",QString(),"PDF (*.pdf);;PNG (*.png);;SVG (*.svg)",&filter);
+        if (path.isEmpty()) return;
+        if (QFileInfo(path).suffix().isEmpty())
+            path += filter.startsWith("PNG") ? ".png" : filter.startsWith("SVG") ? ".svg" : ".pdf";
+        try {
+            Output::save(path,*scene,options);
+            statusBar()->showMessage("Exported: " + path);
+        } catch (const std::exception &e) {
+            QMessageBox::critical(this,"Export failed",QString::fromUtf8(e.what()));
+        }
+    }
+
+    void printDocument()
+    {
+        using namespace printworks;
+        const auto *scene = m_preview->scene();
+        if (!scene) return;
+        OutputOptions options;
+        if (!approveOutput(*scene,options)) return;
+        QPrinter printer(QPrinter::HighResolution);
+        auto paper = scene->paperSizeMm;
+        const auto orientation = paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
+        if (orientation == QPageLayout::Landscape) paper.transpose();
+        printer.setPageSize(QPageSize(paper,QPageSize::Millimeter,QString(),QPageSize::ExactMatch));
+        printer.setPageOrientation(orientation);
+        QPrintDialog dialog(&printer,this);
+        if (dialog.exec() != QDialog::Accepted) return;
+        try {
+            Output::print(printer,*scene,options);
+            statusBar()->showMessage("Print job submitted");
+        } catch (const std::exception &e) {
+            QMessageBox::critical(this,"Printing failed",QString::fromUtf8(e.what()));
+        }
+    }
+
     void createMenus()
     {
         auto *fileMenu =
@@ -144,6 +209,11 @@ private:
             }
         );
 
+        auto *exportAction = fileMenu->addAction("&Export...");
+        connect(exportAction,&QAction::triggered,this,[this]{ exportDocument(); });
+        auto *printAction = fileMenu->addAction("&Print...");
+        printAction->setShortcut(QKeySequence::Print);
+        connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
         fileMenu->addSeparator();
 
         auto *quitAction =
@@ -168,8 +238,19 @@ private:
             );
 
         boundsAction->setCheckable(true);
-        boundsAction->setChecked(true);
+        boundsAction->setChecked(false);
 
+        auto *infoAction = viewMenu->addAction("Document information");
+        connect(infoAction,&QAction::triggered,this,[this]{
+            const auto *scene = m_preview->scene();
+            if (!scene) return;
+            auto text = QString("Paper: %1 x %2 mm\nCanvas: %3 x %4 mm\nObjects: %5\n\n")
+                .arg(scene->paperSizeMm.width()).arg(scene->paperSizeMm.height())
+                .arg(scene->canvasSizeMm().width()).arg(scene->canvasSizeMm().height()).arg(scene->objects.size());
+            const auto warnings = printworks::Output::warnings(*scene);
+            text += warnings.isEmpty() ? QString("No known warnings") : warnings.join("\n");
+            QMessageBox::information(this,"Document information",text);
+        });
         connect(
             boundsAction,
             &QAction::toggled,

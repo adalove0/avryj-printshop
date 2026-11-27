@@ -126,6 +126,9 @@ PmwDocument PmwReader::parse(const QByteArray &stream)
             record.size = reader.u24(header + 1);
             record.id = reader.u32(header + 4);
 
+            if (record.marker != 2 || record.id != slot * IndexEntries + i + 1)
+                throw std::runtime_error("Invalid indexed PMW record header");
+
             const auto payload = reader.bytes(
                 record.offset,
                 record.size

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <printworks/pmwpreviewrenderer.h>
+#include <printworks/output.h>
 
 #include <QWidget>
 #include <QPainter>
@@ -24,6 +25,8 @@ public:
         m_scene = std::move(scene);
         update();
     }
+
+    const printworks::PmwScene *scene() const { return m_scene ? &*m_scene : nullptr; }
 
     void setShowBounds(bool enabled)
     {
@@ -64,8 +67,7 @@ protected:
         if (available.isEmpty())
             return;
 
-        const auto pageSize =
-            m_scene->pageSize;
+        const auto pageSize = m_scene->paperSizeMm;
 
         if (pageSize.isEmpty())
             return;
@@ -87,17 +89,11 @@ protected:
 
         painter.translate(origin);
 
-        painter.scale(scale, scale);
-
-        printworks::PmwPreviewRenderer::paint(
-            painter,
-            *m_scene,
-            m_showBounds
-        );
+        printworks::Output::paint(painter, *m_scene, printworks::OutputArea::Paper, scale, scale, m_showBounds);
     }
 
 private:
     std::optional<printworks::PmwScene> m_scene;
 
-    bool m_showBounds = true;
+    bool m_showBounds = false;
 };

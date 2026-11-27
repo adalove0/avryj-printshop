@@ -1,0 +1,36 @@
+#pragma once
+
+#include <printworks/pmwscenereader.h>
+#include <QStringList>
+
+class QPrinter;
+class QPainter;
+
+namespace printworks {
+
+enum class OutputArea { Paper, Canvas };
+struct OutputOptions
+{
+    OutputArea area = OutputArea::Paper;
+    int dpi = 300;
+    bool allowApproximate = false;
+};
+
+// All dimensions are physical millimeters; no implicit fit-to-page.
+class Output
+{
+public:
+    static QSizeF sizeMm(const PmwScene &, OutputArea);
+    static QSize rasterSize(const PmwScene &, const OutputOptions &);
+    static QStringList warnings(const PmwScene &);
+    static void paint(QPainter &, const PmwScene &, OutputArea,
+                      double pixelsPerMmX, double pixelsPerMmY,
+                      bool showBounds = false);
+    static QImage raster(const PmwScene &, const OutputOptions & = {});
+    static void save(const QString &path, const PmwScene &,
+                     const OutputOptions & = {});
+    static void print(QPrinter &, const PmwScene &,
+                      const OutputOptions & = {});
+};
+
+}

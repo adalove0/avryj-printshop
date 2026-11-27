@@ -3,6 +3,8 @@
 #include "../../core/binaryreader.h"
 
 #include <QColor>
+#include <QBrush>
+#include <QLinearGradient>
 #include <QPainterPath>
 #include <QPen>
 #include <QTransform>
@@ -17,6 +19,7 @@ namespace printworks {
 struct PmwPathGraphic
 {
     QPainterPath path; // Unrotated scene coordinates.
+    QBrush brush{Qt::NoBrush};
     QColor fill;       // Invalid means no fill.
     QPen stroke{Qt::NoPen};
     quint32 fillKind = 0;
@@ -158,8 +161,32 @@ public:
             result.fill = QColor::fromRgba64(prop.u16(Appearance + 4),
                                               prop.u16(Appearance + 6),
                                               prop.u16(Appearance + 8), 65535);
+            result.brush = QBrush(result.fill);
             strokeOffset = Appearance + 10;
             break;
+        case 2: {
+            // Observed gradient form: stop count at 0x88, 14-byte stops:
+            // 16-bit RGB, midpoint float, position float. Direction is
+            // not decoded; use horizontal preview and report approximation.
+            const auto count = prop.u32(0x88);
+            if (!count || count > 256 || qsizetype(count)*14 > propData.size()-0x8c) {
+                result.appearanceSupported = false;
+                return result;
+            }
+            QLinearGradient gradient(bounds.topLeft(), bounds.topRight());
+            for (quint32 i=0; i<count; ++i) {
+                const auto off = 0x8c + qsizetype(i)*14;
+                const float pos = std::bit_cast<float>(prop.u32(off+10));
+                if (!std::isfinite(pos) || pos<0 || pos>1) {
+                    result.appearanceSupported = false;
+                    return result;
+                }
+                gradient.setColorAt(pos,QColor::fromRgba64(prop.u16(off),prop.u16(off+2),prop.u16(off+4),65535));
+            }
+            result.brush = QBrush(gradient);
+            strokeOffset = 0x8c + qsizetype(count)*14;
+            break;
+        }
         default:
             result.appearanceSupported = false;
             return result; // Preserve geometry; do not invent a gradient.
