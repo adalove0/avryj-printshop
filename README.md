@@ -113,7 +113,11 @@ not all printers, paper sizes, or full-artwork/lenticular tolerances.
 
 ### For Avery (after initial setup)
 
-- **avryj-printshop**: open the application as usual.
+- **avryj-printshop**: open the application as usual. On launch, Printshop
+  checks the tracked remote branch in the background. If a different revision
+  is available, an **Update available** button appears in the status bar.
+  Click it for instructions, or use **Help > Check for updates** at any time.
+  Offline startup is silent; printing does not depend on internet access.
 - **Update Printshop**: close Printshop first, then double-click the updater.
   A small window shows progress while it pulls, builds, tests and packages the
   latest version. On success it offers to open Printshop. No terminal input
@@ -178,6 +182,23 @@ The updater does not run pacman or change the toolchain automatically; Ada can
 maintain MSYS2 separately if dependencies change. The shortcuts point into this
 checkout, so reinstall them if it moves. Only pull from a trusted upstream:
 updates execute the repository's build scripts and compiled code.
+
+### Update reminders
+
+The managed Windows bundle records `build-revision.txt` at build time and
+`msys-root.txt` for its MSYS2 installation. The reminder compares that installed
+revision (not the current checkout's HEAD) with the configured upstream using
+`git ls-remote`. It does not fetch, pull, change files, download executables or
+start the updater. An installed revision that is ahead of the remote does not
+trigger a downgrade. A differing remote tip may be a rewritten branch; the
+updater still enforces a fast-forward-only pull. Network or authentication
+failures are silent at startup and reported in a manual check. Existing
+non-interactive Git credentials are used; no separate GitHub API token is
+needed. SSH uses batch mode. The probe runs with a bounded timeout. Standalone
+ZIPs outside the managed checkout, source-only builds without Git metadata,
+and Linux builds do not poll automatically.
+The revision stamp identifies the checkout's commit; use clean tracked sources
+for release builds.
 
 ### Portable release / developer troubleshooting
 

@@ -13,6 +13,7 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
+            git
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-binutils
             mingw-w64-ucrt-x86_64-cmake
@@ -21,6 +22,9 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-svg
             mingw-w64-ucrt-x86_64-libgsf
+      - name: Test read-only update probe
+        shell: msys2 {0}
+        run: bash tools/test_check_windows_updates.sh
       - name: Build, test and package
         shell: msys2 {0}
         run: bash tools/build-windows.sh

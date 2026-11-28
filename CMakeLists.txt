@@ -102,6 +102,7 @@ target_link_libraries(avryj_printshop_print PUBLIC
 qt_add_executable(avryj-printshop
     apps/desktop/main.cpp
     apps/desktop/previewwidget.h
+    apps/desktop/updatecheck.h
 )
 
 set_target_properties(avryj-printshop PROPERTIES WIN32_EXECUTABLE TRUE)

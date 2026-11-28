@@ -3,6 +3,8 @@
 set -euo pipefail
 [[ ${MSYSTEM:-} == UCRT64 ]] || { echo 'Run this in MSYS2 UCRT64.' >&2; exit 1; }
 cd "$(dirname "$0")/.."
+source_revision() { git rev-parse --verify HEAD 2>/dev/null || printf 'unknown\n'; }
+revision=$(source_revision)
 build=build/windows-release
 final="$build/portable/avryj-printshop"
 cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -21,6 +23,8 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir -p "$bundle"
+printf '%s\n' "$revision" > "$bundle/build-revision.txt"
+cygpath -w / > "$bundle/msys-root.txt"
 cp "$build/avryj-printshop.exe" "$build/avryj-printshop-cli.exe" "$bundle/"
 windeployqt6 --release --no-translations "$bundle/avryj-printshop.exe"
 # Offscreen platform for the CLI; ensure platform and image plugins are present.
@@ -62,6 +66,8 @@ fixture_win=$(cygpath -w "$PWD/$bundle/1x1_filled_rect.sig")
         [[ -s $stage/fixture.pdf ]]
     fi
 )
+# Refuse to label a package with a revision that changed during the build.
+[[ $(source_revision) == "$revision" ]] || { echo "HEAD changed during build" >&2; exit 1; }
 # Windows may lock running EXEs/DLLs. Close the application before rebuilding.
 if [[ -e $final ]]; then mv -- "$final" "$stage/previous"; fi
 if ! mv -- "$bundle" "$final"; then

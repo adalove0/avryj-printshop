@@ -1,4 +1,5 @@
 #include "previewwidget.h"
+#include "updatecheck.h"
 
 #include <avryj-printshop/pmwreader.h>
 #include <avryj-printshop/pmwscenereader.h>
@@ -42,7 +43,9 @@ public:
 
         resize(1000, 800);
 
+        m_updates = new UpdateCheck(this, statusBar());
         createMenus();
+        QTimer::singleShot(0, m_updates, [this] { m_updates->check(); });
 
         statusBar()->showMessage("Ready");
     }
@@ -263,8 +266,12 @@ private:
             m_preview,
             &PreviewWidget::setShowBounds
         );
+        auto *helpMenu = menuBar()->addMenu("&Help");
+        auto *updateAction = helpMenu->addAction("Check for &updates...");
+        connect(updateAction, &QAction::triggered, this, [this] { m_updates->check(true); });
     }
 
+    UpdateCheck *m_updates = nullptr;
     PreviewWidget *m_preview = nullptr;
 };
 
