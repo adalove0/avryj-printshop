@@ -20,7 +20,12 @@
 | T11 | Pitch observation | Same lens and known-good print pipeline; observe current test, closest candidate/no-match, next base, range/increment, visual judgment, optional color vs high-contrast controlled comparison. | Coarse-to-fine and color difficulty observed, no measurements yet |
 | T12 | Project inspection | Hash original, identify magic/container, list entries safely, identify settings and assets without executing embedded content. Compare one controlled Save As if useful. | Awaiting file |
 
-## Fixtures / evidence requests, ordered by usefulness
+| T13 | Raster conversion | PNG/JPEG/TIFF fixtures with known pixel dimensions, physical metadata present/absent/conflicting, alpha, ICC, orientation, bit depth and multipage TIFF. Compare supported lossless pixel data; JPEG tolerance; warn/reject unsupported or lossy options. Verify exact requested physical output dimensions. | Planned after SIG/print milestones |
+| T14 | Page/vector conversion | Known-size PDF (including multipage, rotations/page boxes) and SVG (units/viewBox, fonts, transparency, raster embeds). Compare geometry, page selection, vector content vs raster fallback, unsupported warnings. | Planned |
+| T15 | Legacy/authoring imports | Standalone WMF with known bounds and existing decoder primitives; representative XCF with layers/masks and known composite. Compare with original app reference; do not claim editable round trip. | Planned feasibility |
+| T16 | Conversion workflow | Open inspect export print from supported inputs; explicit destination/overwrite choice, no source mutation; test page count, missing size, warnings, export cancellation, unsupported features; test Windows GUI with no terminal. | Planned |
+
+## Fixtures / evidence requests, stable IDs; prioritize by P-level
 
 | ID | Priority | What to obtain | Why / isolation |
 |---|---|---|---|
@@ -30,10 +35,13 @@
 | F04 | P1 | Same red arched text, independently vary glyph width/height or tracking if UI permits, outline width and on/off; pair unwarped baseline | Separate envelope mapping from glyph contours and stroke. |
 | F05 | P1 | Same headline text/font/box with style, size, shadow/outline toggles; actual CONSUME face | Decode mode 17/0 vs secondary effect; avoid assuming visually perceived shadow equals encoded effect. |
 | F06 | P1 | Same headline with preset 59, plain and altered taper if available; gradient 0/45/90, effect off/shadow/extrusion and signed displacement variations | Isolate SO COOL mapping, bounds, fill coordinate domain and secondary fill. Existing headline fixtures first. |
-| F07 | P1 | One actual pitch-test PNG exactly as emitted, corresponding PDF if present, screenshot of IrfanView working print settings and failing app, intended physical dimensions | Compare printing rather than reconstructing image; preserve PNG metadata. |
-| F08 | P2 | One pitch session with initial nominal/base, candidate values, increments/range, test type/color, closest candidate (even if none exact), next base and eventual result | Observe iterative refinement and uncertainty; no extra print jobs required if current work already supplies evidence. |
-| F09 | P2 | One original Lentigram project (`.lenticular` reported; verify), optional matching export/settings screenshot; ask permission before storing | Determine actual container, settings and assets, no format assumptions. Grape's role/version and output can be recorded separately. |
-| F10 | P2 | Existing stroke controls and, only if needed, same Path width 0/1/2/6/29 at 150/300 DPI | Verify point-width model and caps/joins/scale. |
+| F07 | P2 | One actual pitch-test PNG exactly as emitted, corresponding PDF if present, screenshot of IrfanView working print settings and failing app, intended physical dimensions | Compare printing rather than reconstructing image; preserve PNG metadata. |
+| F08 | P4 | One pitch session with initial nominal/base, candidate values, increments/range, test type/color, closest candidate (even if none exact), next base and eventual result | Observe iterative refinement and uncertainty; no extra print jobs required if current work already supplies evidence. |
+| F09 | P4 | One original Lentigram project (`.lentigram` most recently reported, earlier `.lenticular`; verify), optional matching export/settings screenshot; ask permission before storing | Determine actual container, settings and assets, no format assumptions. Grape's role/version and output can be recorded separately. |
+| F10 | P1 | Existing stroke controls and, only if needed, same Path width 0/1/2/6/29 at 150/300 DPI | Verify point-width model and caps/joins/scale. |
+| F11 | P3 | Small synthetic PNG/JPEG/TIFF controls and representative artist files only as needed; include DPI/ICC/alpha/orientation and single/multipage cases | Raster decode, metadata and conversion loss; start synthetic, avoid collecting private artwork unnecessarily. |
+| F12 | P3 | SVG physical-unit and viewBox examples; PDF with two differently sized/rotated pages, embedded fonts and mixed raster/vector artwork | Page geometry, export fidelity and vector preservation. |
+| F13 | P3 | Standalone WMF plus matching native render; one layered XCF plus GIMP composite export | Test standalone bounds and visible-composite import before considering editable formats. |
 
 ## Minimal records to keep
 
@@ -43,8 +51,8 @@ Pitch observation record (research notes, **not a new product schema**): session
 
 ### Next practical sequence
 
-1. On Fedora compile/test the latest source; on Surface validate updater and standalone launch before replacing working app.
-2. When convenient, capture current pitch test project/PNG and successful IrfanView settings; record observed next-base transition. No new pitch generator yet.
-3. Collect native driver reports and actual measurements for supported photo settings and Letter; establish where scaling originates before driver changes.
-4. Rerender current artwork; use v3 and existing fixtures first; gather only targeted missing originals/fixtures.
-5. Decide if direct actual-size PNG/pitch printing solves Avery's pain before considering Lentigram import or authoring.
+1. Validate latest native builds and delivery as release gates. Preserve working ordinary Print and numeric calibration baseline.
+2. **First product milestone:** rerender SIG artwork, verify stroke correction, obtain matching original exports, resolve remaining text and headline fidelity with targeted fixtures. Record regression results.
+3. **Second milestone:** validate precision placement, registration, native driver settings and IrfanView PNG control. Capture available pitch evidence if convenient without interrupting the artist. Investigate full-letter glossy limitations; do not assume a bypass.
+4. **Third milestone:** shared physical content model and common format read/export in bounded slices; start PNG/JPEG, then TIFF/PDF/SVG, standalone WMF and XCF feasibility. Use T13–T16 and F11–F13. No arbitrary pairwise or editable conversion guarantees.
+5. Lentigram sample inspection/pitch workflow remain research, not implementation. DNG and native authoring deferred.

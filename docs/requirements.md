@@ -1,14 +1,16 @@
 # Project requirements and prioritized backlog
 
-Updated 2026-11-28, after the first successful physical print and live lenticular requirements interview. This is the current scope authority; `fidelity-backlog.md` retains the detailed PMW evidence. Status labels: **observed** (reported or measured), **implemented / unverified** (code exists but acceptance outstanding), **open**, **deferred**. Priority P0 = protect working delivery and physical dimensions; P1 = next high-value core work; P2 = bounded discovery / later work; P3 = explicitly deferred. Priorities are proposed sequencing, not deadlines or commitments.
+Updated 2026-11-28, after the first successful physical print, live lenticular interview, and user clarification of v1 product priorities. This is the current scope authority; `fidelity-backlog.md` retains the detailed PMW evidence. Status labels: **observed** (reported or measured), **implemented / unverified** (code exists but acceptance outstanding), **open**, **deferred**. Priority P0 = protect working delivery and physical dimensions; P1 = SIG fidelity; P2 = precision printing; P3 = unified conversion; P4 = bounded discovery / deferred work. Within P0, validate changes as a release gate, not a competing product feature. Priorities are proposed sequencing, not deadlines or commitments.
 
 ## Purpose and boundaries
 
+**V1 product direction:** a file manipulation toolchain for artists, not an authoring suite. User explicitly orders feature work: (1) faithful SIG ingestion/rendering, (2) a substantially better printing workflow, (3) a unified import/export interface for commonly used formats. See [format roadmap](format-roadmap.md) for the directional capability matrix, proposed architecture, and conversion-specific acceptance gates. No new implementation authorized by this checkpoint.
+
 - Recover legacy Print Shop 21 `.sig` artwork into an independent, read-only decoder, renderer, exporter and actual-size printing tool. Preserve composition, geometry and original files. Deprivatizing the format is worthwhile in its own right, even if Avery does not produce much new work with it.
-- Avery uses **Lentigram and Grape** for lenticular production, independently of Print Shop 21. `.lenticular` is the reported project extension; verify the actual extension/container from a supplied file. Do not assume `.lentigram` is the extension. Avery reports Lentigram embeds its constituent images and settings; not yet inspected. Current application is not a replacement for either authoring tool.
-- The most immediately useful feature is reliable printer configuration and physically correct output. Maintain the ordinary Print path that produced the successful calibration result. The new precision-print path and diagnostics are separate, awaiting acceptance.
+- Avery uses **Lentigram and Grape** for lenticular production, independently of Print Shop 21. The latest user report names `.lentigram`; earlier messages used `.lenticular`. Verify actual extension/container from the supplied file; do not conflate the names or assume they denote identical formats. Avery reports Lentigram embeds its constituent images and settings; not yet inspected. Current application is not a replacement for either authoring tool.
+- Avery identifies printer-driver behavior as immediately useful; the user prioritizes SIG fidelity first, then printing. Maintain the ordinary Print path that produced the successful calibration result. The new precision-print path and diagnostics are separate, awaiting acceptance.
 - Avery should never need a terminal during ordinary use or updates. Do not force updates, require internet to print, or sacrifice a known-working installation to a failed build.
-- Retain reproducible creative states without requiring redundant PNG/PDF exports. Direct pitch-test printing may be useful; native lenticular authoring/interlacing, full format editing, printer calibration profiles and broad format expansion are deferred. No new implementation authorized by this requirements-only checkpoint.
+- Retain reproducible creative states without requiring redundant PNG/PDF exports. Direct pitch-test printing may be useful; native lenticular authoring/interlacing, full format editing, printer calibration profiles are deferred; common-format conversion is planned after the first two product milestones. No new implementation authorized by this requirements-only checkpoint.
 
 ## Interview evidence (user relaying Avery, 2026-11-28)
 
@@ -21,6 +23,9 @@ Updated 2026-11-28, after the first successful physical print and live lenticula
 | OBS-05 | Pitch testing often requires a couple dozen prints/files. If no candidate is aligned, Avery picks the closest candidate and uses it as the base for subsequent steps. | Iterative refinement, not a one-shot selection. Represent no exact match, closest candidate, new base and parent test. Do not label approximate candidate as confirmed pitch. |
 | OBS-06 | Avery is currently performing a color pitch test and says alignment is hard to judge with colors. | Record evaluation difficulty/uncertainty. Compare high-contrast test patterns only as an experiment, not a replacement for her color workflow. Ask whether ambiguity is optical, contrast, angle or something else. |
 | OBS-07 | Direct pitch-sheet printing without save/convert would be “super useful”; .lenticular export currently not terribly inconvenient. | Bounded high-utility discovery; reading/exporting the project format is lower priority unless it is needed for direct printing. |
+| OBS-08 | Avery commonly uses PNG, JPEG, TIFF, PDF, XCF (GIMP), SVG (learning), WMF, SIG, DNG and now Lentigram projects. She considers DNG beyond scope and Lentigram less important if reverse engineering is required. | Prioritize common raster/vector/page conversions; directionality and fidelity must be explicit. Exact extensions and representative variants to verify from real files. |
+| OBS-09 | User wants a unified file manipulation toolchain: SIG fidelity first, improved printing second, export between formats third. | Read/render/export capabilities differ; no assumption of arbitrary editable round-trips or new authoring. |
+
 
 ## Prioritized tasks and acceptance gates
 
@@ -31,25 +36,30 @@ Updated 2026-11-28, after the first successful physical print and live lenticula
 | WIN-03 | P0 | implemented / unverified | Startup and Help update check: compare installed revision, notify only as appropriate; offline and failed-build behavior; no forced update. | T02,T03 |
 | CORE-01 | P0 | open | Compile/test current tree on Fedora and Windows; actual results recorded, not inferred from checker. | T00 |
 | PRINT-01 | P0 | observed partial | Preserve original exact-size print, repeat measured baseline; both axes, actual settings. | T04 |
-| PRINT-02 | P1 | implemented / unverified | Precision placement/preview: canvas vs paper, center/top-left/custom offset; no silent scale/crop, reject overflow; test native PDF and printer. | CORE-01,T05 |
-| PRINT-03 | P1 | implemented / unverified | Driver diagnostics copy report for selected job; record native media settings, margins, resolution and driver version separately. | T06 |
-| PRINT-04 | P1 | open | Determine which supported paper/media combinations give adequate quality; full-letter glossy unresolved. Verify restrictions with driver, no undocumented bypass or false paper declarations. | PRINT-03,T06 |
-| PRINT-05 | P1 | open | Compare same pitch PNG through failing app, IrfanView, and eventually our actual-size output; isolate scaling/metadata/placement. | T07,F07 |
-| PRINT-06 | P1 | implemented / unverified | Full-sheet registration and compact one-inch targets: measure center-to-center and both axes on supported media, establish repeatability. | T04,T08 |
 | SIG-01 | P1 | open | Rerender after corrected Path widths; validate brown card and both donut contours, preserve composition. | T09,F01 |
 | SIG-02 | P1 | open | Match reference exports (full CONSUME, consistent fonts and extents); retain v3 as change detector, not golden truth. | F02,T09 |
 | SIG-03 | P1 | open | Ordinary text slant; narrow red arched glyphs and correct outline while preserving exact red and accepted arches. | F03,F04 |
 | SIG-04 | P1 | open | Headline CONSUME height/shear/softness/shadow; SO COOL taper/bounds/rotation, gradient coordinates and extrusion. | F05,F06; existing raw records |
 | SIG-05 | P1 | open | End-to-end export and real artwork print on intended paper; check dimensions and visual fidelity, maintain approximation warnings. | PRINT-01,T09,T10 |
-| PITCH-01 | P2 | discovery | Observe one representative session, capture parameters, candidate selection and no-match transition; determine minimum direct-print utility. | F07,F08 |
-| PITCH-02 | P2 | discovery | Preserve source/settings and parent test, distinguish closest from confirmed; assess whether existing Lentigram project saves enough to avoid any new format. | F08,F09 |
-| PITCH-03 | P2 | deferred implementation | Consider direct print of existing pitch PNG or generated test without persistent export; decide only after PITCH-01 and PRINT-05. Explicitly optional export. | F07,F08,PRINT-05 |
-| PITCH-04 | P2 | discovery | Compare color and high-contrast targets with same pitch, geometry and lens; ask Avery which evaluation works, record ambiguity. | T11 |
-| LENT-01 | P2 | discovery only | Inspect upcoming original project bytes read-only, identify container and embedded images/settings; determine if export adds real utility. | F09; no file received yet |
-| LENT-02 | P3 | deferred | Native interlacing/authoring, full editor, replacement of Lentigram/Grape, new project format or comprehensive printer/lens profile system. | Explicit user decision and requirements |
+| PRINT-02 | P2 | implemented / unverified | Precision placement/preview: canvas vs paper, center/top-left/custom offset; no silent scale/crop, reject overflow; test native PDF and printer. | CORE-01,T05 |
+| PRINT-03 | P2 | implemented / unverified | Driver diagnostics copy report for selected job; record native media settings, margins, resolution and driver version separately. | T06 |
+| PRINT-04 | P2 | open | Determine which supported paper/media combinations give adequate quality; full-letter glossy unresolved. Verify restrictions with driver, no undocumented bypass or false paper declarations. | PRINT-03,T06 |
+| PRINT-05 | P2 | open | Compare same pitch PNG through failing app, IrfanView, and eventually our actual-size output; isolate scaling/metadata/placement. | T07,F07 |
+| PRINT-06 | P2 | implemented / unverified | Full-sheet registration and compact one-inch targets: measure center-to-center and both axes on supported media, establish repeatability. | T04,T08 |
+| FMT-01 | P3 | planned | Shared physically dimensioned content interface; route SIG through adapter without altering accepted geometry; preserve per-page units and source metadata. | SIG-01–05, PRINT-02; format-roadmap.md |
+| FMT-02 | P3 | planned | Open and export PNG/JPEG/TIFF supported raster subset, with explicit size, DPI, alpha, bit depth/color and metadata policy. | FMT-01,T13,F11 |
+| FMT-03 | P3 | planned | Import/render PDF and SVG with explicit pages, physical sizes and vector-preservation/fallback semantics; reuse existing output encoders. | FMT-01,T14,F12 |
+| FMT-04 | P3 | planned | Standalone WMF import via existing decoder where supported; composite XCF reading feasibility; WMF output and editable XCF deferred unless justified. | FMT-01,T15,F13 |
+| FMT-05 | P3 | planned | Single open/inspect/print/export UI with available formats, conversion warnings, destination collision checks and explicit page/size choices. | FMT-02–04,T16 |
+| PITCH-01 | P4 | discovery | Observe one representative session, capture parameters, candidate selection and no-match transition; determine minimum direct-print utility. | F07,F08 |
+| PITCH-02 | P4 | discovery | Preserve source/settings and parent test, distinguish closest from confirmed; assess whether existing Lentigram project saves enough to avoid any new format. | F08,F09 |
+| PITCH-03 | P4 | deferred implementation | Consider direct print of existing pitch PNG or generated test without persistent export; decide only after PITCH-01 and PRINT-05. Explicitly optional export. | F07,F08,PRINT-05 |
+| PITCH-04 | P4 | discovery | Compare color and high-contrast targets with same pitch, geometry and lens; ask Avery which evaluation works, record ambiguity. | T11 |
+| LENT-01 | P4 | discovery only | Inspect upcoming original project bytes read-only, identify container and embedded images/settings; determine if export adds real utility. | F09; no file received yet |
+| LENT-02 | P4 | deferred | Native interlacing/authoring, full editor, replacement of Lentigram/Grape, new project format or comprehensive printer/lens profile system. | Explicit user decision and requirements |
 
 ## Architectural constraints
 
-Today `Output` still accepts `PmwScene`; a generic physically dimensioned renderable interface is a **proposal**, not implemented. If later adding a raster/pitch source, keep it independent of PMW parsing and reuse physical print placement without fabricating a SIG. Resolve image physical dimensions explicitly (user/project metadata, validated PNG pHYs/DPI); pixel count alone is insufficient. Keep source files immutable, never silently stretch, surface approximation and driver limitations, preserve the known-working ordinary Print path. Do not add a novel session format if existing Lentigram settings are sufficient. Use existing fixtures before asking for new ones; avoid artwork-specific heuristics. See detailed fidelity IDs CON-01–05 and CIG-01–08 in `fidelity-backlog.md`.
+Today `Output` still accepts `PmwScene`; a generic physically dimensioned renderable interface is a **proposal**, not implemented. When planning common-format input or a later raster/pitch source, keep it independent of PMW parsing and reuse physical print placement without fabricating a SIG. Resolve image physical dimensions explicitly (user/project metadata, validated PNG pHYs/DPI); pixel count alone is insufficient. Keep source files immutable, never silently stretch, surface approximation and driver limitations, preserve the known-working ordinary Print path. Do not add a novel session format if existing Lentigram settings are sufficient. Use existing fixtures before asking for new ones; avoid artwork-specific heuristics. See detailed fidelity IDs CON-01–05 and CIG-01–08 in `fidelity-backlog.md`.
 
 See `test-matrix.md` for test and fixture IDs, evidence to collect, and decision gates; `assistant-handoff.md` for continuation procedure.
