@@ -183,7 +183,11 @@ PmwScene PmwSceneReader::read(
                     if (!object.graphicDecodeWarning.isEmpty()) scene.warnings << object.graphicDecodeWarning;
                     if (object.isMetafile) scene.warnings << "WMF polygon mapping, strokes and PMW crop/transform semantics are provisional";
                     if (object.headlineWarpKind != 0)
-                        scene.warnings << QString("Headline warp preset %1 is not rendered").arg(object.headlineWarpPreset);
+                        scene.warnings << (object.headlineWarpKind==2 && object.headlineWarpPreset==59
+                            ? QString("Headline warp preset 59 uses approximate taper")
+                            : QString("Headline warp preset %1 is not rendered").arg(object.headlineWarpPreset));
+                    if (object.headlineEffectKind!=0)
+                        scene.warnings << "Headline secondary effect rendering and displacement are provisional";
                     if (!object.headlineGradientStops.isEmpty()) scene.warnings << "Headline gradient direction/interpolation is provisional";
                     if (!object.image.isNull()) scene.warnings << "Raster crop/transform semantics are provisional";
                     if (objectReader.u32(0x60) != 0)

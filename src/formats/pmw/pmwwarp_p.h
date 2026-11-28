@@ -1,28 +1,22 @@
 #pragma once
 #include <QPainterPath>
+#include "../../core/binaryreader.h"
+#include <array>
 #include <QPolygonF>
 #include <QTransform>
 #include <algorithm>
 #include <cmath>
 
 namespace printworks::pmw_detail {
-// Provisional arch envelope, not the recovered PMW control-point algorithm.
-// Subdivide long straight edges as well as curves: a nonlinear map cannot
-// generally preserve either as a single segment. Preserve contour winding.
-inline QPainterPath archPath(const QPainterPath &source, const QRectF &box,
-                             bool up, double amount)
+// Glyph contours are closed. Subdivide edges as well as curves before
+// applying a nonlinear mapping, preserving holes and contour winding.
+template<typename Mapper>
+inline QPainterPath warpContours(const QPainterPath &source, const QRectF &box,
+                                 Mapper map)
 {
-    if (box.isEmpty() || !std::isfinite(amount)) return source;
-    amount = std::clamp(amount, 0.0, 0.8);
+    if (box.isEmpty()) return source;
     QPainterPath result;
     result.setFillRule(source.fillRule());
-    const auto map = [&](QPointF p) {
-        const double u = std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
-        const double v = (p.y()-box.top())/box.height();
-        const double edge = (2*u-1)*(2*u-1);
-        return QPointF(p.x(), box.top()+box.height()*((1-amount)*v +
-                       amount*(up ? edge : 1-edge)));
-    };
     // Flatten in a smaller coordinate space for bounded curve subdivision.
     // One eighth scale before flattening, then restore native units.
     const auto polys = source.toSubpathPolygons(QTransform::fromScale(0.125,0.125));
@@ -41,5 +35,99 @@ inline QPainterPath archPath(const QPainterPath &source, const QRectF &box,
         result.closeSubpath(); // glyph contours are closed
     }
     return result;
+}
+
+inline QPainterPath archPath(const QPainterPath &source, const QRectF &box,
+                             bool up, double amount)
+{
+    if (box.isEmpty() || !std::isfinite(amount)) return source;
+    amount = std::clamp(amount, 0.0, 0.8);
+    return warpContours(source, box, [&](QPointF p) {
+        const double u = std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
+        const double v = (p.y()-box.top())/box.height();
+        const double edge = (2*u-1)*(2*u-1);
+        return QPointF(p.x(), box.top()+box.height()*((1-amount)*v +
+                       amount*(up ? edge : 1-edge)));
+    });
+}
+
+struct EnvelopeEdge {
+    std::array<QPointF,4> points{};
+    bool cubic = false;
+    QPointF at(double t) const {
+        if (!cubic) return (1-t)*points[0]+t*points[1];
+        const double z = 1-t;
+        return z*z*z*points[0]+3*z*z*t*points[1]+3*z*t*t*points[2]+t*t*t*points[3];
+    }
+    // Evaluate at a horizontal position, rather than assuming t == x.
+    double yAt(double x) const {
+        double low=0, high=1;
+        const bool ascending = at(1).x()>at(0).x();
+        for (int i=0;i<24;++i) {
+            const double mid=(low+high)/2;
+            if ((at(mid).x()<x)==ascending) low=mid; else high=mid;
+        }
+        return at((low+high)/2).y();
+    }
+};
+
+// Empirical interpretation of the two observed named presets. Each
+// boundary contains either two endpoints or four cubic control points.
+// Other edge selectors and records have not been identified.
+inline bool readArchEnvelope(QByteArrayView raw, bool up,
+                             EnvelopeEdge &top, EnvelopeEdge &bottom)
+{
+    if (raw.size()<0x90) return false;
+    const BinaryReader r(raw);
+    if (r.u16(0)!=140 || r.u16(2)!=(up?2:1) ||
+        r.u16(0x4a)!=(up?2:0)) return false;
+    auto readEdge = [&](qsizetype offset, bool cubic, EnvelopeEdge &edge) {
+        edge.cubic=cubic;
+        const int n=cubic?4:2;
+        for (int i=0;i<n;++i) {
+            const double x=r.i32(offset+i*8)/1000.0;
+            // The last Y of the straight lower edge has an observed
+            // non-coordinate high word (2). Interpret its low word only.
+            const double y=(!up && offset==0x4e && i==1
+                ? r.u16(offset+i*8+4) : r.i32(offset+i*8+4))/1000.0;
+            if (x<0 || x>1 || y<0 || y>1) return false;
+            edge.points[i]=QPointF(x,y);
+        }
+        const bool ascending=edge.points[n-1].x()>edge.points[0].x();
+        if (edge.points[0].x()!=(ascending?0:1) ||
+            edge.points[n-1].x()!=(ascending?1:0)) return false;
+        for (int i=1;i<n;++i)
+            if (ascending ? edge.points[i].x()<edge.points[i-1].x()
+                          : edge.points[i].x()>edge.points[i-1].x()) return false;
+        return true;
+    };
+    return readEdge(0x0a,!up,top) && readEdge(0x4e,up,bottom);
+}
+
+inline QPainterPath recordedArchPath(const QPainterPath &source, const QRectF &box,
+                                     QByteArrayView data, bool up)
+{
+    if (box.isEmpty()) return source;
+    EnvelopeEdge top,bottom;
+    if (!readArchEnvelope(data,up,top,bottom))
+        return archPath(source,box,up,0.30);
+    return warpContours(source,box,[&](QPointF p) {
+        const double u=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
+        const double v=(p.y()-box.top())/box.height();
+        const double t=top.yAt(u), b=bottom.yAt(u);
+        return QPointF(p.x(),box.top()+box.height()*(t+(b-t)*v));
+    });
+}
+
+// Preset 59: visual hypothesis from the supplied reference, not a
+// recovered preset definition. The right-hand glyphs are taller.
+inline QPainterPath taperedHeadlinePath(const QPainterPath &source, const QRectF &box)
+{
+    if (box.isEmpty()) return source;
+    return warpContours(source,box,[&](QPointF p) {
+        const double u=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
+        const double v=(p.y()-box.top())/box.height();
+        return QPointF(p.x(),box.top()+box.height()*(1-(1-v)*(0.40+0.60*u)));
+    });
 }
 }

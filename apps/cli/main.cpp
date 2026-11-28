@@ -249,7 +249,10 @@ static void inspectScene(
                 << "  Warp preset: " << object.headlineWarpPreset << '\n'
                 << "  Font style fields: " << object.headlineWeightRaw << "/" << object.headlineSlantRaw << '\n'
                 << "  Stroke fields: " << object.headlineStrokeKind << "/" << object.headlineStrokeWidthRaw << '\n'
-                << "  Gradient angle (candidate radians): " << object.headlineGradientAngle << '\n';
+                << "  Gradient angle (candidate radians): " << object.headlineGradientAngle << '\n'
+                << "  Secondary effect: " << object.headlineEffectKind << "/" << object.headlineEffectMode
+                << " displacement=" << object.headlineEffectXRaw << "," << object.headlineEffectYRaw
+                << " stops=" << object.headlineEffectStops.size() << '\n';
             for (const auto &stop : object.headlineGradientStops)
                 out << "    " << stop.first << " " << stop.second.name() << '\n';
         } else if (object.type == PmwObjectType::Graphic) {

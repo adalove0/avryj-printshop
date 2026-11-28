@@ -316,3 +316,25 @@ and RGB16 color. Plain headline: 1/1; outline fixture: 4/3, white;
 SO COOL: 2/3, black; CONSUME: 17/0, black. The renderer approximates outlines
 for 2, 4, and 17 with object-relative width; exact units and semantics remain
 unknown. Other effects, including second gradient blocks, are not decoded.
+
+### Named text envelope (candidate geometry)
+
+For observed `Arch Up` and `Arch Down` type 0x0e records, the top edge
+starts at 0x0a and the reversed bottom edge at 0x4e, each with signed
+32-bit x/y values on a 0–1000 domain. Up: top line (0,0) to (1000,0),
+bottom cubic (1000,1000), (700,300), (300,300), (0,1000). Down: top
+cubic (0,0), (300,700), (700,700), (1000,0), bottom line (1000,1000)
+to (0,1000). The final lower Y in Down has a high word of 2; its
+low word gives 1000, and the high word is unresolved. The implementation inverts cubic x and interpolates y
+between boundaries; exact original glyph mapping is unverified.
+
+### Headline secondary effects
+
+Observed secondary fill begins 36 bytes after the primary stroke block.
+It uses the same solid and multistop fill layouts as the primary fill.
+The following candidate effect block starts with two u16 mode fields
+and two signed i16 displacements. The active SO COOL record contains
+mode 1/5, displacement (-1413,0), and orange-to-white stops. Rendering
+uses a provisional normalized displacement and layered vector underlay.
+Preset 59 uses a visual taper hypothesis, not recovered preset geometry.
+Other preset definitions remain unknown.

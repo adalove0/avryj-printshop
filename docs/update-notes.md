@@ -70,3 +70,15 @@ appearance blocks are unresolved. The CONSUME background is still upright;
 no italic attribute has been established for that text. The synthetic arch
 test is added but not executed here; Qt/libgsf development packages remain
 unavailable. No font files or user artwork are bundled.
+
+## Envelope and headline appearance refinement
+
+Replace the named arch approximation with candidate recorded cubic/line
+boundaries for the two verified presets, retaining the previous fallback.
+Reduce scaled text outline width provisionally. Decode secondary headline
+fills and effect displacement; implement approximate taper for preset 59
+and layered extrusion for mode 1/5. All remain fidelity warnings. No
+font-specific italic override is introduced: the CONSUME background
+slant is still not explained by its explicit formatting chain.
+Independent corpus checker validates the new field layouts; native Qt
+build and visual comparison are outstanding.

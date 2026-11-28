@@ -208,13 +208,15 @@ void paintText(
                     place.translate(object.bounds.left()+fragment.x,
                                     object.bounds.top()+line.baseline);
                     place.scale(fit,1.0);
-                    glyphs = archPath(place.map(glyphs),object.bounds,archUp,0.30);
+                    glyphs = recordedArchPath(place.map(glyphs),object.bounds,
+                                              object.textWarpData,archUp);
                     const auto format = formats.first().format;
                     painter.fillPath(glyphs,format.foreground());
                     auto pen = format.textOutline();
                     if (format.hasProperty(QTextFormat::TextOutline) &&
                         pen.style() != Qt::NoPen && pen.widthF() > 0) {
-                        pen.setWidthF(pen.widthF()*object.textScaleY);
+                        // Provisional: full vertical font scaling made outlines too thick.
+                        pen.setWidthF(pen.widthF()*std::sqrt(object.textScaleY));
                         painter.strokePath(glyphs,pen);
                     }
                     continue;

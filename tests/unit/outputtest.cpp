@@ -51,6 +51,30 @@ void syntheticArch() {
     check(!down.contains(QPointF(500,50)),"Arch Down lowers center");
     check(!up.contains(QPointF(500,350)),"Arch retains interior hole");
 }
+void syntheticRecordedArch() {
+    QByteArray raw(0x90, '\0');
+    auto put16=[&](int o,quint16 v) { qToLittleEndian(v,raw.data()+o); };
+    auto put32=[&](int o,qint32 v) { qToLittleEndian(v,raw.data()+o); };
+    put16(0,140); put16(2,1); put16(0x4a,0);
+    const int points[]={0,0,300,700,700,700,1000,0};
+    for (int i=0;i<8;++i) put32(0x0a+i*4,points[i]);
+    put32(0x4e,1000); put32(0x52,1000);
+    put32(0x56,0); put32(0x5a,1000 | (2<<16));
+    pmw_detail::EnvelopeEdge top,bottom;
+    check(pmw_detail::readArchEnvelope(raw,false,top,bottom),"Recorded arch decode");
+    check(std::abs(top.yAt(0.5)-0.525)<1e-5,"Cubic midpoint");
+    check(std::abs(bottom.yAt(0.5)-1)<1e-5,"Straight bottom");
+    QPainterPath path;
+    path.addRect(QRectF(0,0,1000,1000));
+    const auto warped=pmw_detail::recordedArchPath(path,QRectF(0,0,1000,1000),raw,false);
+    check(!warped.contains(QPointF(500,200)),"Arch Down compresses top at center");
+    check(warped.contains(QPointF(500,800)),"Arch Down retains lower region");
+    const auto taper=pmw_detail::taperedHeadlinePath(path,QRectF(0,0,1000,1000));
+    check(!taper.contains(QPointF(100,200)),"Taper shortens left");
+    check(taper.contains(QPointF(900,200)),"Taper preserves taller right");
+    put32(0x12,2000);
+    check(!pmw_detail::readArchEnvelope(raw,false,top,bottom),"Invalid control point rejected");
+}
 void syntheticComposition() {
     PmwScene scene;
     scene.pageSize = QSizeF(1800,1800);
@@ -151,6 +175,7 @@ int main(int argc,char **argv) {
         syntheticWmf();
         syntheticComposition();
         syntheticArch();
+        syntheticRecordedArch();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }

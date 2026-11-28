@@ -1,4 +1,5 @@
 #include "pmwrender_p.h"
+#include "pmwwarp_p.h"
 #include <QFont>
 #include <QPainterPath>
 #include <QPen>
@@ -32,6 +33,21 @@ static void paintGraphicPlaceholder(
     );
 }
 
+
+static QColor sampleStops(const QGradientStops &stops, double t)
+{
+    if (stops.isEmpty()) return Qt::transparent;
+    if (t<=stops.first().first) return stops.first().second;
+    for (qsizetype i=1;i<stops.size();++i) {
+        const auto &a=stops[i-1]; const auto &b=stops[i];
+        if (t>b.first) continue;
+        const double u=b.first>a.first?(t-a.first)/(b.first-a.first):1.0;
+        return QColor::fromRgbF(a.second.redF()+(b.second.redF()-a.second.redF())*u,
+            a.second.greenF()+(b.second.greenF()-a.second.greenF())*u,
+            a.second.blueF()+(b.second.blueF()-a.second.blueF())*u);
+    }
+    return stops.last().second;
+}
 
 void paintGraphic(
     QPainter &painter,
@@ -118,6 +134,23 @@ void paintGraphic(
             fit.scale(object.bounds.width()/bounds.width(), object.bounds.height()/bounds.height());
             fit.translate(-bounds.left(), -bounds.top());
             glyphs = fit.map(glyphs);
+            if (object.headlineWarpKind==2 && object.headlineWarpPreset==59)
+                glyphs=taperedHeadlinePath(glyphs,object.bounds);
+
+            // Approximate the observed colored extrusion behind the face.
+            // Signed displacement scale is provisional (normalized Q15).
+            if (object.headlineEffectKind==1 && object.headlineEffectMode==5 &&
+                !object.headlineEffectStops.isEmpty()) {
+                const QPointF delta(object.bounds.width()*object.headlineEffectXRaw/32768.0,
+                                   -object.bounds.height()*object.headlineEffectYRaw/32768.0);
+                constexpr int layers=32;
+                for (int i=layers;i>=1;--i) {
+                    const double t=double(i)/layers;
+                    QTransform offset;
+                    offset.translate(delta.x()*t,delta.y()*t);
+                    painter.fillPath(offset.map(glyphs),sampleStops(object.headlineEffectStops,t));
+                }
+            }
             if (object.headlineGradientStops.isEmpty()) {
                 painter.fillPath(glyphs,object.headlineColor);
             } else {

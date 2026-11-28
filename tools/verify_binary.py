@@ -136,6 +136,24 @@ def inspect(raw):
             if off is not None:
                 assert off+10<=len(tail)
                 counts['headline_stroke_blocks']+=1
+                secondary=off+36
+                if secondary+10<=len(tail):
+                    kind=u32(tail,secondary)
+                    effect=None
+                    if kind==1: effect=secondary+10
+                    elif kind==2:
+                        n=u32(tail,secondary+0x50)
+                        assert 0<n<=256
+                        effect=secondary+0x54+14*n
+                        assert effect<=len(tail)-8
+                        positions=[s.unpack_from('<f',tail,secondary+0x54+14*i+10)[0] for i in range(n)]
+                        assert all(0<=v<=1 for v in positions) and positions==sorted(positions)
+                        counts['headline_secondary_gradient_stops']+=n
+                    if effect is not None:
+                        assert effect+8<=len(tail)
+                        counts['headline_secondary_effect_blocks']+=1
+                        if u16(tail,effect)==1 and u16(tail,effect+2)==5:
+                            counts['headline_candidate_extrusions']+=1
         if t==0x22 and v[0x78:0x7c]==b'DIPL':
             d=len(v)-256; e=d+32; assert v[e:e+4]==b'WEIV'
             start=0x78+u32(v,e+12); a,b_,c,d_=s.unpack_from('<4f',v,start+0x3d8)
@@ -149,6 +167,19 @@ def inspect(raw):
             name=warp[0x90:0x90+length].rstrip(b'\0').decode('latin1')
             assert name
             counts['text_warp_references']+=1
+            if name in ('Arch Up','Arch Down'):
+                up=name=='Arch Up'
+                assert u16(warp,0)==140 and u16(warp,2)==(2 if up else 1)
+                assert u16(warp,0x4a)==(2 if up else 0)
+                for offset,n in ((0x0a,2 if up else 4),(0x4e,4 if up else 2)):
+                    pts=[s.unpack_from('<2i',warp,offset+8*i) for i in range(n)]
+                    if not up and offset==0x4e:
+                        assert pts[1][1]>>16 in (0,2)
+                        pts[1]=(pts[1][0],pts[1][1]&0xffff)
+                    assert all(0<=x<=1000 and 0<=y<=1000 for x,y in pts)
+                    assert {pts[0][0],pts[-1][0]}=={0,1000}
+                    xs=[x for x,y in pts]; assert xs==sorted(xs) or xs==sorted(xs,reverse=True)
+                counts['recorded_arch_envelopes']+=1
         text_units=len(text.encode('utf-16le'))//2
         assert sum(u32(x,0) for x in p)==sum(u32(x,0) for x in l)==text_units
         cursor=0

@@ -182,6 +182,12 @@ struct PmwSceneObject
     quint16 headlineStrokeWidthRaw = 0;
     QColor headlineStrokeColor;
     double headlineGradientAngle = 0.0; // candidate radians, Y-up
+    QGradientStops headlineEffectStops;
+    QColor headlineEffectColor;
+    quint16 headlineEffectKind = 0;
+    quint16 headlineEffectMode = 0;
+    qint16 headlineEffectXRaw = 0;
+    qint16 headlineEffectYRaw = 0;
     qsizetype groupDepth = 0;
 
     // Decoded vector graphic.

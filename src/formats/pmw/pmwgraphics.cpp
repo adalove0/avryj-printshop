@@ -86,6 +86,47 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
             object.headlineStrokeColor = QColor::fromRgba64(
                 head.u16(strokeOffset+4), head.u16(strokeOffset+6),
                 head.u16(strokeOffset+8), 65535);
+
+            // A 36-byte stroke block is followed by a second fill and
+            // an effect block. The observed multistop form is identical
+            // to the primary fill encoding. Only render observed mode 5.
+            const qsizetype secondary = strokeOffset+36;
+            qsizetype effect = -1;
+            if (secondary <= textStart-10) {
+                const auto kind=head.u32(secondary);
+                if (kind==1) {
+                    object.headlineEffectColor=QColor::fromRgba64(
+                        head.u16(secondary+4),head.u16(secondary+6),
+                        head.u16(secondary+8),65535);
+                    effect=secondary+10;
+                } else if (kind==2 && secondary<=textStart-0x54) {
+                    const auto count=head.u32(secondary+0x50);
+                    if (count>0 && count<=256 &&
+                        qsizetype(count)*14<=textStart-secondary-0x54) {
+                        QGradientStops stops;
+                        for (quint32 i=0;i<count;++i) {
+                            const auto o=secondary+0x54+14*qsizetype(i);
+                            const auto pos=std::bit_cast<float>(head.u32(o+10));
+                            if (!std::isfinite(pos) || pos<0 || pos>1 ||
+                                (!stops.isEmpty() && pos<stops.last().first)) {
+                                stops.clear(); break;
+                            }
+                            stops.append({pos,QColor::fromRgba64(head.u16(o),
+                                head.u16(o+2),head.u16(o+4),65535)});
+                        }
+                        if (!stops.isEmpty()) {
+                            object.headlineEffectStops=stops;
+                            effect=secondary+0x54+14*qsizetype(count);
+                        }
+                    }
+                }
+            }
+            if (effect>=0 && effect<=textStart-8) {
+                object.headlineEffectKind=head.u16(effect);
+                object.headlineEffectMode=head.u16(effect+2);
+                object.headlineEffectXRaw=std::bit_cast<qint16>(head.u16(effect+4));
+                object.headlineEffectYRaw=std::bit_cast<qint16>(head.u16(effect+6));
+            }
         }
     }
 }
