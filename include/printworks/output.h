@@ -20,6 +20,7 @@ struct OutputOptions
 class Output
 {
 public:
+    static PmwScene calibrationScene(); // Stroke-free one-inch square on US Letter.
     static QSizeF sizeMm(const PmwScene &, OutputArea);
     static QSize rasterSize(const PmwScene &, const OutputOptions &);
     static QStringList warnings(const PmwScene &);

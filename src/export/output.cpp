@@ -30,6 +30,27 @@ void check(const PmwScene &scene, const OutputOptions &options)
     }
 }
 }
+PmwScene Output::calibrationScene()
+{
+    PmwScene scene;
+    scene.paperSizeMm = QSizeF(215.9, 279.4);
+    // A generous margin makes the calibration sheet usable on printers
+    // with larger hardware margins, without permitting scaling.
+    scene.marginsMm = QMarginsF(25.4, 25.4, 25.4, 25.4);
+    scene.pageSize = QSizeF(6.5 * PmwUnitsPerInch, 9.0 * PmwUnitsPerInch);
+    PmwSceneObject square;
+    square.type = PmwObjectType::Graphic;
+    const double side = PmwUnitsPerInch;
+    square.bounds = QRectF((scene.pageSize.width()-side)/2,
+                           (scene.pageSize.height()-side)/2, side, side);
+    square.transformedBounds = square.bounds;
+    square.vectorPath.addRect(square.bounds);
+    square.vectorFill = Qt::black;
+    square.vectorBrush = QBrush(Qt::black);
+    square.vectorStroke = QPen(Qt::NoPen);
+    scene.objects.append(square);
+    return scene;
+}
 QSizeF Output::sizeMm(const PmwScene &scene, OutputArea area)
 {
     return area == OutputArea::Paper ? scene.paperSizeMm : scene.canvasSizeMm();

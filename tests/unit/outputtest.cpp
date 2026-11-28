@@ -102,6 +102,24 @@ void syntheticComposition() {
     check(img.pixelColor(65,90)==QColor(Qt::red),"Hole exposes previous object");
     check(img.pixelColor(90,90)==QColor(Qt::blue),"Later object is foremost");
 }
+void syntheticCalibration() {
+    const auto scene = Output::calibrationScene();
+    check(scene.objects.size()==1,"Calibration object count");
+    check(scene.objects.first().vectorStroke.style()==Qt::NoPen,"Calibration must have no stroke");
+    check(scene.objects.first().bounds.size()==QSizeF(1800,1800),"Calibration native dimensions");
+    check(Output::warnings(scene).isEmpty(),"Calibration must have no warnings");
+    OutputOptions options;
+    options.dpi=300;
+    const auto image=Output::raster(scene,options);
+    check(image.size()==QSize(2550,3300),"Calibration paper dimensions");
+    // Center is integral in this raster: 300 pixels in both directions.
+    check(image.pixelColor(1125,1500)==QColor(Qt::black),"Calibration top left");
+    check(image.pixelColor(1424,1799)==QColor(Qt::black),"Calibration bottom right");
+    check(image.pixelColor(1124,1650)==QColor(Qt::white),"Calibration left exterior");
+    check(image.pixelColor(1425,1650)==QColor(Qt::white),"Calibration right exterior");
+    check(image.pixelColor(1275,1499)==QColor(Qt::white),"Calibration top exterior");
+    check(image.pixelColor(1275,1800)==QColor(Qt::white),"Calibration bottom exterior");
+}
 void synthetic() {
     PmwScene scene;
     scene.paperSizeMm = QSizeF(215.9,279.4);
@@ -155,6 +173,13 @@ int corpus(const QString &root) {
         const auto path=it.next(); ++count;
         try {
             const auto scene=PmwSceneReader::read(PmwReader::read(path));
+            for (const auto &object : scene.objects) {
+                if (!object.vectorPath.isEmpty() &&
+                    (object.vectorStrokeKind==1 || object.vectorStrokeKind==6)) {
+                    check(object.vectorStroke.widthF()==25.0*object.vectorStrokeWidthRaw,
+                          "Vector stroke width converted from points");
+                }
+            }
             OutputOptions options; options.dpi=36; options.allowApproximate=true;
             const auto image=Output::raster(scene,options);
             check(!image.isNull(),"Preview raster is null");
@@ -176,6 +201,7 @@ int main(int argc,char **argv) {
         syntheticComposition();
         syntheticArch();
         syntheticRecordedArch();
+        syntheticCalibration();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }

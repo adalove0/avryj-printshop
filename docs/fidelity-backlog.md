@@ -1,0 +1,78 @@
+# Fidelity backlog — 2026-11-28
+
+Baseline: user repository `b6116c89618468a15e81f858c1a9128848daf655` (Better arches),
+user's v3 renders, original Print Shop exports and human inspection. The
+human comparison was against Avery's original artwork; the XP exports are
+useful additional evidence but are **not** exact reference images yet.
+No issue is considered resolved by a code change alone; rerender/inspect.
+
+## Reference capture (backlogged, not a prerequisite for this release)
+
+- CONSUME XP export used Save Selected Objects and contains only its background.
+  Requested 150 DPI, actual PNG 1652×1916. Original font appears substituted
+  in XP. Repeat with Save All Objects, correct fonts, and a documented region.
+- Cigarettes XP export used Save All Objects, requested 150 DPI, PNG 1203×1578.
+  Dialog shows 8.02×10.52 in, different from the SIG's saved 7.499×9.999 in
+  canvas. Determine whether printer margins, app page recomputation or export
+  options account for the change. Do not silently align/stretch for scoring.
+- Preserve lossless raw exports, exact source SIGs and font/driver metadata.
+  Prefer matching canvas extents to nominal DPI alone. No need to collect new
+  references before testing the current software/printing pipeline.
+- The v3 renders are 1350×1800 at nominal 180 DPI. Both cigarette variants have
+  identical v3 PNGs and diagnostics; preserve their distinct source SIGs.
+
+## Open visual issues
+
+| ID | Area | User observation / evidence | Next step |
+|---|---|---|---|
+| CON-01 | Background italic | Original is more slanted, less clean; weight, spacing, alignment, clipping match. | Same-font regular/italic/bold-italic controls and original fonts. Explicit formatting chain has no italic entry. Do not deliberately degrade resolution. |
+| CON-02 | Headline shape | Original softer, rounder, slightly shorter; C openings reveal different background letters. Position matches. | Establish face/style, actual ink bounds vs object bounds and internal size/effect parameters. |
+| CON-03 | Headline slant | Original top of glyph farther right. | Isolate font style fields and synthetic shear. |
+| CON-04 | Headline shadow/outline | Original appears to have subtle right-hand shadow, not uniform outline. | Compare mode 17/0, effect 0/0, displacement 500/-500 with matched effect fixtures. Avoid guessing that the displacement enables a shadow. |
+| CON-05 | Headline gradient | Colors and stop placement visually match. | Preserve. |
+| CIG-01 | Upper/lower red title | Arch geometry, letter spacing and placement accepted; glyphs too broad, outlines too thin. Lower title also needs comparison of dash/second-line visibility and contour proportions. | Investigate character-scale / outline stroke semantics with controlled fonts/warps. |
+| CIG-02 | Red title color | Original appears redder, ours more orange. Both v3 and XP PNG upper-title region contain exact #ff0000 pixels; serialized color resolves to #ff0000. | Preserve fill; investigate border-to-fill ratio and antialiasing. |
+| CIG-03 | SO COOL taper | Original fits into smoke cloud; ours is too large from start to end. | Resolve preset 59 geometry, internal vs external effect bounds. |
+| CIG-04 | SO COOL positioning | Ours angled differently; shadow visually blends with smoke in original. | Validate intrinsic and object transforms, effect bounds. |
+| CIG-05 | SO COOL gradient | Original blue SO, blue/magenta C, magenta/orange O's, orange/yellow/lime L. Ours wrong. | Primary six colors and stop positions already decoded. All six midpoint floats are 0.5. Prioritize angle sign, projection domain, extent, transform and stop application over interpolation. |
+| CIG-06 | SO COOL extrusion | Original colored outer effect differs; direction and depth not yet understood. | Isolate effect kind 1/mode 5, signed displacement -1413/0, secondary orange-to-white gradient. |
+| CIG-07 | Rounded card | Brown border too thin. | This update interprets Path width 6 as 6 pt, RGB #996633; needs new render validation. |
+| CIG-08 | Donut / ellipse | Thin black outline on inner and outer edges missing at preview scale. | This update interprets Path width 1 as 1 pt; odd-even fill still preserved. Needs visual validation. |
+| PRINT-01 | Physical output | No hardware result yet. | Built-in stroke-free square on US Letter, print actual size and measure X/Y separately. |
+| WIN-01 | Packaging | Windows build kit not yet run. | Build on UCRT64 / GitHub Actions, test portable executable on Avery's Surface. |
+
+Visually accepted in v3: cigarette skull proportions, clipart colors and
+positions, mask geometry and background coverage, lower paragraph typography,
+absence of unexpected gaps/clipping, SO COOL black outline. Preserve those.
+These are subjective acceptance observations, not pixel-perfect verification.
+
+## Stroke-width evidence
+
+Path PORP stroke fields after fill, little endian: kind u16, width u16,
+8-bit RGB. Artwork record 0x43 has kind 6, width 6, RGB 99 66 33; record 0x44
+has kind 6, width 1, RGB 00 00 00. In the 150-DPI XP export, horizontal
+runs of exact #996633 pixels through the rotated lower card border measured
+12 pixels at x=100, 200, 400, 600 and 800 (both top and bottom strokes).
+Six typographic points at 150 dpi predicts 12.5 px; six native units would
+predict 0.5 px. This strongly favors point widths; cap/join/transform and
+exact region mapping still require validation. The stroke is centered on the
+path by Qt, including both donut contours. Zero retains cosmetic hairline.
+
+The original `1x1_filled_rect.sig` has width 1 stroke around a one-inch path;
+its outside ink dimensions may exceed one inch. The new synthetic calibration
+sheet intentionally has no outline, no fonts, no format dependencies and no
+fidelity warnings. It does not test SIG decoding, only output geometry.
+
+## Targeted experiments when useful (not a task queue for today)
+
+1. Full originals with matching fonts/region; correct the selected-only export.
+2. One unchanged font at regular, italic and bold-italic; record exact face.
+3. Same Path with width 0, 1, 2, 6 and 29; export at 150/300 dpi.
+4. Same headline with preset 59, differing taper; isolate angle 0/45/90 and
+   gradient extent; same text with effect disabled, shadow only and extrusion.
+5. Same warped text with stroke changed and unchanged width/height; isolate
+   glyph width fitting vs character tracking and stroke scaling.
+
+Existing docs/formats/pmw-format.md is the empirical format specification.
+Research conclusions here supersede earlier provisional assumptions only where
+explicitly identified. Current C++ sources are authoritative for implementation.

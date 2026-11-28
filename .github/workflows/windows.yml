@@ -1,0 +1,45 @@
+name: Printworks Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-libgsf
+      - name: Build, test and package
+        shell: msys2 {0}
+        run: bash tools/build-windows.sh
+      - name: Check packaged CLI without MSYS2 on PATH
+        shell: pwsh
+        run: |
+          Set-Location build/windows-release/portable/Printworks
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          & .\printworks-cli.exe --calibration "$env:RUNNER_TEMP\calibration.pdf"
+          if ($LASTEXITCODE -ne 0) { throw "Packaged calibration export failed: $LASTEXITCODE" }
+          if (-not (Test-Path "$env:RUNNER_TEMP\calibration.pdf")) { throw 'Calibration PDF missing' }
+          if (Test-Path 1x1_filled_rect.sig) {
+            & .\printworks-cli.exe 1x1_filled_rect.sig --export "$env:RUNNER_TEMP\fixture.pdf" --allow-approximate
+            if ($LASTEXITCODE -ne 0) { throw "Packaged SIG export failed: $LASTEXITCODE" }
+          } else {
+            Write-Warning 'Calibration fixture absent; packaged SIG export smoke test skipped.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Printworks-Windows-x64
+          path: build/windows-release/portable/Printworks/
+          if-no-files-found: error

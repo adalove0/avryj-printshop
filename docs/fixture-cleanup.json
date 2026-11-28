@@ -1,0 +1,467 @@
+{
+  "base_commit": "b6116c89618468a15e81f858c1a9128848daf655",
+  "unique_sig_hashes": 95,
+  "removed": [
+    {
+      "path": "tests/fixtures/lab/0_blank.sig",
+      "sha256": "620369ab7c0fa28c0700dc74b4e81eef85d07c41e92da8d1878b2b43831a98b6",
+      "retained": "tests/fixtures/pmw/0_blank.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/10_rectangle.sig",
+      "sha256": "cefa15d78b6ad41f904cba13b359936cdc8a3f17a1b39b78a0750c8df21e185b",
+      "retained": "tests/fixtures/pmw/10_rectangle.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/11_bmp_helmet.sig",
+      "sha256": "d8ba65b214c7a8ce41f005760e11b4da73f709466c71768c3eeaca8e8d73c19a",
+      "retained": "tests/fixtures/pmw/11_bmp_helmet.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/12_image_jpg.sig",
+      "sha256": "49768c8f1881496d7f2fb5fb6ed4ddccd15e28f955538357b89e8c83ad054f79",
+      "retained": "tests/fixtures/pmw/12_image_jpg.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/13_different_blank.sig",
+      "sha256": "b25ac1845f602ec03253651d4657e891bc9b3d53889281bba949fe5aab73960b",
+      "retained": "tests/fixtures/pmw/13_different_blank.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/14_samesecondblank butitgotsavedagain_.sig",
+      "sha256": "efbfb3afcf57e2765662997bf0cedecf645dd343931ae5c990aa222fab985a83",
+      "retained": "tests/fixtures/pmw/14_samesecondblank butitgotsavedagain_.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/1_A.sig",
+      "sha256": "b542d237dad4291d0819d748e6bf3018fd6f59f0955ace693236d0e02edd428e",
+      "retained": "tests/fixtures/pmw/1_A.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/2_A_Vertical.sig",
+      "sha256": "b36463850ddecaea07bc37562458019964d89aad1737adfd4954b9998b8f5716",
+      "retained": "tests/fixtures/pmw/2_A_Vertical.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/3_A_Horizontal+Vertical.sig",
+      "sha256": "bd6647c19e6b27d3d276fc01181ebfcf523f9bd807d81e84c214815fdf640457",
+      "retained": "tests/fixtures/pmw/3_A_Horizontal+Vertical.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/4_b.sig",
+      "sha256": "7c76eb8da2510dff23b7c84ec2c5a3c2edf49a628023ba8325e7c6ec1c42bf79",
+      "retained": "tests/fixtures/pmw/4_b.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/5_b_different font.sig",
+      "sha256": "dae93ab6fb3b24024e8f906ff102bdf30eef7c51d2e4e4b7514911f7fcf3ecce",
+      "retained": "tests/fixtures/pmw/5_b_different font.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/6_b_larger font.sig",
+      "sha256": "e659f079ea8b09b7f0ef42eb369b5ef95332dc189721c17ebe6273cfe48e212a",
+      "retained": "tests/fixtures/pmw/6_b_larger font.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/7_b_red.sig",
+      "sha256": "3b86220adb8c33eaa928af25891da541a87857611c3ed64afe460b91cfc92607",
+      "retained": "tests/fixtures/pmw/7_b_red.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/8_b_rotated.sig",
+      "sha256": "d334fe6632b0290f117add9a33ef605b784a8143183d36ddb3078d6ce062d03c",
+      "retained": "tests/fixtures/pmw/8_b_rotated.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/9_b_horizontal.sig",
+      "sha256": "dd11afeb446d111c10d35f67e7b90b11723bca8d11f548417485a51f504269ed",
+      "retained": "tests/fixtures/pmw/9_b_horizontal.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/CONSUME.png",
+      "sha256": "ca7bf9ef30f1d4d9f7ed10bc573ae2af440884e004af0556c75c00a4848470cf",
+      "retained": "tests/reference/original/CONSUME.png"
+    },
+    {
+      "path": "tests/fixtures/lab/CONSUME.sig",
+      "sha256": "008b831a1464674b6a656bd88223135134d72f034e2a60448ebb92f2f85eae4e",
+      "retained": "tests/fixtures/pmw/CONSUME.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/Helmet Vector.bmp",
+      "sha256": "6898d7d40448dc050a12a480551d015a4b6c7dd97373a91fa632b3b75d50892f",
+      "retained": "tests/fixtures/pmw/Helmet Vector.bmp"
+    },
+    {
+      "path": "tests/fixtures/lab/if cigs r so bad why do they lo.png",
+      "sha256": "38f898a05e50a44b3337c58a9ba3565497a0f84169437c6591c98ccb5b55750e",
+      "retained": "tests/reference/original/cigarettes.png"
+    },
+    {
+      "path": "tests/fixtures/lab/if cigs r so bad why do they look so cool.sig",
+      "sha256": "39ae7ecfa1aefaab2491d7482205678919f3af8ab2236085a80d0c012b9dbb9e",
+      "retained": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig"
+    },
+    {
+      "path": "tests/fixtures/lab/kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg",
+      "sha256": "3211a9e0b262c7a457f80106d9f4085472f6a94f7032c40c0bc612a5d7d401e2",
+      "retained": "tests/fixtures/pmw/kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg"
+    },
+    {
+      "path": "tests/fixtures/pri4/shape_rectangle.sig",
+      "sha256": "eb17929cfc387ea35c9a7a2e593f16391e07592178e0014b2335bf1fc33d7326",
+      "retained": "tests/fixtures/pri3/shape_rectangle.sig"
+    },
+    {
+      "path": "tests/fixtures/art/Attachments-more print filez.zip",
+      "sha256": "d8465ef596671af62b04491d7cd829d580ff3f1d6e3e60689dde018c7fb2c7c8",
+      "archive_members": {
+        "if cigs r so bad why do they look so coo skull!l.sig": "tests/fixtures/art/if cigs r so bad why do they look so coo skull!l.sig",
+        "if cigs r so bad why do they look so cool.sig": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+        "SAVEARTSPACE AVERY JOHNSON NUMBER 3.JPG": "tests/fixtures/art/SAVEARTSPACE AVERY JOHNSON NUMBER 3.JPG",
+        "SAVE ART SPACE AVERY JOHNSON NUBER 1.jpg": "tests/fixtures/art/SAVE ART SPACE AVERY JOHNSON NUBER 1.jpg",
+        "SAVEARTSPACE - AVERY JOHNSON NUMBER 2.jpg": "tests/fixtures/art/SAVEARTSPACE - AVERY JOHNSON NUMBER 2.jpg"
+      }
+    },
+    {
+      "path": "tests/fixtures/batch_2/batch_2.zip",
+      "sha256": "f851c3c8dbbfee35507e45a9efac3269d191fcfd807e935192b20a9700bbf6ad",
+      "archive_members": {
+        "plain_abc_accidentally_added_wordart.sig": "tests/fixtures/batch_2/plain_abc_accidentally_added_wordart.sig",
+        "plain_abc_new.sig": "tests/fixtures/batch_2/plain_abc_new.sig",
+        "abc_all_bold.sig": "tests/fixtures/batch_2/abc_all_bold.sig",
+        "abc_arial.sig": "tests/fixtures/batch_2/abc_arial.sig",
+        "abc_big_b.sig": "tests/fixtures/batch_2/abc_big_b.sig",
+        "abc_bold_a.sig": "tests/fixtures/batch_2/abc_bold_a.sig",
+        "abc_bold_c.sig": "tests/fixtures/batch_2/abc_bold_c.sig",
+        "abc_center.sig": "tests/fixtures/batch_2/abc_center.sig",
+        "abc_comic_b.sig": "tests/fixtures/batch_2/abc_comic_b.sig",
+        "abc_red_b.sig": "tests/fixtures/batch_2/abc_red_b.sig",
+        "abc_right.sig": "tests/fixtures/batch_2/abc_right.sig",
+        "plain_abc.sig": "tests/fixtures/batch_2/plain_abc.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/lab/Attachments-commiepics_3.zip",
+      "sha256": "9d071eefcf8f30c16f0ab06833ad061e8e1c38517a7a77e7c9aaea1549b12258",
+      "archive_members": {
+        "2_A_Vertical.sig": "tests/fixtures/pmw/2_A_Vertical.sig",
+        "8_b_rotated.sig": "tests/fixtures/pmw/8_b_rotated.sig",
+        "0_blank.sig": "tests/fixtures/pmw/0_blank.sig",
+        "5_b_different font.sig": "tests/fixtures/pmw/5_b_different font.sig",
+        "10_rectangle.sig": "tests/fixtures/pmw/10_rectangle.sig",
+        "1_A.sig": "tests/fixtures/pmw/1_A.sig",
+        "3_A_Horizontal+Vertical.sig": "tests/fixtures/pmw/3_A_Horizontal+Vertical.sig",
+        "14_samesecondblank butitgotsavedagain_.sig": "tests/fixtures/pmw/14_samesecondblank butitgotsavedagain_.sig",
+        "13_different_blank.sig": "tests/fixtures/pmw/13_different_blank.sig",
+        "9_b_horizontal.sig": "tests/fixtures/pmw/9_b_horizontal.sig",
+        "4_b.sig": "tests/fixtures/pmw/4_b.sig",
+        "7_b_red.sig": "tests/fixtures/pmw/7_b_red.sig",
+        "6_b_larger font.sig": "tests/fixtures/pmw/6_b_larger font.sig",
+        "kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg": "tests/fixtures/pmw/kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg",
+        "Helmet Vector.bmp": "tests/fixtures/pmw/Helmet Vector.bmp",
+        "11_bmp_helmet.sig": "tests/fixtures/pmw/11_bmp_helmet.sig",
+        "12_image_jpg.sig": "tests/fixtures/pmw/12_image_jpg.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/lab/batch_2.zip",
+      "sha256": "f851c3c8dbbfee35507e45a9efac3269d191fcfd807e935192b20a9700bbf6ad",
+      "archive_members": {
+        "plain_abc_accidentally_added_wordart.sig": "tests/fixtures/batch_2/plain_abc_accidentally_added_wordart.sig",
+        "plain_abc_new.sig": "tests/fixtures/batch_2/plain_abc_new.sig",
+        "abc_all_bold.sig": "tests/fixtures/batch_2/abc_all_bold.sig",
+        "abc_arial.sig": "tests/fixtures/batch_2/abc_arial.sig",
+        "abc_big_b.sig": "tests/fixtures/batch_2/abc_big_b.sig",
+        "abc_bold_a.sig": "tests/fixtures/batch_2/abc_bold_a.sig",
+        "abc_bold_c.sig": "tests/fixtures/batch_2/abc_bold_c.sig",
+        "abc_center.sig": "tests/fixtures/batch_2/abc_center.sig",
+        "abc_comic_b.sig": "tests/fixtures/batch_2/abc_comic_b.sig",
+        "abc_red_b.sig": "tests/fixtures/batch_2/abc_red_b.sig",
+        "abc_right.sig": "tests/fixtures/batch_2/abc_right.sig",
+        "plain_abc.sig": "tests/fixtures/batch_2/plain_abc.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/lab/broderbund.zip",
+      "sha256": "5da40bbc179e7a43779e3d356d625526fda537f3c261edebe150ebe981985edc",
+      "archive_members": {
+        "white text.sig": "tests/fixtures/lab/white text.sig",
+        "1x1_filled_rect.sig": "tests/fixtures/lab/1x1_filled_rect.sig",
+        "8_5x11default.sig": "tests/fixtures/lab/8_5x11default.sig",
+        "8_5x11landscape.sig": "tests/fixtures/lab/8_5x11landscape.sig",
+        "12px.sig": "tests/fixtures/lab/12px.sig",
+        "24px.sig": "tests/fixtures/lab/24px.sig",
+        "A_90.sig": "tests/fixtures/lab/A_90.sig",
+        "a_blue.sig": "tests/fixtures/lab/a_blue.sig",
+        "a_green.sig": "tests/fixtures/lab/a_green.sig",
+        "a_white_black.sig": "tests/fixtures/lab/a_white_black.sig",
+        "aBc.sig": "tests/fixtures/lab/aBc.sig",
+        "black text.sig": "tests/fixtures/lab/black text.sig",
+        "paragraphs.sig": "tests/fixtures/lab/paragraphs.sig",
+        "rectangle_overlap.sig": "tests/fixtures/lab/rectangle_overlap.sig",
+        "redtangle.sig": "tests/fixtures/lab/redtangle.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/lab/export.zip",
+      "sha256": "d56a00859763103d5e58e5076bb8ff50db1bd1d15eaae1959c1559eea2239914",
+      "archive_members": {
+        "if cigs r so bad why do they look so cool.sig": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+        "CONSUME.png": "tests/reference/original/CONSUME.png",
+        "if cigs r so bad why do they lo.png": "tests/reference/original/cigarettes.png",
+        "CONSUME.sig": "tests/fixtures/pmw/CONSUME.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/lab/pri1_6.zip",
+      "sha256": "451e48302d796a89f668e4b4cbb5a107bddccba266004ee4a726e5a44b6a6e03",
+      "archive_members": {
+        "pri4/rect_blue.sig": "tests/fixtures/pri4/rect_blue.sig",
+        "pri4/rect_bluishisthis1783149.sig": "tests/fixtures/pri4/rect_bluishisthis1783149.sig",
+        "pri4/rect_gradient.sig": "tests/fixtures/pri4/rect_gradient.sig",
+        "pri4/rect_green.sig": "tests/fixtures/pri4/rect_green.sig",
+        "pri4/rect_no_fill.sig": "tests/fixtures/pri4/rect_no_fill.sig",
+        "pri4/rect_outline.sig": "tests/fixtures/pri4/rect_outline.sig",
+        "pri4/rect_red_outline_hairline_thickness.sig": "tests/fixtures/pri4/rect_red_outline_hairline_thickness.sig",
+        "pri4/rect_shadow.sig": "tests/fixtures/pri4/rect_shadow.sig",
+        "pri4/rect_thick_outline.sig": "tests/fixtures/pri4/rect_thick_outline.sig",
+        "pri4/rect_white.sig": "tests/fixtures/pri4/rect_white.sig",
+        "pri4/shape_rectangle.sig": "tests/fixtures/pri3/shape_rectangle.sig",
+        "pri5/group_rotated.sig": "tests/fixtures/pri5/group_rotated.sig",
+        "pri5/image_flipped.sig": "tests/fixtures/pri5/image_flipped.sig",
+        "pri5/image_original.sig": "tests/fixtures/pri5/image_original.sig",
+        "pri5/image_rotated.sig": "tests/fixtures/pri5/image_rotated.sig",
+        "pri5/image_stretched.sig": "tests/fixtures/pri5/image_stretched.sig",
+        "pri5/image_stretched_horizontal.sig": "tests/fixtures/pri5/image_stretched_horizontal.sig",
+        "pri5/overlap_blue_red.sig": "tests/fixtures/pri5/overlap_blue_red.sig",
+        "pri5/overlap_grouped_andmovedbcidkhowwork.sig": "tests/fixtures/pri5/overlap_grouped_andmovedbcidkhowwork.sig",
+        "pri5/overlap_red_blue.sig": "tests/fixtures/pri5/overlap_red_blue.sig",
+        "pri6/abc_curved.sig": "tests/fixtures/pri6/abc_curved.sig",
+        "pri6/headline_comic_sans.sig": "tests/fixtures/pri6/headline_comic_sans.sig",
+        "pri6/headline_outline.sig": "tests/fixtures/pri6/headline_outline.sig",
+        "pri6/headline_plain.sig": "tests/fixtures/pri6/headline_plain.sig",
+        "pri6/headline_red.sig": "tests/fixtures/pri6/headline_red.sig",
+        "pri6/headline_shadow.sig": "tests/fixtures/pri6/headline_shadow.sig",
+        "pri1/abc_bold_red_b.sig": "tests/fixtures/pri1/abc_bold_red_b.sig",
+        "pri1/abc_italic_b.sig": "tests/fixtures/pri1/abc_italic_b.sig",
+        "pri1/abc_multiple_paragraphs.sig": "tests/fixtures/pri1/abc_multiple_paragraphs.sig",
+        "pri1/abc_overlapping.sig": "tests/fixtures/pri1/abc_overlapping.sig",
+        "pri1/abc_size_color_b.sig": "tests/fixtures/pri1/abc_size_color_b.sig",
+        "pri1/abc_underline_b.sig": "tests/fixtures/pri1/abc_underline_b.sig",
+        "pri2/text_double_spacing_2_line.sig": "tests/fixtures/pri2/text_double_spacing_2_line.sig",
+        "pri2/text_hor_vert_center.sig": "tests/fixtures/pri2/text_hor_vert_center.sig",
+        "pri2/text_overflow.sig": "tests/fixtures/pri2/text_overflow.sig",
+        "pri2/text_paragraph_spacing_1in_after.sig": "tests/fixtures/pri2/text_paragraph_spacing_1in_after.sig",
+        "pri2/text_spacing_baseline.sig": "tests/fixtures/pri2/text_spacing_baseline.sig",
+        "pri2/text_special_chars_consume_tm_nuke_webdings.sig": "tests/fixtures/pri2/text_special_chars_consume_tm_nuke_webdings.sig",
+        "pri2/text_two_objects.sig": "tests/fixtures/pri2/text_two_objects.sig",
+        "pri2/text_vert_bottom_aligned.sig": "tests/fixtures/pri2/text_vert_bottom_aligned.sig",
+        "pri2/text_wrapped_full_justification.sig": "tests/fixtures/pri2/text_wrapped_full_justification.sig",
+        "pri2/text_wrapped_smaller_box.sig": "tests/fixtures/pri2/text_wrapped_smaller_box.sig",
+        "pri3/shape_arrow.sig": "tests/fixtures/pri3/shape_arrow.sig",
+        "pri3/shape_circle.sig": "tests/fixtures/pri3/shape_circle.sig",
+        "pri3/shape_egg_cuz_no_ellipse.sig": "tests/fixtures/pri3/shape_egg_cuz_no_ellipse.sig",
+        "pri3/shape_freehand.sig": "tests/fixtures/pri3/shape_freehand.sig",
+        "pri3/shape_line.sig": "tests/fixtures/pri3/shape_line.sig",
+        "pri3/shape_rectangle.sig": "tests/fixtures/pri3/shape_rectangle.sig",
+        "pri3/shape_rounded_rectangle.sig": "tests/fixtures/pri3/shape_rounded_rectangle.sig",
+        "pri3/shape_star.sig": "tests/fixtures/pri3/shape_star.sig",
+        "pri3/shape_triangle.sig": "tests/fixtures/pri3/shape_triangle.sig"
+      }
+    },
+    {
+      "path": "tests/fixtures/pmw/Attachments-commiepics_3.zip",
+      "sha256": "9d071eefcf8f30c16f0ab06833ad061e8e1c38517a7a77e7c9aaea1549b12258",
+      "archive_members": {
+        "2_A_Vertical.sig": "tests/fixtures/pmw/2_A_Vertical.sig",
+        "8_b_rotated.sig": "tests/fixtures/pmw/8_b_rotated.sig",
+        "0_blank.sig": "tests/fixtures/pmw/0_blank.sig",
+        "5_b_different font.sig": "tests/fixtures/pmw/5_b_different font.sig",
+        "10_rectangle.sig": "tests/fixtures/pmw/10_rectangle.sig",
+        "1_A.sig": "tests/fixtures/pmw/1_A.sig",
+        "3_A_Horizontal+Vertical.sig": "tests/fixtures/pmw/3_A_Horizontal+Vertical.sig",
+        "14_samesecondblank butitgotsavedagain_.sig": "tests/fixtures/pmw/14_samesecondblank butitgotsavedagain_.sig",
+        "13_different_blank.sig": "tests/fixtures/pmw/13_different_blank.sig",
+        "9_b_horizontal.sig": "tests/fixtures/pmw/9_b_horizontal.sig",
+        "4_b.sig": "tests/fixtures/pmw/4_b.sig",
+        "7_b_red.sig": "tests/fixtures/pmw/7_b_red.sig",
+        "6_b_larger font.sig": "tests/fixtures/pmw/6_b_larger font.sig",
+        "kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg": "tests/fixtures/pmw/kissclipart-clip-art-clipart-christmas-day-common-holly-clip-a-e04d9c9ef5eb3238.jpg",
+        "Helmet Vector.bmp": "tests/fixtures/pmw/Helmet Vector.bmp",
+        "11_bmp_helmet.sig": "tests/fixtures/pmw/11_bmp_helmet.sig",
+        "12_image_jpg.sig": "tests/fixtures/pmw/12_image_jpg.sig"
+      }
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so coo skull!l.export.log",
+      "sha256": "515f71b1762fd407cc70830785fc20536e37454f001402d622a624bf1e56e001",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so coo skull!l.png",
+      "sha256": "d00d4868ff51bd5d64e011576f011d361ec751c1e2d0f0bc8a627832503419b9",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so cool.export.log",
+      "sha256": "515f71b1762fd407cc70830785fc20536e37454f001402d622a624bf1e56e001",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so coo skull!l.warnings.txt",
+      "sha256": "a51af14257eb4e6e940573d3904800f4132ebaec7e0b486ff8d8c7988a731a14",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/CONSUME.export.log",
+      "sha256": "6463ac6bcf4dc7f9375be868f12254e8d1395dad98027e506ee0e03d4d1507c2",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so cool.png",
+      "sha256": "d00d4868ff51bd5d64e011576f011d361ec751c1e2d0f0bc8a627832503419b9",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/CONSUME.warnings.txt",
+      "sha256": "84e1788e0230cdb4ae87b2c3e27de98ea7da36425c1b0a071b99eaab7dab3042",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so coo skull!l.scene.txt",
+      "sha256": "da82deb4d263b52e52be2c1a834c6b77a7719025e65fbd5fded462550e59623e",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so cool.warnings.txt",
+      "sha256": "a51af14257eb4e6e940573d3904800f4132ebaec7e0b486ff8d8c7988a731a14",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/CONSUME.png",
+      "sha256": "6246e4c112b9d8ecc4aa3cd67a680ed869241b34f1dd7c858347ed3be6b6fd01",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/if cigs r so bad why do they look so cool.scene.txt",
+      "sha256": "da82deb4d263b52e52be2c1a834c6b77a7719025e65fbd5fded462550e59623e",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons/CONSUME.scene.txt",
+      "sha256": "c639fb958394a2829f8b375ce7b3139787687a779d1fd739dd2e133419d667fc",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so coo skull!l.export.log",
+      "sha256": "4f5d5fb5bf286f883791d6af7cf686bc61cc3a882ab2bbb33d5b6e1282ca6539",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so coo skull!l.png",
+      "sha256": "18257bf8ac26fdfd58c2a24646c85e75270d3797385ce65814840b87a5565492",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so cool.export.log",
+      "sha256": "4f5d5fb5bf286f883791d6af7cf686bc61cc3a882ab2bbb33d5b6e1282ca6539",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so coo skull!l.warnings.txt",
+      "sha256": "78c306a25f4a07497dc06f9ab473d1a7724dd0a01fbb78f24f6193b6d4e96e20",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/CONSUME.export.log",
+      "sha256": "87d5e33c4e6aa8ac427fd30fa96cc12f02446818365280cdbfb220ee60285384",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so cool.png",
+      "sha256": "18257bf8ac26fdfd58c2a24646c85e75270d3797385ce65814840b87a5565492",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/fonts.txt",
+      "sha256": "4f38867a5e06da633e9abf7e7df072891c8c0bf5368067b824b9a53635936c28",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/CONSUME.warnings.txt",
+      "sha256": "10da57112fbe6197bd7688bd8e6cdc7755b9688510aec2ba00c4e0ac52e0a315",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so coo skull!l.scene.txt",
+      "sha256": "27cd3db48b2c218547cad6282f772b96b35ae92fb5c1bb3a3c7467338e887a78",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so cool.warnings.txt",
+      "sha256": "78c306a25f4a07497dc06f9ab473d1a7724dd0a01fbb78f24f6193b6d4e96e20",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/CONSUME.png",
+      "sha256": "633fd1819cda91b0870e8c85d6a0d731e3578091a96b81644b68b6573a7e29f9",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/if cigs r so bad why do they look so cool.scene.txt",
+      "sha256": "27cd3db48b2c218547cad6282f772b96b35ae92fb5c1bb3a3c7467338e887a78",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v2/CONSUME.scene.txt",
+      "sha256": "e67dcae3a922cab7546dafb28eb771ad114f37a81050cc3d73836ae64b0d6ac5",
+      "retained_in_git": "b6116c89618468a15e81f858c1a9128848daf655"
+    },
+    {
+      "path": "comparisons-v3/CONSUME.png",
+      "sha256": "f30be5c623bfac9ff69cf4adb3dd19b483b1c5d6b5f1fd13bd2b673f94a83bc9",
+      "retained": "tests/reference/baseline-v3/CONSUME.png"
+    },
+    {
+      "path": "comparisons-v3/CONSUME.scene.txt",
+      "sha256": "c0cc89f3600eeba471da5e6b14aa94375f48bf85a21f3201cd960d94275dff8c",
+      "retained": "tests/reference/baseline-v3/CONSUME.scene.txt"
+    },
+    {
+      "path": "comparisons-v3/CONSUME.warnings.txt",
+      "sha256": "10da57112fbe6197bd7688bd8e6cdc7755b9688510aec2ba00c4e0ac52e0a315",
+      "retained": "tests/reference/baseline-v3/CONSUME.warnings.txt"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so coo skull!l.png",
+      "sha256": "d20e98ccd96ff63a925f967712d460bd1d13200207b39498be2c66eb43623f23",
+      "retained": "tests/reference/baseline-v3/cigarettes.png"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so coo skull!l.scene.txt",
+      "sha256": "dc925d2ad7f26b4ec58eeb3349a7573b055833c77657a9fa1fa4c4dff54680b0",
+      "retained": "tests/reference/baseline-v3/cigarettes.scene.txt"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so coo skull!l.warnings.txt",
+      "sha256": "75b0917fd7bdf60b644df9f5dd08a7d5f56c7c2a487646db8aaec9be6cb69282",
+      "retained": "tests/reference/baseline-v3/cigarettes.warnings.txt"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so cool.png",
+      "sha256": "d20e98ccd96ff63a925f967712d460bd1d13200207b39498be2c66eb43623f23",
+      "retained": "tests/reference/baseline-v3/cigarettes.png"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so cool.scene.txt",
+      "sha256": "dc925d2ad7f26b4ec58eeb3349a7573b055833c77657a9fa1fa4c4dff54680b0",
+      "retained": "tests/reference/baseline-v3/cigarettes.scene.txt"
+    },
+    {
+      "path": "comparisons-v3/if cigs r so bad why do they look so cool.warnings.txt",
+      "sha256": "75b0917fd7bdf60b644df9f5dd08a7d5f56c7c2a487646db8aaec9be6cb69282",
+      "retained": "tests/reference/baseline-v3/cigarettes.warnings.txt"
+    }
+  ]
+}

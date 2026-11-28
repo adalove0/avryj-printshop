@@ -214,6 +214,12 @@ private:
         auto *printAction = fileMenu->addAction("&Print...");
         printAction->setShortcut(QKeySequence::Print);
         connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
+        auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
+        connect(calibrationAction,&QAction::triggered,this,[this]{
+            m_preview->setScene(printworks::Output::calibrationScene());
+            setWindowTitle("Printworks - One-inch calibration");
+            statusBar()->showMessage("US Letter | Stroke-free 25.4 x 25.4 mm square | Print at actual size");
+        });
         fileMenu->addSeparator();
 
         auto *quitAction =

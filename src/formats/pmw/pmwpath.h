@@ -196,12 +196,15 @@ public:
         result.strokeKind = prop.u16(strokeOffset);
         result.strokeWidthRaw = prop.u16(strokeOffset + 2);
         if (result.strokeKind == 1 || result.strokeKind == 6) {
-            // Provisional RGB byte order and stroke-width scale.
+            // The outline color is stored as 8-bit RGB (not the 16-bit fill).
             result.stroke = QPen(QColor(prop.u8(strokeOffset + 4),
                                         prop.u8(strokeOffset + 5),
                                         prop.u8(strokeOffset + 6)));
-            // Hairlines use one device pixel. Nonzero widths are approximate.
-            result.stroke.setWidthF(result.strokeWidthRaw);
+            // Width 6 in the cigarette artwork produces a 12-pixel border
+            // at 150 dpi, consistent with six typographic points. One
+            // point = 1800/72 native units. Zero denotes a hairline.
+            // Join/cap and other stroke modes still need reference tests.
+            result.stroke.setWidthF(25.0 * result.strokeWidthRaw);
         } else if (result.strokeKind != 0) {
             result.appearanceSupported = false;
         }

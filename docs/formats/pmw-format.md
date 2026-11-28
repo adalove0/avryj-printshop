@@ -338,3 +338,14 @@ mode 1/5, displacement (-1413,0), and orange-to-white stops. Rendering
 uses a provisional normalized displacement and layered vector underlay.
 Preset 59 uses a visual taper hypothesis, not recovered preset geometry.
 Other preset definitions remain unknown.
+
+### Path stroke units (2026-11-28 update)
+
+For observed Path stroke kinds 1 and 6, after the fill, the u16 raw stroke
+width is now interpreted as typographic points (25 native units per point).
+RGB is 8-bit at stroke+4, distinct from the 16-bit solid fill. A width-6
+brown outline in the cigarette artwork is about 12 pixels across in the
+original 150 DPI PNG, consistent with 6 points (12.5 pixels). Width zero is
+still rendered as a cosmetic hairline. This is strong empirical evidence,
+not a complete stroke specification; caps, joins, transforms and exact
+physical behavior remain to be checked. See `docs/fidelity-backlog.md`.

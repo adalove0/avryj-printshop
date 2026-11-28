@@ -1,5 +1,0 @@
-Headline effects and glyph geometry are provisional
-Headline gradient direction/interpolation is provisional
-Missing font: BBH Bogle
-Missing font: Hanken Grotesk ExtraBold
-Text shaping and glyph advances have not been reference-render validated

@@ -472,7 +472,8 @@ static void inspectLayout(
 
 int main(int argc, char *argv[])
 {
-    const bool needsGui = argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings");
+    const bool calibration = argc >= 2 && QByteArray(argv[1]) == "--calibration";
+    const bool needsGui = calibration || (argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings"));
     std::unique_ptr<QCoreApplication> app;
     if (needsGui) {
         if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM","offscreen");
@@ -488,10 +489,23 @@ int main(int argc, char *argv[])
     {
         err << "usage: printworks-cli <file.sig> "
             "[record-id|--arrays|--text|--scene|--layout|--warnings|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
+        err << "       printworks-cli --calibration output.{pdf,svg,png} [--dpi N]\n";
         return 1;
     }
     try
     {
+        if (calibration) {
+            printworks::OutputOptions options;
+            if (args.size() == 5 && args[3] == "--dpi") {
+                bool ok = false;
+                options.dpi = args[4].toInt(&ok);
+                if (!ok) throw std::runtime_error("Invalid DPI");
+            } else if (args.size() != 3) {
+                throw std::runtime_error("Expected --calibration output.{pdf,svg,png} [--dpi N]");
+            }
+            printworks::Output::save(args[2],printworks::Output::calibrationScene(),options);
+            return 0;
+        }
         const auto document =
             printworks::PmwReader::read(args[1]);
 

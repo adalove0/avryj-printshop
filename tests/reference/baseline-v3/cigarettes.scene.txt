@@ -1,0 +1,228 @@
+Page: 13499 x 17999 (native units)
+Paper: 215.9 x 279.4 mm
+Canvas: 190.486 x 253.986 mm
+Margins (L/T/R/B): 12.7004 / 12.7004 / 12.7004 / 12.7004 mm
+Orientation: portrait
+Objects: 16
+
+Object: graphic
+  Record: 0x38
+  Scene offset: 0x0
+  Bounds: (-228, 102) -> (13079, 14944)
+  Transformed bounds: (-228, 102) -> (13079, 14944)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 63
+  Embedded bytes: 43154
+
+Object: graphic
+  Record: 0x36
+  Scene offset: 0xe4
+  Bounds: (8135, 1493) -> (17330, 18928)
+  Transformed bounds: (8135, 1493) -> (17330, 18928)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 6
+  Embedded bytes: 13962
+
+Object: graphic
+  Record: 0x34
+  Scene offset: 0x1c8
+  Bounds: (3365, 7253) -> (12560, 22555)
+  Transformed bounds: (3365, 7253) -> (12560, 22555)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 3
+  Embedded bytes: 2746
+
+Object: graphic
+  Record: 0x87
+  Scene offset: 0x2ac
+  Bounds: (-2251, 2231) -> (6944, 19666)
+  Transformed bounds: (-2251, 2231) -> (6944, 19666)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 6
+  Embedded bytes: 13962
+
+Object: graphic
+  Record: 0x7a
+  Scene offset: 0x390
+  Bounds: (4260, 1281) -> (9847, 5731)
+  Transformed bounds: (3857, 747) -> (10250, 6265)
+  Rotation: 0.210198 rad / -12.0435 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 107
+  Embedded bytes: 25654
+
+Object: graphic
+  Record: 0x44
+  Scene offset: 0x474
+  Bounds: (-3069, -1684) -> (17577, 12482)
+  Transformed bounds: (-3069, -1684) -> (17577, 12482)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Vector elements: 26
+  Fill kind: 1
+  Fill color: #ccff66
+  Stroke kind: 6
+  Raw stroke width: 1
+  Appearance supported: 1
+
+Object: text
+  Record: 0x4a
+  Scene offset: 0x558
+  Bounds: (207, -721) -> (13220, 4913)
+  Transformed bounds: (207, -721) -> (13220, 4913)
+  Rotation: 0 rad / 0 deg
+  Text array: 0x51
+  Formatting array: 0x54
+  Text warp: Arch Up (record 0x71)
+  Text length: 18
+  Text: If Cigs r so "bad"
+  Group depth: 0
+
+Object: graphic
+  Record: 0x46
+  Scene offset: 0x640
+  Bounds: (7192, 4053) -> (11918, 12667)
+  Transformed bounds: (7173, 4043) -> (11937, 12677)
+  Rotation: 6.27882 rad / 0.250339 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 7
+  Embedded bytes: 4476
+
+Object: graphic
+  Record: 0x73
+  Scene offset: 0x724
+  Bounds: (8152, 3247) -> (11387, 6616)
+  Transformed bounds: (7434, 2600) -> (12104, 7264)
+  Rotation: 5.46381 rad / 46.9466 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 63
+  Embedded bytes: 7818
+
+Object: text
+  Record: 0x58
+  Scene offset: 0x808
+  Bounds: (152, 5993) -> (13058, 11357)
+  Transformed bounds: (152, 5993) -> (13058, 11357)
+  Rotation: 4.46244e-05 rad / -0.00255679 deg
+  Text array: 0x5e
+  Formatting array: 0x61
+  Text warp: Arch Down (record 0x7d)
+  Text length: 25
+  Text: Why do they look -- -----
+  Group depth: 0
+
+Object: graphic
+  Record: 0x49
+  Scene offset: 0x8f0
+  Bounds: (-391, 11179) -> (2861, 14722)
+  Transformed bounds: (-391, 11179) -> (2861, 14722)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 66
+  Embedded bytes: 14776
+
+Object: graphic
+  Record: 0x43
+  Scene offset: 0x9d4
+  Bounds: (-164, 13815) -> (10603, 17084)
+  Transformed bounds: (-321, 13181) -> (10760, 17718)
+  Rotation: 0.120261 rad / -6.89042 deg
+  Group depth: 0
+  Vector elements: 17
+  Fill kind: 1
+  Fill color: #ccff66
+  Stroke kind: 6
+  Raw stroke width: 6
+  Appearance supported: 1
+
+Object: text
+  Record: 0x64
+  Scene offset: 0xab8
+  Bounds: (120, 14092) -> (11009, 16801)
+  Transformed bounds: (-6, 13427) -> (11135, 17466)
+  Rotation: 0.124392 rad / -7.12717 deg
+  Text array: 0x6a
+  Formatting array: 0x6d
+  Text length: 183
+  Text: if you start smoking before you can talk, Phillip Morris Corporation will make 7...
+  Group depth: 0
+
+Object: graphic
+  Record: 0x2f
+  Scene offset: 0xba0
+  Bounds: (6889, 7986) -> (14489, 18827)
+  Transformed bounds: (6889, 7986) -> (14489, 18827)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 60
+  Embedded bytes: 23620
+
+Object: graphic
+  Record: 0x45
+  Scene offset: 0xc84
+  Bounds: (-8300, 14776) -> (-4897, 18341)
+  Transformed bounds: (-8300, 14776) -> (-4897, 18341)
+  Rotation: 0 rad / 0 deg
+  Group depth: 0
+  Graphic: embedded WMF
+  Metafile polygons: 79
+  Embedded bytes: 24042
+
+Object: graphic
+  Record: 0x90
+  Scene offset: 0xd68
+  Bounds: (8792, 8628) -> (13338, 11353)
+  Transformed bounds: (8487, 8006) -> (13643, 11975)
+  Rotation: 0.306086 rad / -17.5374 deg
+  Group depth: 0
+  Headline: SO COOL (Comic Sans MS)
+  Gradient stops: 6
+  Warp kind: 2
+  Warp preset: 59
+  Font style fields: 1/2
+  Stroke fields: 2/3
+  Gradient angle (candidate radians): 0.785398
+  Secondary effect: 1/5 displacement=-1413,0 stops=2
+    0.05 #00ff66
+    0.23 #0099ff
+    0.41 #6600ff
+    0.59 #ff0099
+    0.77 #ff6600
+    0.95 #99ff00
+
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: Vector stroke widths are provisional
+Warning: Text deformation is provisional: Arch Up (record 113)
+Warning: Fitted text scaling is provisional
+Warning: Text outline color and width are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: Text deformation is provisional: Arch Down (record 125)
+Warning: Fitted text scaling is provisional
+Warning: Text outline color and width are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: Vector stroke widths are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: WMF polygon mapping, strokes and PMW crop/transform semantics are provisional
+Warning: Headline effects and glyph geometry are provisional
+Warning: Headline warp preset 59 uses approximate taper
+Warning: Headline secondary effect rendering and displacement are provisional
+Warning: Headline gradient direction/interpolation is provisional
+Trailing bytes: 0

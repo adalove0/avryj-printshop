@@ -1,0 +1,24 @@
+{
+  "description": "Frozen pre-fidelity-update v3 Linux renders and unregistered Print Shop XP exports, 2026-11-28. All paths relative to repository root.",
+  "baseline_commit": "b6116c8",
+  "cases": [
+    {
+      "id": "consume",
+      "sig": "tests/fixtures/pmw/CONSUME.sig",
+      "baseline": "tests/reference/baseline-v3/CONSUME.png",
+      "baseline_dpi": 180,
+      "original": "tests/reference/original/CONSUME.png",
+      "reference_limitations": "Selected background text only, 1652x1916 at requested 150 DPI, includes off-canvas content; XP substitutes fonts. No headline. Need Save All Objects with original fonts and matching paper/region.",
+      "regions": {"headline_zone": [0,740,1350,320], "background_top": [0,0,1350,740], "background_bottom": [0,1060,1350,740]}
+    },
+    {
+      "id": "cigarettes",
+      "sig": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+      "baseline": "tests/reference/baseline-v3/cigarettes.png",
+      "baseline_dpi": 180,
+      "original": "tests/reference/original/cigarettes.png",
+      "reference_limitations": "All objects, 1203x1578 at requested 150 DPI; XP reports 8.02x10.52 inches versus saved 7.499x9.999 inch artwork canvas. Font substitution and region/scale differences remain; no automatic alignment or score.",
+      "regions": {"upper_title": [0,0,1350,400], "oval_and_clipart": [150,240,1150,640], "lower_title": [0,650,1000,520], "headline_zone": [850,740,500,500], "lower_card": [0,1300,1120,480]}
+    }
+  ]
+}

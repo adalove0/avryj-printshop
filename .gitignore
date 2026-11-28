@@ -6,3 +6,6 @@
 *.user.*
 __pycache__/
 .venv/
+/.qtcreator/
+/comparisons/
+/comparisons-v*/

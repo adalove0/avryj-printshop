@@ -1,0 +1,11 @@
+Fitted text scaling is provisional
+Headline effects and glyph geometry are provisional
+Headline gradient direction/interpolation is provisional
+Headline secondary effect rendering and displacement are provisional
+Headline warp preset 59 uses approximate taper
+Text deformation is provisional: Arch Down (record 125)
+Text deformation is provisional: Arch Up (record 113)
+Text outline color and width are provisional
+Text shaping and glyph advances have not been reference-render validated
+Vector stroke widths are provisional
+WMF polygon mapping, strokes and PMW crop/transform semantics are provisional

@@ -50,9 +50,8 @@ information lists fidelity warnings.
 
 `ctest --preset debug` executes two offscreen tests: synthetic output geometry
 and corpus decode/raster smoke test. The corpus test finds local `.sig` files
-recursively beneath `tests/fixtures` and skips if none are present. Fixtures
-are deliberately not redistributed in the source archive; retain your existing
-fixture tree. Run the independent binary checker on raw files or ZIP archives:
+recursively beneath `tests/fixtures` and skips if none are present. The private research checkout contains the deduplicated fixture corpus.
+Do not redistribute artist-owned fixtures without permission. Run the independent binary checker on raw files or ZIP archives:
 
 ```sh
 python3 tools/verify_binary.py tests/fixtures
@@ -61,3 +60,71 @@ python3 tools/verify_binary.py tests/fixtures
 See `docs/formats/pmw-format.md` and `docs/update-notes.md` for format findings,
 verification status and known gaps. Keep original documents; no save-back or
 editing of the `.sig` format is implemented.
+
+## Visual fidelity regression
+
+The two original Print Shop PNG exports are preserved unchanged in
+`tests/reference/original`; their region/font limitations are recorded in
+`tests/reference/manifest.json` and `docs/fidelity-backlog.md`. They are
+preview-only, not registered golden images. The v3 Printworks PNGs and scene
+logs in `tests/reference/baseline-v3` are a change-detection baseline.
+
+```sh
+sudo dnf install python3-pillow
+python3 tools/test_compare_render.py
+python3 tools/render_regression.py
+```
+
+The last command regenerates the artwork at 180 DPI and writes PNGs, scene
+and warning logs, overlays, difference maps, regional scores and side-by-side
+previews under `build/visual-regression/`. Generated data is not tracked.
+`--baseline-as-candidate` exercises the tool without the compiled application.
+A zero difference from v3 does not mean correct reproduction of Print Shop.
+A larger difference may be an improvement. No automated fidelity threshold is
+imposed. For individual comparisons:
+
+```sh
+python3 tools/compare_render.py reference.png candidate.png --out build/comparison
+```
+
+Different extents yield no score unless explicit crops/resampling are provided.
+`--preview-only` disables scoring even when images are the same size. See
+`--help` for options.
+
+## Physical calibration and Windows builds
+
+File > Open calibration sheet (1 inch) creates a native stroke-free square
+on US Letter, independent of any SIG file. Print it at actual size, with no
+fit-to-page or borderless expansion; measure both axes. CLI equivalent:
+
+```sh
+./build/debug/printworks-cli --calibration calibration.pdf
+./build/debug/printworks-cli --calibration calibration.png --dpi 300
+```
+
+The older one-inch SIG has an outline, so it is not a clean edge-to-edge
+calibration target. The built-in sheet only tests the physical output pipeline.
+
+For Windows use the manual `Printworks Windows` GitHub Actions workflow or
+run `bash tools/build-windows.sh` inside MSYS2 UCRT64. The workflow installs
+Qt6, libgsf and the native compiler, runs CTest, bundles dependent DLLs and
+smoke-tests a calibration export and a SIG export without MSYS2 on PATH.
+Give the user the entire portable artifact, not just the EXE. These experimental
+builds are unsigned and the first native Windows build remains unverified.
+Keep the artwork fixtures private unless their artist approves distribution;
+public distribution also requires dependency-license review.
+
+## Repository hygiene
+
+The fixture cleanup retained every distinct SIG by SHA-256 and every extracted
+archive member. `docs/fixture-cleanup.json` records original paths and verified
+retained copies. Old v1/v2 generated comparisons remain in the original Git
+commit; v3 is tracked under `tests/reference`. Build outputs and IDE state are
+ignored. After merging the update, optionally run:
+
+```sh
+python3 tools/cleanup_local_artifacts.py           # dry run
+python3 tools/cleanup_local_artifacts.py --apply   # verified duplicates only
+```
+
+No Git history is rewritten.
