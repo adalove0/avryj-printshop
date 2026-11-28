@@ -1,5 +1,6 @@
 #include "previewwidget.h"
 #include "updatecheck.h"
+#include "precisionprint.h"
 
 #include <avryj-printshop/pmwreader.h>
 #include <avryj-printshop/pmwscenereader.h>
@@ -21,6 +22,7 @@
 #include <QInputDialog>
 #include <QPrintDialog>
 #include <QPrinter>
+#include <QPrinterInfo>
 #include <QPageSize>
 #include <QPageLayout>
 #include <avryj-printshop/output.h>
@@ -158,7 +160,7 @@ private:
         }
     }
 
-    void printDocument()
+    void printDocument(bool precision = false)
     {
         using namespace avryj_printshop;
         const auto *scene = m_preview->scene();
@@ -169,12 +171,21 @@ private:
         auto paper = scene->paperSizeMm;
         const auto orientation = paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
         if (orientation == QPageLayout::Landscape) paper.transpose();
-        printer.setPageSize(QPageSize(paper,QPageSize::Millimeter,QString(),QPageSize::ExactMatch));
-        printer.setPageOrientation(orientation);
+        if (!precision) {
+            printer.setPageSize(QPageSize(paper,QPageSize::Millimeter,QString(),QPageSize::ExactMatch));
+            printer.setPageOrientation(orientation);
+        }
         QPrintDialog dialog(&printer,this);
         if (dialog.exec() != QDialog::Accepted) return;
         try {
-            Output::print(printer,*scene,options);
+            if (precision) {
+                PrecisionPrintDialog placement(*scene,printer,this);
+                if (placement.exec() != QDialog::Accepted) return;
+                options.area = placement.area();
+                printPlaced(printer,*scene,options,placement.placement());
+            } else {
+                Output::print(printer,*scene,options);
+            }
             statusBar()->showMessage("Print job submitted");
         } catch (const std::exception &e) {
             QMessageBox::critical(this,"Printing failed",QString::fromUtf8(e.what()));
@@ -217,11 +228,25 @@ private:
         auto *printAction = fileMenu->addAction("&Print...");
         printAction->setShortcut(QKeySequence::Print);
         connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
+        auto *precisionAction = fileMenu->addAction("Precision print (actual size)...");
+        connect(precisionAction,&QAction::triggered,this,[this]{ printDocument(true); });
         auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
         connect(calibrationAction,&QAction::triggered,this,[this]{
             m_preview->setScene(avryj_printshop::Output::calibrationScene());
             setWindowTitle("avryj-printshop - One-inch calibration");
             statusBar()->showMessage("US Letter | Stroke-free 25.4 x 25.4 mm square | Print at actual size");
+        });
+        auto *compactAction = fileMenu->addAction("Open movable one-inch calibration target");
+        connect(compactAction,&QAction::triggered,this,[this]{
+            m_preview->setScene(avryj_printshop::Output::compactCalibrationScene());
+            setWindowTitle("avryj-printshop - Movable one-inch target");
+            statusBar()->showMessage("25.4 mm square | Use File > Precision print and choose actual paper in driver");
+        });
+        auto *registrationAction = fileMenu->addAction("Open Letter registration sheet (6 x 8 inches)");
+        connect(registrationAction,&QAction::triggered,this,[this]{
+            m_preview->setScene(avryj_printshop::Output::registrationScene());
+            setWindowTitle("avryj-printshop - Letter registration");
+            statusBar()->showMessage("Measure crosshair centers: 6 in horizontally, 8 in vertically; center square 1 in");
         });
         fileMenu->addSeparator();
 
@@ -267,6 +292,16 @@ private:
             &PreviewWidget::setShowBounds
         );
         auto *helpMenu = menuBar()->addMenu("&Help");
+        auto *diagnosticAction = helpMenu->addAction("Printer diagnostics...");
+        connect(diagnosticAction,&QAction::triggered,this,[this]{
+            const auto names=QPrinterInfo::availablePrinterNames();
+            if (names.isEmpty()) { QMessageBox::information(this,"Printer diagnostics","No printers detected."); return; }
+            bool ok=false;
+            const auto name=QInputDialog::getItem(this,"Printer diagnostics","Printer (default configuration)",names,0,false,&ok);
+            if (!ok) return;
+            QPrinter printer(QPrinterInfo::printerInfo(name),QPrinter::HighResolution);
+            showPrinterDiagnostics(this,printer);
+        });
         auto *updateAction = helpMenu->addAction("Check for &updates...");
         connect(updateAction, &QAction::triggered, this, [this] { m_updates->check(true); });
     }

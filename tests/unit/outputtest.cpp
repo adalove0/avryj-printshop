@@ -1,4 +1,9 @@
 #include <avryj-printshop/output.h>
+#include <avryj-printshop/printlayout.h>
+#include <QPainter>
+#include <QPrinter>
+#include <cmath>
+#include <limits>
 #include <avryj-printshop/pmwreader.h>
 #include <avryj-printshop/pmwscenereader.h>
 #include "../../src/formats/pmw/pmwwmf.h"
@@ -120,6 +125,60 @@ void syntheticCalibration() {
     check(image.pixelColor(1275,1499)==QColor(Qt::white),"Calibration top exterior");
     check(image.pixelColor(1275,1800)==QColor(Qt::white),"Calibration bottom exterior");
 }
+void precisionGeometry() {
+    const auto scene=Output::compactCalibrationScene();
+    const auto page=QPageSize(QSizeF(101.6,152.4),QPageSize::Millimeter,"4 x 6",QPageSize::ExactMatch);
+    QPageLayout layout(page,QPageLayout::Portrait,QMarginsF(5,10,5,10),QPageLayout::Millimeter,QMarginsF(4,8,4,8));
+    auto plan=planPrint(scene,OutputArea::Canvas,layout,{});
+    check(plan.valid(),"Compact target fits photo page");
+    check(std::abs(plan.artworkMm.width()-25.4)<1e-7 && std::abs(plan.artworkMm.height()-25.4)<1e-7,"Placement preserves physical size");
+    check(std::abs(plan.artworkMm.center().x()-layout.paintRect().center().x())<1e-7,"Centered X");
+    check(std::abs(plan.artworkMm.center().y()-layout.paintRect().center().y())<1e-7,"Centered Y");
+    plan=planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::TopLeftPrintable,{}});
+    check(plan.valid() && plan.artworkMm.topLeft()==QPointF(5,10),"Printable top-left origin");
+    plan=planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{12,20}});
+    check(plan.valid(),"Custom offset fits");
+    QImage image(1016,1524,QImage::Format_RGB32); image.fill(Qt::white);
+    QPainter painter(&image);
+    paintPlaced(painter,scene,OutputArea::Canvas,plan,10,10);
+    check(painter.end(),"Placement painter finalizes");
+    check(image.pixelColor(120,200)==QColor(Qt::black),"Placed square first pixel");
+    check(image.pixelColor(373,453)==QColor(Qt::black),"Placed square last pixel");
+    check(image.pixelColor(374,330)==QColor(Qt::white),"Placed square exterior X");
+    check(image.pixelColor(247,454)==QColor(Qt::white),"Placed square exterior Y");
+    check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{0,0}}).valid(),"Margins reject bad offset");
+    check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{90,140}}).valid(),"Overflow rejects no auto-fit");
+    check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{std::numeric_limits<double>::quiet_NaN(),0}}).valid(),"Reject nonfinite offset");
+    check(!planPrint(Output::calibrationScene(),OutputArea::Canvas,layout,{}).valid(),"Large canvas not squeezed to photo page");
+    layout.setMode(QPageLayout::FullPageMode);
+    layout.setMargins(QMarginsF());
+    check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{0,0}}).valid(),"Full-page mode cannot bypass minimum margins");
+    QPageLayout landscape(page,QPageLayout::Landscape,QMarginsF(5,10,5,10),QPageLayout::Millimeter);
+    check(planPrint(scene,OutputArea::Canvas,landscape,{}).valid(),"Landscape placement");
+    QPageLayout letter(QPageSize(QPageSize::Letter),QPageLayout::Portrait,QMarginsF(5,5,5,5),QPageLayout::Millimeter);
+    auto full=planPrint(Output::calibrationScene(),OutputArea::Paper,letter,{PrintAnchor::Custom,{0,0}});
+    check(full.valid() && full.artworkMm.topLeft()==QPointF(25.4,25.4),"Full paper preserves document margins");
+    // Exercise the new print path through Qt's PDF printer, without physical hardware.
+    QTemporaryDir temp;
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    printer.setOutputFileName(temp.filePath("placed.pdf"));
+    printer.setPageLayout(QPageLayout(page,QPageLayout::Portrait,QMarginsF(5,10,5,10),QPageLayout::Millimeter));
+    OutputOptions options; options.area=OutputArea::Canvas;
+    printPlaced(printer,scene,options,{PrintAnchor::Custom,{12,20}});
+    QFile pdf(temp.filePath("placed.pdf"));
+    check(pdf.open(QIODevice::ReadOnly) && pdf.read(5)=="%PDF-","Precision PDF print path");
+}
+void registrationGeometry() {
+    const auto scene=Output::registrationScene();
+    check(scene.objects.size()==9,"Registration square and eight crosses");
+    const auto &a=scene.objects.at(1).bounds;
+    const auto &b=scene.objects.at(3).bounds;
+    const auto &c=scene.objects.at(6).bounds;
+    check(b.center().x()-a.center().x()==6*PmwUnitsPerInch,"Horizontal fiducial span");
+    check(c.center().y()-a.center().y()==8*PmwUnitsPerInch,"Vertical fiducial span");
+    check(Output::warnings(scene).isEmpty(),"Registration target has no fidelity warnings");
+}
 void synthetic() {
     PmwScene scene;
     scene.paperSizeMm = QSizeF(215.9,279.4);
@@ -202,6 +261,8 @@ int main(int argc,char **argv) {
         syntheticArch();
         syntheticRecordedArch();
         syntheticCalibration();
+        precisionGeometry();
+        registrationGeometry();
         synthetic();
         return 0;
     } catch (const std::exception &e) { QTextStream(stderr) << e.what() << '\n'; return 1; }

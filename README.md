@@ -38,8 +38,9 @@ Full paper is the default; `--canvas` exports the artwork region alone, without
 nominal margins. PNG includes dots-per-meter metadata. PDF uses the exact-match
 Qt page-size request, subject to Qt's page-unit rounding. SVG uses 10 logical
 pixels per millimeter, with integer viewport rounding. SVG/PDF can still embed
-raster images and may depend on the font backend. Print requires matching paper
-and a printable area containing the artwork; there is no automatic fit-to-page.
+raster images and may depend on the font backend. Ordinary Print requires matching paper
+and a printable area containing the artwork. Precision print permits placing the
+unchanged source on a different driver-supported page. Neither mode fits to page.
 The native driver may still have settings outside avryj-printshop's control.
 
 The preview displays the entire physical sheet, with object bounds off by
@@ -108,6 +109,50 @@ calibration target. The built-in sheet only tests the physical output pipeline.
 Avery reported an exact physical calibration print on 2026-11-28 using her
 Windows Surface and printer. This validates the one-inch target on that setup,
 not all printers, paper sizes, or full-artwork/lenticular tolerances.
+
+## Precision printing and lenticular registration
+
+**File > Precision print (actual size)** is separate from the original Print
+command. Select the real paper and media settings in the native printer dialog
+first. Then choose the artwork canvas (without original document margins) or
+full document paper, and center, align to the printable top-left, or enter a
+custom source origin in millimeters from the physical sheet edge. The preview
+shows the driver-reported printable rectangle and original-sized artwork. The
+print button is disabled if the source extends outside the selected page or the
+canvas exceeds its reported printable area. No implicit resize or crop is
+performed. The normal Print command keeps its original strict paper-size check.
+Disable driver fit-to-page, scaling and borderless expansion yourself; the Qt
+layout cannot prove what the driver or printer actually does to a job.
+
+**Help > Printer diagnostics** shows the default configuration for an installed
+printer. The diagnostics button in Precision print shows the selected job's
+Qt-reported page, printable rectangle, minimum margins, logical DPI, and the
+printer's advertised sizes and resolutions. Copy the report without a terminal.
+These are not a raw Windows DEVMODE or a matrix of accepted media combinations;
+record the selected media, driver scaling and driver version separately.
+
+**File > Open movable one-inch calibration target** creates a one-inch canvas
+that can be placed on any sufficiently large supported page using Precision
+print. Measure both axes on the intended photo media using the real driver
+settings. **File > Open Letter registration sheet (6 x 8 inches)** adds eight
+crosshair marks to the original stroke-free one-inch square. Print on Letter
+using ordinary Print; measure the center-to-center spans of 152.4 mm (6 in)
+horizontally and 203.2 mm (8 in) vertically, plus the square and both diagonals.
+Compare distances at multiple rows/columns and record the paper/driver settings.
+Neither target corrects printer distortion or lens pitch automatically.
+
+Avery's Canon PIXMA MG2522 uses 8.5 x 11 inch glossy photo paper with the lens
+attached after printing. Canon's MG2500 documentation explicitly limits its
+photo media modes to 4 x 6 (glossy) or 4 x 6 / 5 x 7 (Glossy II). See
+[Canon support code 4102](https://ij.manual.canon/ij/webmanual/ErrorCode/MG2500%20series/EN/ERR/4102.html)
+and [paper load limits](https://ij.manual.canon/ij/webmanual/Manual/W/MG2500%20series/EN/BG/bg-loading1610.html).
+Precision printing does **not** unlock unsupported Letter/glossy combinations,
+modify the driver, misdeclare media, or extend the physical print area. Use
+only a supported media/size combination; full-Letter glossy is an open printer
+capability issue. Canon's nominal Letter printable area is 203.2 x 259.7 mm
+(8.00 x 10.22 in), not the entire sheet. See
+[Canon Letter printable area](https://ij.manual.canon/ij/webmanual/Manual/W/MG2500%20series/EN/BG/bg-loading2030.html).
+The application uses live Qt-reported margins rather than hardcoding these.
 
 ## Windows: install once, update from the desktop
 

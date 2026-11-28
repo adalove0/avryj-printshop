@@ -39,6 +39,7 @@ No issue is considered resolved by a code change alone; rerender/inspect.
 | CIG-07 | Rounded card | Brown border too thin. | This update interprets Path width 6 as 6 pt, RGB #996633; needs new render validation. |
 | CIG-08 | Donut / ellipse | Thin black outline on inner and outer edges missing at preview scale. | This update interprets Path width 1 as 1 pt; odd-even fill still preserved. Needs visual validation. |
 | PRINT-01 | Physical output | Passed: user reported exact print on Avery's Surface/printer on 2026-11-28. No numeric axis measurements or printer metadata supplied. | Record printer/driver, settings and dimensions when available; test real artwork and lenticular registration separately. |
+| PRINT-02 | Canon MG2522 | Avery uses Letter glossy photo paper, attaches lens afterward. Canon support code 4102 documents glossy size constraints. | Precision print placement and registration targets added; validate on supported photo media. Full-Letter glossy remains unsupported by the documented driver; investigate legitimate alternate driver/media/printer support. |
 | WIN-01 | Packaging | Native Windows build and physical printing succeeded; standalone launch reported missing GCC, libgobject and libgsf DLLs. | Validate revised collector, system-only PATH smoke test and desktop updater on Avery's Surface. |
 
 Visually accepted in v3: cigarette skull proportions, clipart colors and

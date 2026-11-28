@@ -51,6 +51,44 @@ PmwScene Output::calibrationScene()
     scene.objects.append(square);
     return scene;
 }
+PmwScene Output::compactCalibrationScene()
+{
+    auto scene = calibrationScene();
+    scene.paperSizeMm = QSizeF(25.4,25.4);
+    scene.marginsMm = QMarginsF();
+    scene.pageSize = QSizeF(PmwUnitsPerInch,PmwUnitsPerInch);
+    auto &square = scene.objects.first();
+    square.bounds = QRectF(QPointF(),scene.pageSize);
+    square.transformedBounds = square.bounds;
+    square.vectorPath = QPainterPath();
+    square.vectorPath.addRect(square.bounds);
+    return scene;
+}
+PmwScene Output::registrationScene()
+{
+    auto scene = calibrationScene();
+    // 3 x 3 crosshairs spaced 3 in horizontally and 4 in vertically.
+    // Their center-to-center extent is 6 x 8 in, with the original one-inch
+    // square in the middle (omit the center cross to keep square edges clean).
+    const double u = PmwUnitsPerInch;
+    const QPointF center(scene.pageSize.width()/2,scene.pageSize.height()/2);
+    for (int y=-1; y<=1; ++y) for (int x=-1; x<=1; ++x) {
+        if (x==0 && y==0) continue;
+        const QPointF c = center + QPointF(x*3*u,y*4*u);
+        PmwSceneObject mark;
+        mark.type = PmwObjectType::Graphic;
+        mark.bounds = QRectF(c-QPointF(u/16,u/16),QSizeF(u/8,u/8));
+        mark.transformedBounds = mark.bounds;
+        mark.vectorPath.setFillRule(Qt::WindingFill);
+        mark.vectorPath.addRect(QRectF(c.x()-u/16,c.y()-u/200,u/8,u/100));
+        mark.vectorPath.addRect(QRectF(c.x()-u/200,c.y()-u/16,u/100,u/8));
+        mark.vectorFill = Qt::black;
+        mark.vectorBrush = QBrush(Qt::black);
+        mark.vectorStroke = QPen(Qt::NoPen);
+        scene.objects.append(mark);
+    }
+    return scene;
+}
 QSizeF Output::sizeMm(const PmwScene &scene, OutputArea area)
 {
     return area == OutputArea::Paper ? scene.paperSizeMm : scene.canvasSizeMm();

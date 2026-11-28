@@ -21,6 +21,8 @@ class Output
 {
 public:
     static PmwScene calibrationScene(); // Stroke-free one-inch square on US Letter.
+    static PmwScene compactCalibrationScene(); // One-inch canvas for precision placement.
+    static PmwScene registrationScene(); // Letter, 6 x 8 in between outer fiducials.
     static QSizeF sizeMm(const PmwScene &, OutputArea);
     static QSize rasterSize(const PmwScene &, const OutputOptions &);
     static QStringList warnings(const PmwScene &);
