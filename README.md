@@ -13,6 +13,7 @@ third. No general conversion feature is implemented yet.
 - [Acceptance tests and fixture matrix](docs/test-matrix.md) — next evidence to collect.
 - [Assistant handoff](docs/assistant-handoff.md) — current status and continuation instructions.
 - [Format capability roadmap](docs/format-roadmap.md) — planned input/output directions, loss policy and staged conversion work.
+- [Lentigram sample evidence](docs/lentigram-evidence.md) — read-only XML and PNG/PDF findings, with private archive inventory and hashes.
 - [Detailed fidelity backlog](docs/fidelity-backlog.md) — existing PMW findings.
 
 Lenticular authoring is out of scope for now; Lentigram/Grape are separate workflows.

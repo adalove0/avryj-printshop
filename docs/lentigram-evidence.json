@@ -1,0 +1,248 @@
+{
+  "archive_name": "for aba.7z",
+  "archive_bytes": 8474457,
+  "archive_sha256": "f5909655f24d4e5f957c42b6a4d28d1f74eae38afac8bc49771bf1d248019349",
+  "archive_root": "for aba",
+  "expanded_regular_file_bytes": 470675832,
+  "files": [
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/1.png",
+      "bytes": 50326089,
+      "sha256": "0e19c39e3fa12091d370c1890e0f894fb75b40bac5be957faac0b2f916ad2a91",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/2.png",
+      "bytes": 50326089,
+      "sha256": "dbb7bf1c0a2000be1ec7d3e1b0ef0906564070b4b2e4bfd51fe5ded2f39514b5",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/3.png",
+      "bytes": 50326089,
+      "sha256": "d82a2885d32a7f9758b8bfa7156956d7d45bcc258a529a9b0f508af3b2b27cfe",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/4.png",
+      "bytes": 50326089,
+      "sha256": "1347539b5b692257b6ddea828808ceda71818cdd71a0284afb9a4fff4cfd78fd",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/5.png",
+      "bytes": 50326089,
+      "sha256": "a88024e1b11d3c214aed5113ddc114a5ed7b3049a8cd55489c5b629fbf9747a6",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/6.png",
+      "bytes": 50326089,
+      "sha256": "be01f584a837bc9fabc15af2b0674cfd137650d1d052f561e38953a6c2e7b8be",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/7.png",
+      "bytes": 50326089,
+      "sha256": "17b64d01ecb6562055d8d136744ad40863ad8e9da4f5e7199f7ce5a4af41f29e",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/8.png",
+      "bytes": 50326089,
+      "sha256": "e72daadc4c147268b790ff82a5c45070ff0411983d3cf68fe1b02ad7389c7d53",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FINAL TETRIS ANIMATION TO INTERLACE/9.png",
+      "bytes": 50326089,
+      "sha256": "9228e70c8f98adc95efb983f086463c09393d3f952c39681633c593c99e5290a",
+      "format": "PNG",
+      "pixels": [
+        4724,
+        3545
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 672,
+      "icc_sha256": "066f877a1b0fc79fbf3c40a36a50fae5e074e0d5789c6e2c354cc84221f91dd7",
+      "icc_description": "GIMP built-in sRGB"
+    },
+    {
+      "path": "FORU.png",
+      "bytes": 8444380,
+      "sha256": "1076547f04c29bb3d7591b3aa35ea98d0547af7efe31ddbff93963463f82a27a",
+      "format": "PNG",
+      "pixels": [
+        4961,
+        4252
+      ],
+      "mode": "RGB",
+      "frames": 1,
+      "dpi": [
+        599.9988,
+        599.9988
+      ],
+      "icc_bytes": 0
+    },
+    {
+      "path": "TETRISGIF.gif",
+      "bytes": 8402933,
+      "sha256": "274a8ef6b529726637a301dffb99152c4ae5adb3a0d07b3d2e8c029456c7ae1d",
+      "format": "GIF",
+      "pixels": [
+        2904,
+        2179
+      ],
+      "mode": "P",
+      "frames": 16,
+      "dpi": null,
+      "icc_bytes": 0,
+      "first_frame_duration_ms": 250,
+      "loop": 0,
+      "first_frame_transparency_index": 255
+    },
+    {
+      "path": "THIS ONE.PDF",
+      "bytes": 890033,
+      "sha256": "001ad57f8ac7e4d8d7130942ed48cd06b29b5d924aa98acaa962fffde76f8914",
+      "format": "PDF 1.7",
+      "pages": 1,
+      "page_points": [
+        595.3211669921875,
+        510.24102783203125
+      ],
+      "page_mm": [
+        210.01607835557724,
+        180.00169592963323
+      ],
+      "image_pixels": [
+        4961,
+        4252
+      ],
+      "image_bpc": 8,
+      "image_colorspace": "DeviceRGB",
+      "producer": "cairo 1.18.4",
+      "rgb_equal_to": "FORU.png",
+      "pixel_comparison": "Pillow ImageChops.difference(...).getbbox() is None after extracting image with PyMuPDF and converting both to RGB"
+    },
+    {
+      "path": "Tetris Lentigram Project full.lentigram",
+      "bytes": 3685,
+      "sha256": "f165f6df461029825a0d9583c2c65fec6f596686430d3fd683f31d954dab5609",
+      "format": "XML",
+      "root": "project",
+      "external_image_references": true
+    }
+  ],
+  "scope": "Private artist evidence, keep archive outside source repository; no raw artwork added by this commit. Metadata only.",
+  "source_commit": "d3df9c7a707c7e3631f3089556f85d49b2f597aa"
+}
