@@ -40,7 +40,7 @@ Qt page-size request, subject to Qt's page-unit rounding. SVG uses 10 logical
 pixels per millimeter, with integer viewport rounding. SVG/PDF can still embed
 raster images and may depend on the font backend. Print requires matching paper
 and a printable area containing the artwork; there is no automatic fit-to-page.
-The native driver may still have settings outside avryj-printshop' control.
+The native driver may still have settings outside avryj-printshop's control.
 
 The preview displays the entire physical sheet, with object bounds off by
 default. File > Export and File > Print are available; View > Document
@@ -105,14 +105,95 @@ fit-to-page or borderless expansion; measure both axes. CLI equivalent:
 The older one-inch SIG has an outline, so it is not a clean edge-to-edge
 calibration target. The built-in sheet only tests the physical output pipeline.
 
-For Windows use the manual `avryj-printshop Windows` GitHub Actions workflow or
-run `bash tools/build-windows.sh` inside MSYS2 UCRT64. The workflow installs
-Qt6, libgsf and the native compiler, runs CTest, bundles dependent DLLs and
-smoke-tests a calibration export and a SIG export without MSYS2 on PATH.
-Give the user the entire portable artifact, not just the EXE. These experimental
-builds are unsigned and the first native Windows build remains unverified.
-Keep the artwork fixtures private unless their artist approves distribution;
-public distribution also requires dependency-license review.
+Avery reported an exact physical calibration print on 2026-11-28 using her
+Windows Surface and printer. This validates the one-inch target on that setup,
+not all printers, paper sizes, or full-artwork/lenticular tolerances.
+
+## Windows: install once, update from the desktop
+
+### For Avery (after initial setup)
+
+- **avryj-printshop**: open the application as usual.
+- **Update Printshop**: close Printshop first, then double-click the updater.
+  A small window shows progress while it pulls, builds, tests and packages the
+  latest version. On success it offers to open Printshop. No terminal input
+  is required. A failed build leaves the previous portable application in place
+  under normal conditions; if a swap/rollback itself fails, the log identifies
+  the retained backup. The failure dialog offers to open the logs for Ada.
+
+### For the maintainer: first setup on Windows
+
+Install MSYS2 from https://www.msys2.org/ (default `C:\msys64`). Open
+**MSYS2 UCRT64**, run `pacman -Syu`, and restart that terminal and repeat the
+update if requested. Install the build dependencies:
+
+```sh
+pacman -S --needed git \
+  mingw-w64-ucrt-x86_64-gcc \
+  mingw-w64-ucrt-x86_64-binutils \
+  mingw-w64-ucrt-x86_64-cmake \
+  mingw-w64-ucrt-x86_64-ninja \
+  mingw-w64-ucrt-x86_64-pkgconf \
+  mingw-w64-ucrt-x86_64-qt6-base \
+  mingw-w64-ucrt-x86_64-qt6-svg \
+  mingw-w64-ucrt-x86_64-libgsf
+```
+
+Clone only on a fresh setup; use the existing checkout otherwise:
+
+```sh
+cd "$(cygpath -u "$USERPROFILE")"
+mkdir -p dev && cd dev
+git clone --config core.autocrlf=false https://github.com/adalove0/avryj-printshop.git
+cd avryj-printshop
+bash tools/build-windows.sh
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$PWD/tools/windows-desktop.ps1")" -InstallShortcuts
+```
+
+If the repository requires authentication, configure the user's own read access
+before installing the updater. The updater uses the current branch's configured
+upstream, disables terminal credential prompts, and refuses tracked local
+changes or non-fast-forward pulls. It never resets or force-pulls. Untracked
+files that would be overwritten can also stop the pull. The PowerShell flag
+applies only to this trusted local script invocation; it does not change the
+machine's execution policy. No administrator privileges are needed for the
+shortcuts. For a non-default MSYS2 location, supply `-MsysRoot` to the installer.
+
+### Existing Windows checkout (one-time migration)
+
+Close the application. In UCRT64, from the existing checkout:
+
+```sh
+git status
+git pull --ff-only
+bash tools/build-windows.sh
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$PWD/tools/windows-desktop.ps1")" -InstallShortcuts
+```
+
+Review and resolve any hand-edited tracked build script before pulling; do not
+blindly discard changes. Manually copied DLLs in `build/` are not tracked and
+will be replaced on successful packaging. Test the two desktop shortcuts before
+retiring the earlier PATH-based launcher. Logs are in `build/update-logs/`.
+The updater does not run pacman or change the toolchain automatically; Ada can
+maintain MSYS2 separately if dependencies change. The shortcuts point into this
+checkout, so reinstall them if it moves. Only pull from a trusted upstream:
+updates execute the repository's build scripts and compiled code.
+
+### Portable release / developer troubleshooting
+
+`bash tools/build-windows.sh` configures, builds, runs CTest, deploys Qt,
+collects compiler and libgsf/glib runtime DLLs recursively (including symbolic
+links), and checks packaged calibration and SIG exports with a system-only PATH.
+Only after those checks does it replace `build/windows-release/portable/avryj-printshop`.
+Launch the EXE from that folder, not the raw build directory. Keep the app
+closed during updates. The manual `avryj-printshop Windows` GitHub Actions
+workflow can also produce a portable ZIP artifact; give the user the entire
+folder, not just the EXE. The original Windows build ran successfully with
+MSYS2 on PATH, but had missing DLLs in standalone launch. The revised collector
+and graphical updater still need a native Windows acceptance test. If an update
+fails, consult both log files (or run `bash tools/update-windows.sh` in UCRT64).
+Builds are unsigned. Keep artist-owned fixtures private unless the artist
+approves distribution; public distribution requires dependency-license review.
 
 ## Repository hygiene
 

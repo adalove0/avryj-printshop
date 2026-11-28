@@ -38,8 +38,8 @@ No issue is considered resolved by a code change alone; rerender/inspect.
 | CIG-06 | SO COOL extrusion | Original colored outer effect differs; direction and depth not yet understood. | Isolate effect kind 1/mode 5, signed displacement -1413/0, secondary orange-to-white gradient. |
 | CIG-07 | Rounded card | Brown border too thin. | This update interprets Path width 6 as 6 pt, RGB #996633; needs new render validation. |
 | CIG-08 | Donut / ellipse | Thin black outline on inner and outer edges missing at preview scale. | This update interprets Path width 1 as 1 pt; odd-even fill still preserved. Needs visual validation. |
-| PRINT-01 | Physical output | No hardware result yet. | Built-in stroke-free square on US Letter, print actual size and measure X/Y separately. |
-| WIN-01 | Packaging | Windows build kit not yet run. | Build on UCRT64 / GitHub Actions, test portable executable on Avery's Surface. |
+| PRINT-01 | Physical output | Passed: user reported exact print on Avery's Surface/printer on 2026-11-28. No numeric axis measurements or printer metadata supplied. | Record printer/driver, settings and dimensions when available; test real artwork and lenticular registration separately. |
+| WIN-01 | Packaging | Native Windows build and physical printing succeeded; standalone launch reported missing GCC, libgobject and libgsf DLLs. | Validate revised collector, system-only PATH smoke test and desktop updater on Avery's Surface. |
 
 Visually accepted in v3: cigarette skull proportions, clipart colors and
 positions, mask geometry and background coverage, lower paragraph typography,
@@ -62,6 +62,20 @@ The original `1x1_filled_rect.sig` has width 1 stroke around a one-inch path;
 its outside ink dimensions may exceed one inch. The new synthetic calibration
 sheet intentionally has no outline, no fonts, no format dependencies and no
 fidelity warnings. It does not test SIG decoding, only output geometry.
+
+## Next release gates
+
+1. Verify standalone launch and both desktop shortcuts on the existing Windows
+   checkout; test a successful pull/build and a failed update without losing
+   the working build. Native Windows testing is still outstanding for the new
+   updater and packaging changes.
+2. Rerender v3 comparisons using the current stroke-width model; confirm the
+   donut and rounded card borders visually. Preserve accepted composition.
+3. Collect matched reference exports and investigate text slant, character
+   widths, headline bounds and WordArt effects using isolated controls.
+4. Print representative artwork and measure dimensions/registration at the
+   intended paper size. The one-inch square is an initial success, not evidence
+   of whole-sheet or lenticular pitch accuracy.
 
 ## Targeted experiments when useful (not a task queue for today)
 

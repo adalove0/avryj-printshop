@@ -4,11 +4,22 @@ set -euo pipefail
 [[ ${MSYSTEM:-} == UCRT64 ]] || { echo 'Run this in MSYS2 UCRT64.' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 build=build/windows-release
-bundle="$build/portable/avryj-printshop"
+final="$build/portable/avryj-printshop"
 cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build "$build" --parallel 2
 ctest --test-dir "$build" --output-on-failure
-rm -rf -- "$bundle"
+# Keep the last working installation until the replacement passes smoke tests.
+mkdir -p "$build/portable"
+stage=$(mktemp -d "$build/portable/.stage.XXXXXX")
+bundle="$stage/avryj-printshop"
+cleanup() {
+    if [[ -d $stage/previous ]]; then
+        echo "Previous installation retained at $stage/previous" >&2
+    else
+        rm -rf -- "$stage"
+    fi
+}
+trap cleanup EXIT
 mkdir -p "$bundle"
 cp "$build/avryj-printshop.exe" "$build/avryj-printshop-cli.exe" "$bundle/"
 windeployqt6 --release --no-translations "$bundle/avryj-printshop.exe"
@@ -18,28 +29,7 @@ mkdir -p "$bundle/platforms" "$bundle/imageformats"
 cp "$plugins/platforms/qwindows.dll" "$plugins/platforms/qoffscreen.dll" "$bundle/platforms/"
 cp "$plugins/imageformats/qjpeg.dll" "$bundle/imageformats/"
 printf '[Paths]\nPlugins=.\n' > "$bundle/qt.conf"
-# windeployqt does not necessarily collect third-party libraries. Recursively
-# traverse PE import tables of all EXEs and DLLs, including Qt plugins.
-# System DLLs not present in the UCRT64 prefix are left to Windows.
-declare -A available seen
-while IFS= read -r -d '' f; do
-    name=${f##*/}; available[${name,,}]=$f
-done < <(find "$MINGW_PREFIX/bin" -maxdepth 1 -type f -iname '*.dll' -print0)
-mapfile -d '' -t queue < <(find "$bundle" -type f \( -iname '*.dll' -o -iname '*.exe' \) -print0)
-for ((i=0; i<${#queue[@]}; i++)); do
-    f=${queue[i]}
-    [[ -z ${seen[$f]+x} ]] || continue
-    seen[$f]=1
-    imports=$(objdump -p "$f")
-    while IFS= read -r name; do
-        key=${name,,}
-        [[ -n ${available[$key]+x} ]] || continue
-        src=${available[$key]}
-        dest="$bundle/${src##*/}"
-        if [[ ! -f $dest ]]; then cp "$src" "$dest"; fi
-        queue+=("$dest")
-    done < <(printf '%s\n' "$imports" | awk '/DLL Name:/ {print $3}' | tr -d '\r')
-done
+bash tools/collect-windows-dlls.sh "$MINGW_PREFIX/bin" "$bundle"
 if [[ -d tests/fixtures ]]; then
     fixture=$(find tests/fixtures -type f -iname '1x1_filled_rect.sig' -print -quit)
     if [[ -n $fixture ]]; then cp "$fixture" "$bundle/1x1_filled_rect.sig"; fi
@@ -55,4 +45,28 @@ calibration sheet, not the outlined fixture, for edge-to-edge measurement.
 If printing is rejected, record the exact error; do not bypass sizing checks.
 NOTE
 pacman -Q > "$bundle/build-packages.txt"
-printf 'Portable bundle: %s\n' "$bundle"
+# Test the actual staged binary with no MSYS2 libraries on PATH.
+# Absolute Windows arguments avoid MSYS2 path rewriting in this test.
+winroot=$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")
+calibration=$(cygpath -w "$PWD/$stage/calibration.pdf")
+fixture_pdf=$(cygpath -w "$PWD/$stage/fixture.pdf")
+fixture_win=$(cygpath -w "$PWD/$bundle/1x1_filled_rect.sig")
+(
+    export PATH="$winroot/System32:$winroot"
+    export MSYS2_ARG_CONV_EXCL='*'
+    unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
+    "$bundle/avryj-printshop-cli.exe" --calibration "$calibration"
+    [[ -s $stage/calibration.pdf ]]
+    if [[ -f $bundle/1x1_filled_rect.sig ]]; then
+        "$bundle/avryj-printshop-cli.exe" "$fixture_win" --export "$fixture_pdf" --allow-approximate
+        [[ -s $stage/fixture.pdf ]]
+    fi
+)
+# Windows may lock running EXEs/DLLs. Close the application before rebuilding.
+if [[ -e $final ]]; then mv -- "$final" "$stage/previous"; fi
+if ! mv -- "$bundle" "$final"; then
+    if [[ -d $stage/previous ]]; then mv -- "$stage/previous" "$final"; fi
+    exit 1
+fi
+rm -rf -- "$stage/previous"
+printf 'Portable bundle: %s\n' "$final"

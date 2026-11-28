@@ -99,10 +99,12 @@ target_link_libraries(avryj_printshop_print PUBLIC
 
 # Desktop application
 
-add_executable(avryj-printshop
+qt_add_executable(avryj-printshop
     apps/desktop/main.cpp
     apps/desktop/previewwidget.h
 )
+
+set_target_properties(avryj-printshop PROPERTIES WIN32_EXECUTABLE TRUE)
 
 target_link_libraries(avryj-printshop PRIVATE
     avryj_printshop_core
