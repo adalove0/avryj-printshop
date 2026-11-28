@@ -6,6 +6,11 @@ human comparison was against Avery's original artwork; the XP exports are
 useful additional evidence but are **not** exact reference images yet.
 No issue is considered resolved by a code change alone; rerender/inspect.
 
+For current priorities, separate lenticular workflow requirements, and acceptance
+tests, see [requirements.md](requirements.md) and [test-matrix.md](test-matrix.md).
+Those documents supersede the project-wide sequencing below, while this file
+retains its detailed visual findings.
+
 ## Reference capture (backlogged, not a prerequisite for this release)
 
 - CONSUME XP export used Save Selected Objects and contains only its background.

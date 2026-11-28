@@ -4,6 +4,15 @@ An experimental, read-only decoder and physical output tool for legacy Print
 Shop `.sig` artwork. This source update retains the original C++20 / Qt 6.5+
 / libgsf stack and CMake presets. PMW is the only implemented format so far.
 
+## Planning and research
+
+- [Requirements and prioritized backlog](docs/requirements.md) — current scope and observed artist workflow.
+- [Acceptance tests and fixture matrix](docs/test-matrix.md) — next evidence to collect.
+- [Assistant handoff](docs/assistant-handoff.md) — current status and continuation instructions.
+- [Detailed fidelity backlog](docs/fidelity-backlog.md) — existing PMW findings.
+
+Lenticular authoring is out of scope for now; Lentigram/Grape are separate workflows.
+
 ## Build on Fedora (inside your existing printdev toolbox)
 
 ```sh
