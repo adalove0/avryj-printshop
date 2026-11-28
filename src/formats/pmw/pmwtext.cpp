@@ -1,10 +1,10 @@
 #include "pmwdecode_p.h"
-#include <printworks/pmwarrayreader.h>
+#include <avryj-printshop/pmwarrayreader.h>
 #include <QStringDecoder>
 #include <QSet>
 #include <utility>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 static QList<PmwFormatEntry> readFormattingChain(
     const QByteArray &data,
@@ -614,4 +614,4 @@ void decodeText(
     );
 }
 
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

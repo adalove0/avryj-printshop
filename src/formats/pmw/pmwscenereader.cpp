@@ -4,7 +4,7 @@
 #include <utility>
 
 namespace {
-using namespace printworks;
+using namespace avryj_printshop;
 
 QRectF readBounds(
     const BinaryReader &reader,
@@ -26,7 +26,7 @@ QRectF readBounds(
 
 } // namespace
 
-namespace printworks {
+namespace avryj_printshop {
 
 double PmwSceneObject::rotationDegrees() const
 {

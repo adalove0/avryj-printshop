@@ -1,13 +1,13 @@
 
 #pragma once
 
-#include <printworks/pmwreader.h>
+#include <avryj-printshop/pmwreader.h>
 
 #include "../../core/binaryreader.h"
 
 #include <QImage>
 
-namespace printworks {
+namespace avryj_printshop {
 
 class PmwImage
 {

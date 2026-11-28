@@ -7,7 +7,7 @@
 #include <QLinearGradient>
 #include <cmath>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 static void paintGraphicPlaceholder(
     QPainter &painter,
@@ -184,4 +184,4 @@ void paintGraphic(
     paintGraphicPlaceholder(painter,object);
 }
 
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

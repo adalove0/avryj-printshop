@@ -1,4 +1,4 @@
-#include <printworks/pmwarrayreader.h>
+#include <avryj-printshop/pmwarrayreader.h>
 
 #include "../../core/binaryreader.h"
 
@@ -17,7 +17,7 @@ constexpr qsizetype BlockDataOffset = 14;
 
 }
 
-namespace printworks {
+namespace avryj_printshop {
 
 bool PmwArrayReader::isDescriptor(quint16 type)
 {

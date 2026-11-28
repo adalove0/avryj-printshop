@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Printworks
+project(avryj-printshop
     VERSION 0.1.0
     LANGUAGES CXX
 )
@@ -34,13 +34,13 @@ pkg_check_modules(GSF REQUIRED IMPORTED_TARGET libgsf-1)
 
 # Core library
 
-add_library(printworks_core STATIC
+add_library(avryj_printshop_core STATIC
     # Public headers
-    include/printworks/compoundfile.h
-    include/printworks/pmwreader.h
-    include/printworks/pmwarrayreader.h
-    include/printworks/pmwscenereader.h
-    include/printworks/pmwpreviewrenderer.h
+    include/avryj-printshop/compoundfile.h
+    include/avryj-printshop/pmwreader.h
+    include/avryj-printshop/pmwarrayreader.h
+    include/avryj-printshop/pmwscenereader.h
+    include/avryj-printshop/pmwpreviewrenderer.h
 
     # Core utilities
     src/core/library.cpp
@@ -64,11 +64,11 @@ add_library(printworks_core STATIC
     src/formats/pmw/pmwgraphicrenderer.cpp
 )
 
-target_include_directories(printworks_core PUBLIC
+target_include_directories(avryj_printshop_core PUBLIC
     ${PROJECT_SOURCE_DIR}/include
 )
 
-target_link_libraries(printworks_core
+target_link_libraries(avryj_printshop_core
     PUBLIC
         Qt6::Core
         Qt6::Gui
@@ -78,57 +78,57 @@ target_link_libraries(printworks_core
 
 # Export library
 
-add_library(printworks_export STATIC
-    include/printworks/output.h
+add_library(avryj_printshop_export STATIC
+    include/avryj-printshop/output.h
     src/export/output.cpp
 )
 
-target_link_libraries(printworks_export PUBLIC
-    printworks_core
+target_link_libraries(avryj_printshop_export PUBLIC
+    avryj_printshop_core
     Qt6::Svg
 )
 
 # Printing library
 
-add_library(printworks_print STATIC src/printing/printer.cpp)
+add_library(avryj_printshop_print STATIC src/printing/printer.cpp)
 
-target_link_libraries(printworks_print PUBLIC
-    printworks_export
+target_link_libraries(avryj_printshop_print PUBLIC
+    avryj_printshop_export
     Qt6::PrintSupport
 )
 
 # Desktop application
 
-add_executable(printworks
+add_executable(avryj-printshop
     apps/desktop/main.cpp
     apps/desktop/previewwidget.h
 )
 
-target_link_libraries(printworks PRIVATE
-    printworks_core
-    printworks_export
-    printworks_print
+target_link_libraries(avryj-printshop PRIVATE
+    avryj_printshop_core
+    avryj_printshop_export
+    avryj_printshop_print
     Qt6::Widgets
 )
 
 # Command-line application
 
-add_executable(printworks-cli
+add_executable(avryj-printshop-cli
     apps/cli/main.cpp
 )
 
-target_link_libraries(printworks-cli PRIVATE
-    printworks_export
+target_link_libraries(avryj-printshop-cli PRIVATE
+    avryj_printshop_export
 )
 
 # Testing
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(printworks-output-test tests/unit/outputtest.cpp)
-    target_link_libraries(printworks-output-test PRIVATE printworks_export)
-    add_test(NAME output-geometry COMMAND printworks-output-test)
-    add_test(NAME pmw-corpus COMMAND printworks-output-test ${PROJECT_SOURCE_DIR}/tests/fixtures)
+    add_executable(avryj-printshop-output-test tests/unit/outputtest.cpp)
+    target_link_libraries(avryj-printshop-output-test PRIVATE avryj_printshop_export)
+    add_test(NAME output-geometry COMMAND avryj-printshop-output-test)
+    add_test(NAME pmw-corpus COMMAND avryj-printshop-output-test ${PROJECT_SOURCE_DIR}/tests/fixtures)
     set_tests_properties(output-geometry pmw-corpus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     set_tests_properties(pmw-corpus PROPERTIES SKIP_RETURN_CODE 77)
 endif()

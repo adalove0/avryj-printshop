@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 // Glyph contours are closed. Subdivide edges as well as curves before
 // applying a nonlinear mapping, preserving holes and contour winding.
 template<typename Mapper>

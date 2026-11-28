@@ -1,5 +1,5 @@
-#include <printworks/output.h>
-#include <printworks/pmwpreviewrenderer.h>
+#include <avryj-printshop/output.h>
+#include <avryj-printshop/pmwpreviewrenderer.h>
 #include <QFontDatabase>
 #include <QImageWriter>
 #include <QFileInfo>
@@ -12,7 +12,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace printworks {
+namespace avryj_printshop {
 namespace {
 void require(bool condition, const char *message)
 {
@@ -136,7 +136,7 @@ void Output::save(const QString &path, const PmwScene &scene, const OutputOption
         auto mm = sizeMm(scene, options.area);
         const auto orientation = mm.width() > mm.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
         if (orientation == QPageLayout::Landscape) mm.transpose();
-        const auto size = QPageSize(mm, QPageSize::Millimeter, "Printworks", QPageSize::ExactMatch);
+        const auto size = QPageSize(mm, QPageSize::Millimeter, "avryj-printshop", QPageSize::ExactMatch);
         require(writer.setPageLayout(QPageLayout(size, orientation, QMarginsF(), QPageLayout::Millimeter)),
                 "Cannot set PDF page layout");
         QPainter p(&writer);

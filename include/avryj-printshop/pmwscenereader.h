@@ -1,6 +1,6 @@
 #pragma once
 
-#include <printworks/pmwreader.h>
+#include <avryj-printshop/pmwreader.h>
 #include <QImage>
 #include <QMarginsF>
 #include <QPainterPath>
@@ -11,7 +11,7 @@
 #include <QBrush>
 #include <QStringList>
 
-namespace printworks {
+namespace avryj_printshop {
 
 enum class PmwObjectType : quint16
 {

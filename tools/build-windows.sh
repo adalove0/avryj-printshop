@@ -4,14 +4,14 @@ set -euo pipefail
 [[ ${MSYSTEM:-} == UCRT64 ]] || { echo 'Run this in MSYS2 UCRT64.' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 build=build/windows-release
-bundle="$build/portable/Printworks"
+bundle="$build/portable/avryj-printshop"
 cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build "$build" --parallel 2
 ctest --test-dir "$build" --output-on-failure
 rm -rf -- "$bundle"
 mkdir -p "$bundle"
-cp "$build/printworks.exe" "$build/printworks-cli.exe" "$bundle/"
-windeployqt6 --release --no-translations "$bundle/printworks.exe"
+cp "$build/avryj-printshop.exe" "$build/avryj-printshop-cli.exe" "$bundle/"
+windeployqt6 --release --no-translations "$bundle/avryj-printshop.exe"
 # Offscreen platform for the CLI; ensure platform and image plugins are present.
 plugins="$MINGW_PREFIX/share/qt6/plugins"
 mkdir -p "$bundle/platforms" "$bundle/imageformats"
@@ -45,8 +45,8 @@ if [[ -d tests/fixtures ]]; then
     if [[ -n $fixture ]]; then cp "$fixture" "$bundle/1x1_filled_rect.sig"; fi
 fi
 cat > "$bundle/READ-ME.txt" <<'NOTE'
-Printworks - experimental Windows x64 build
-Extract the entire folder before launching printworks.exe.
+avryj-printshop - experimental Windows x64 build
+Extract the entire folder before launching avryj-printshop.exe.
 File > Open calibration sheet (1 inch) opens a stroke-free test target.
 File > Print: select US Letter portrait, actual size / 100%, no fit to page.
 Measure the printed square: expected 25.4 mm on both axes.

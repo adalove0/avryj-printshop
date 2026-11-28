@@ -1,4 +1,4 @@
-# Printworks
+# avryj-printshop
 
 An experimental, read-only decoder and physical output tool for legacy Print
 Shop `.sig` artwork. This source update retains the original C++20 / Qt 6.5+
@@ -20,13 +20,13 @@ physical printing requires Qt PrintSupport.
 ## Use
 
 ```sh
-./build/debug/printworks path/to/document.sig
-./build/debug/printworks-cli path/to/document.sig --scene
-./build/debug/printworks-cli path/to/document.sig --layout
-./build/debug/printworks-cli path/to/document.sig --warnings
-./build/debug/printworks-cli path/to/document.sig --export output.pdf
-./build/debug/printworks-cli path/to/document.sig --export output.png --dpi 600
-./build/debug/printworks-cli path/to/document.sig --export output.svg --canvas
+./build/debug/avryj-printshop path/to/document.sig
+./build/debug/avryj-printshop-cli path/to/document.sig --scene
+./build/debug/avryj-printshop-cli path/to/document.sig --layout
+./build/debug/avryj-printshop-cli path/to/document.sig --warnings
+./build/debug/avryj-printshop-cli path/to/document.sig --export output.pdf
+./build/debug/avryj-printshop-cli path/to/document.sig --export output.png --dpi 600
+./build/debug/avryj-printshop-cli path/to/document.sig --export output.svg --canvas
 ```
 
 If the document uses unsupported/provisional features or missing fonts, the
@@ -40,7 +40,7 @@ Qt page-size request, subject to Qt's page-unit rounding. SVG uses 10 logical
 pixels per millimeter, with integer viewport rounding. SVG/PDF can still embed
 raster images and may depend on the font backend. Print requires matching paper
 and a printable area containing the artwork; there is no automatic fit-to-page.
-The native driver may still have settings outside Printworks' control.
+The native driver may still have settings outside avryj-printshop' control.
 
 The preview displays the entire physical sheet, with object bounds off by
 default. File > Export and File > Print are available; View > Document
@@ -66,7 +66,7 @@ editing of the `.sig` format is implemented.
 The two original Print Shop PNG exports are preserved unchanged in
 `tests/reference/original`; their region/font limitations are recorded in
 `tests/reference/manifest.json` and `docs/fidelity-backlog.md`. They are
-preview-only, not registered golden images. The v3 Printworks PNGs and scene
+preview-only, not registered golden images. The v3 avryj-printshop PNGs and scene
 logs in `tests/reference/baseline-v3` are a change-detection baseline.
 
 ```sh
@@ -98,14 +98,14 @@ on US Letter, independent of any SIG file. Print it at actual size, with no
 fit-to-page or borderless expansion; measure both axes. CLI equivalent:
 
 ```sh
-./build/debug/printworks-cli --calibration calibration.pdf
-./build/debug/printworks-cli --calibration calibration.png --dpi 300
+./build/debug/avryj-printshop-cli --calibration calibration.pdf
+./build/debug/avryj-printshop-cli --calibration calibration.png --dpi 300
 ```
 
 The older one-inch SIG has an outline, so it is not a clean edge-to-edge
 calibration target. The built-in sheet only tests the physical output pipeline.
 
-For Windows use the manual `Printworks Windows` GitHub Actions workflow or
+For Windows use the manual `avryj-printshop Windows` GitHub Actions workflow or
 run `bash tools/build-windows.sh` inside MSYS2 UCRT64. The workflow installs
 Qt6, libgsf and the native compiler, runs CTest, bundles dependent DLLs and
 smoke-tests a calibration export and a SIG export without MSYS2 on PATH.
@@ -128,3 +128,14 @@ python3 tools/cleanup_local_artifacts.py --apply   # verified duplicates only
 ```
 
 No Git history is rewritten.
+
+## Project rename
+
+The former Printworks project is now `avryj-printshop`. The desktop and CLI
+executables are `avryj-printshop` and `avryj-printshop-cli` (with `.exe` on
+Windows). C++ consumers use the `avryj_printshop` namespace and
+`<avryj-printshop/...>` public headers. The CMake library targets are
+`avryj_printshop_core`, `avryj_printshop_export`, and `avryj_printshop_print`.
+Reconfigure existing build directories and select the new desktop target in
+Qt Creator. Existing SIG fixtures and visual reference images are unchanged.
+The repository directory itself may retain its old name.

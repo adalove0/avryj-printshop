@@ -1,10 +1,10 @@
 #pragma once
 
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwscenereader.h>
 
 #include <QPainter>
 
-namespace printworks {
+namespace avryj_printshop {
 
 class PmwPreviewRenderer
 {

@@ -1,12 +1,12 @@
 #pragma once
 
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwscenereader.h>
 #include <QStringList>
 
 class QPrinter;
 class QPainter;
 
-namespace printworks {
+namespace avryj_printshop {
 
 enum class OutputArea { Paper, Canvas };
 struct OutputOptions

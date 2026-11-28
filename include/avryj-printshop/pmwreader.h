@@ -4,7 +4,7 @@
 #include <QString>
 #include <QList>
 
-namespace printworks {
+namespace avryj_printshop {
 
 struct PmwRecord
 {

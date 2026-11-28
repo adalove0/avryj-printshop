@@ -1,7 +1,7 @@
 #include <QString>
 #include <gsf/gsf.h>
 
-namespace printworks {
+namespace avryj_printshop {
 
 QString libraryVersion()
 {
@@ -13,4 +13,4 @@ void initialize()
     gsf_init();
 }
 
-} // namespace printworks
+} // namespace avryj_printshop

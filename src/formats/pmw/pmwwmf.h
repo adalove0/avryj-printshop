@@ -1,13 +1,13 @@
 #pragma once
 
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwscenereader.h>
 #include "../../core/binaryreader.h"
 #include <QTransform>
 #include <optional>
 #include <cmath>
 #include <algorithm>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 // A deliberately bounded interpreter of the placeable WMF subset used
 // by the observed Print Shop clipart. No GDI or external program executes.
@@ -132,4 +132,4 @@ inline QList<PmwMetafilePrimitive> decodeWmf(const QByteArray &data,
     require(eof && !result.isEmpty(), "Empty or unterminated WMF");
     return result;
 }
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

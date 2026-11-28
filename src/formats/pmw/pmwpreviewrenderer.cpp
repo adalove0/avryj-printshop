@@ -21,7 +21,7 @@ void paintBounds(
 
 }
 
-namespace printworks {
+namespace avryj_printshop {
 
 void PmwPreviewRenderer::paint(
     QPainter &painter,

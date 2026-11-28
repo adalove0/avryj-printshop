@@ -6,7 +6,7 @@
 #include <bit>
 #include <stdexcept>
 
-namespace printworks {
+namespace avryj_printshop {
 
 class BinaryReader
 {

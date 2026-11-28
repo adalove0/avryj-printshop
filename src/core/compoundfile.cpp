@@ -1,4 +1,4 @@
-#include <printworks/compoundfile.h>
+#include <avryj-printshop/compoundfile.h>
 
 #include <QFile>
 #include <gsf/gsf.h>
@@ -34,7 +34,7 @@ void initializeGsf()
 
 }
 
-namespace printworks {
+namespace avryj_printshop {
 
 QByteArray CompoundFile::readStream(
     const QString &filePath,

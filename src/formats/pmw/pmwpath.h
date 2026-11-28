@@ -14,7 +14,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace printworks {
+namespace avryj_printshop {
 
 struct PmwPathGraphic
 {
@@ -212,4 +212,4 @@ public:
     }
 };
 
-} // namespace printworks
+} // namespace avryj_printshop

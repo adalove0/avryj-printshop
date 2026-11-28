@@ -1,6 +1,6 @@
-#include <printworks/output.h>
-#include <printworks/pmwreader.h>
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/output.h>
+#include <avryj-printshop/pmwreader.h>
+#include <avryj-printshop/pmwscenereader.h>
 #include "../../src/formats/pmw/pmwwmf.h"
 #include "../../src/formats/pmw/pmwwarp_p.h"
 #include <QGuiApplication>
@@ -11,7 +11,7 @@
 #include <QTextStream>
 #include <stdexcept>
 
-using namespace printworks;
+using namespace avryj_printshop;
 namespace {
 void check(bool value, const char *message) {
     if (!value) throw std::runtime_error(message);

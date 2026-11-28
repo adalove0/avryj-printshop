@@ -1,12 +1,12 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <memory>
-#include <printworks/output.h>
+#include <avryj-printshop/output.h>
 #include <QTextStream>
 #include <QStringDecoder>
-#include <printworks/pmwarrayreader.h>
-#include <printworks/pmwreader.h>
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwarrayreader.h>
+#include <avryj-printshop/pmwreader.h>
+#include <avryj-printshop/pmwscenereader.h>
 
 static void hexDump(
     QTextStream &out,
@@ -42,9 +42,9 @@ static void hexDump(
 
 static void inspectArrays(
     QTextStream &out,
-    const printworks::PmwDocument &document)
+    const avryj_printshop::PmwDocument &document)
 {
-    using printworks::PmwArrayReader;
+    using avryj_printshop::PmwArrayReader;
 
     for (const auto &index : document.indexes)
     {
@@ -91,9 +91,9 @@ static void inspectArrays(
 
 static void extractText(
     QTextStream &out,
-    const printworks::PmwDocument &document)
+    const avryj_printshop::PmwDocument &document)
 {
-    using printworks::PmwArrayReader;
+    using avryj_printshop::PmwArrayReader;
 
     for (const auto &index : document.indexes)
     {
@@ -126,9 +126,9 @@ static void extractText(
 
 static void inspectScene(
     QTextStream &out,
-    const printworks::PmwDocument &document)
+    const avryj_printshop::PmwDocument &document)
 {
-    using namespace printworks;
+    using namespace avryj_printshop;
 
     const auto scene =
         PmwSceneReader::read(document);
@@ -277,9 +277,9 @@ static void inspectScene(
 
 static void inspectLayout(
     QTextStream &out,
-    const printworks::PmwDocument &document)
+    const avryj_printshop::PmwDocument &document)
 {
-    using namespace printworks;
+    using namespace avryj_printshop;
 
     const auto scene =
         PmwSceneReader::read(document);
@@ -480,6 +480,8 @@ int main(int argc, char *argv[])
         app = std::make_unique<QGuiApplication>(argc,argv);
     } else app = std::make_unique<QCoreApplication>(argc,argv);
 
+    QCoreApplication::setApplicationName("avryj-printshop-cli");
+
     QTextStream out(stdout);
     QTextStream err(stderr);
 
@@ -487,15 +489,15 @@ int main(int argc, char *argv[])
 
     if (args.size() < 2 || (!needsGui && args.size() > 3))
     {
-        err << "usage: printworks-cli <file.sig> "
+        err << "usage: avryj-printshop-cli <file.sig> "
             "[record-id|--arrays|--text|--scene|--layout|--warnings|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
-        err << "       printworks-cli --calibration output.{pdf,svg,png} [--dpi N]\n";
+        err << "       avryj-printshop-cli --calibration output.{pdf,svg,png} [--dpi N]\n";
         return 1;
     }
     try
     {
         if (calibration) {
-            printworks::OutputOptions options;
+            avryj_printshop::OutputOptions options;
             if (args.size() == 5 && args[3] == "--dpi") {
                 bool ok = false;
                 options.dpi = args[4].toInt(&ok);
@@ -503,14 +505,14 @@ int main(int argc, char *argv[])
             } else if (args.size() != 3) {
                 throw std::runtime_error("Expected --calibration output.{pdf,svg,png} [--dpi N]");
             }
-            printworks::Output::save(args[2],printworks::Output::calibrationScene(),options);
+            avryj_printshop::Output::save(args[2],avryj_printshop::Output::calibrationScene(),options);
             return 0;
         }
         const auto document =
-            printworks::PmwReader::read(args[1]);
+            avryj_printshop::PmwReader::read(args[1]);
 
         if (needsGui) {
-            using namespace printworks;
+            using namespace avryj_printshop;
             const auto scene = PmwSceneReader::read(document);
             if (args[2] == "--warnings" && args.size() == 3) {
                 for (const auto &warning : Output::warnings(scene)) out << warning << '\n';

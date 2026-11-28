@@ -1,9 +1,9 @@
 #pragma once
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwscenereader.h>
 #include "../../core/binaryreader.h"
 #include <stdexcept>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 inline const PmwRecord &requireRecord(
     const PmwDocument &document,
@@ -32,4 +32,4 @@ inline const PmwRecord &requireRecord(
 void decodeText(const PmwDocument &, PmwSceneObject &);
 void decodeGraphic(const PmwDocument &, PmwSceneObject &);
 
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

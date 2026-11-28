@@ -1,6 +1,6 @@
 #pragma once
-#include <printworks/pmwpreviewrenderer.h>
-namespace printworks::pmw_detail {
+#include <avryj-printshop/pmwpreviewrenderer.h>
+namespace avryj_printshop::pmw_detail {
 void paintText(QPainter &, const PmwSceneObject &, const QSizeF &);
 void paintGraphic(QPainter &, const PmwSceneObject &);
 }

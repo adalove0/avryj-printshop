@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 static QTextCharFormat makeTextFormat(
     const PmwTextStyle &style, double scaleY)
@@ -253,4 +253,4 @@ void paintText(
     }
 }
 
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

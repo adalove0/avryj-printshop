@@ -1,7 +1,7 @@
 #include "previewwidget.h"
 
-#include <printworks/pmwreader.h>
-#include <printworks/pmwscenereader.h>
+#include <avryj-printshop/pmwreader.h>
+#include <avryj-printshop/pmwscenereader.h>
 
 #include <QApplication>
 #include <QMainWindow>
@@ -22,7 +22,7 @@
 #include <QPrinter>
 #include <QPageSize>
 #include <QPageLayout>
-#include <printworks/output.h>
+#include <avryj-printshop/output.h>
 
 #include <exception>
 #include <utility>
@@ -36,7 +36,7 @@ public:
 
         setCentralWidget(m_preview);
 
-        setWindowTitle("Printworks");
+        setWindowTitle("avryj-printshop");
 
         setAcceptDrops(true);
 
@@ -52,10 +52,10 @@ public:
         try
         {
             const auto document =
-                printworks::PmwReader::read(path);
+                avryj_printshop::PmwReader::read(path);
 
             auto scene =
-                printworks::PmwSceneReader::read(
+                avryj_printshop::PmwSceneReader::read(
                     document
                 );
 
@@ -65,13 +65,13 @@ public:
                 .arg(scene.paperSizeMm.width(),0,'f',2)
                 .arg(scene.paperSizeMm.height(),0,'f',2)
                 .arg(scene.objects.size())
-                .arg(printworks::Output::warnings(scene).size());
+                .arg(avryj_printshop::Output::warnings(scene).size());
 
             m_preview->setScene(
                 std::move(scene));
 
             setWindowTitle(
-                QString("Printworks - %1")
+                QString("avryj-printshop - %1")
                     .arg(QFileInfo(path).fileName())
             );
 
@@ -120,9 +120,9 @@ protected:
     }
 
 private:
-    bool approveOutput(const printworks::PmwScene &scene, printworks::OutputOptions &options)
+    bool approveOutput(const avryj_printshop::PmwScene &scene, avryj_printshop::OutputOptions &options)
     {
-        const auto issues = printworks::Output::warnings(scene);
+        const auto issues = avryj_printshop::Output::warnings(scene);
         if (issues.isEmpty()) return true;
         options.allowApproximate = QMessageBox::warning(this,"Approximate output",
             "The following issues may change the artwork:\n\n" + issues.join("\n") +
@@ -132,7 +132,7 @@ private:
 
     void exportDocument()
     {
-        using namespace printworks;
+        using namespace avryj_printshop;
         const auto *scene = m_preview->scene();
         if (!scene) return;
         OutputOptions options;
@@ -157,7 +157,7 @@ private:
 
     void printDocument()
     {
-        using namespace printworks;
+        using namespace avryj_printshop;
         const auto *scene = m_preview->scene();
         if (!scene) return;
         OutputOptions options;
@@ -216,8 +216,8 @@ private:
         connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
         auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
         connect(calibrationAction,&QAction::triggered,this,[this]{
-            m_preview->setScene(printworks::Output::calibrationScene());
-            setWindowTitle("Printworks - One-inch calibration");
+            m_preview->setScene(avryj_printshop::Output::calibrationScene());
+            setWindowTitle("avryj-printshop - One-inch calibration");
             statusBar()->showMessage("US Letter | Stroke-free 25.4 x 25.4 mm square | Print at actual size");
         });
         fileMenu->addSeparator();
@@ -253,7 +253,7 @@ private:
             auto text = QString("Paper: %1 x %2 mm\nCanvas: %3 x %4 mm\nObjects: %5\n\n")
                 .arg(scene->paperSizeMm.width()).arg(scene->paperSizeMm.height())
                 .arg(scene->canvasSizeMm().width()).arg(scene->canvasSizeMm().height()).arg(scene->objects.size());
-            const auto warnings = printworks::Output::warnings(*scene);
+            const auto warnings = avryj_printshop::Output::warnings(*scene);
             text += warnings.isEmpty() ? QString("No known warnings") : warnings.join("\n");
             QMessageBox::information(this,"Document information",text);
         });
@@ -273,7 +273,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
 
     QApplication::setApplicationName(
-        "Printworks");
+        "avryj-printshop");
 
     MainWindow window;
 

@@ -3,7 +3,7 @@
 #include <QByteArray>
 #include <QString>
 
-namespace printworks {
+namespace avryj_printshop {
 
 class CompoundFile
 {

@@ -1,11 +1,11 @@
-#include <printworks/output.h>
+#include <avryj-printshop/output.h>
 #include <QPrinter>
 #include <QPainter>
 #include <QPageLayout>
 #include <cmath>
 #include <stdexcept>
 
-namespace printworks {
+namespace avryj_printshop {
 void Output::print(QPrinter &printer, const PmwScene &scene, const OutputOptions &options)
 {
     if (!options.allowApproximate) {

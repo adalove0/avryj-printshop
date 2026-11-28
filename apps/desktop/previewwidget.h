@@ -1,7 +1,7 @@
 #pragma once
 
-#include <printworks/pmwpreviewrenderer.h>
-#include <printworks/output.h>
+#include <avryj-printshop/pmwpreviewrenderer.h>
+#include <avryj-printshop/output.h>
 
 #include <QWidget>
 #include <QPainter>
@@ -20,13 +20,13 @@ public:
         setMinimumSize(200, 200);
     }
 
-    void setScene(printworks::PmwScene scene)
+    void setScene(avryj_printshop::PmwScene scene)
     {
         m_scene = std::move(scene);
         update();
     }
 
-    const printworks::PmwScene *scene() const { return m_scene ? &*m_scene : nullptr; }
+    const avryj_printshop::PmwScene *scene() const { return m_scene ? &*m_scene : nullptr; }
 
     void setShowBounds(bool enabled)
     {
@@ -89,11 +89,11 @@ protected:
 
         painter.translate(origin);
 
-        printworks::Output::paint(painter, *m_scene, printworks::OutputArea::Paper, scale, scale, m_showBounds);
+        avryj_printshop::Output::paint(painter, *m_scene, avryj_printshop::OutputArea::Paper, scale, scale, m_showBounds);
     }
 
 private:
-    std::optional<printworks::PmwScene> m_scene;
+    std::optional<avryj_printshop::PmwScene> m_scene;
 
     bool m_showBounds = false;
 };

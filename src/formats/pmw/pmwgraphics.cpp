@@ -5,7 +5,7 @@
 #include <bit>
 #include <cmath>
 
-namespace printworks::pmw_detail {
+namespace avryj_printshop::pmw_detail {
 
 // The Head section has variable font and effect data. Decode the
 // text suffix and known solid fill; preserve unsupported effects.
@@ -238,4 +238,4 @@ void decodeGraphic(
     }
 }
 
-} // namespace printworks::pmw_detail
+} // namespace avryj_printshop::pmw_detail

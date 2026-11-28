@@ -3,7 +3,7 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 
-exe = root / "build/debug/printworks-cli"
+exe = root / "build/debug/avryj-printshop-cli"
 fixtures = root / "tests/fixtures/pmw"
 
 expected = {

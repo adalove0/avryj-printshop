@@ -1,8 +1,8 @@
 #pragma once
 
-#include <printworks/pmwreader.h>
+#include <avryj-printshop/pmwreader.h>
 
-namespace printworks {
+namespace avryj_printshop {
 
 struct PmwArray
 {

@@ -1,5 +1,5 @@
-#include <printworks/pmwreader.h>
-#include <printworks/compoundfile.h>
+#include <avryj-printshop/pmwreader.h>
+#include <avryj-printshop/compoundfile.h>
 
 #include "../../core/binaryreader.h"
 
@@ -22,7 +22,7 @@ constexpr qsizetype RecordHeaderSize = 8;
 
 }
 
-namespace printworks {
+namespace avryj_printshop {
 
 PmwDocument PmwReader::read(const QString &filePath)
 {

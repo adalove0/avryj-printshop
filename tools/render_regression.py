@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--cli',type=Path,default=ROOT/'build/debug/printworks-cli')
+    parser.add_argument('--cli',type=Path,default=ROOT/'build/debug/avryj-printshop-cli')
     parser.add_argument('--out',type=Path,default=ROOT/'build/visual-regression')
     parser.add_argument('--baseline-as-candidate',action='store_true',help='Test comparison tooling without native Qt')
     args=parser.parse_args(); out=args.out.resolve(); out.mkdir(parents=True,exist_ok=True)
