@@ -96,3 +96,7 @@ fidelity warnings. It does not test SIG decoding, only output geometry.
 Existing docs/formats/pmw-format.md is the empirical format specification.
 Research conclusions here supersede earlier provisional assumptions only where
 explicitly identified. Current C++ sources are authoritative for implementation.
+
+## Follow-up raw VIEW evidence
+
+See [graphic-view-research.md](graphic-view-research.md). Two existing shadow controls agree on VIEW+0xb0 and scene bit 16 at +0x60; 46/46 referenced Path/Headline records show consistent flag agreement and 1.25× VIEW dimensions. CONSUME and both SO COOL records have the shadow flag off. No effect rendering was changed; do not equate the separate Head extrusion or candidate stroke modes with the shared shadow.

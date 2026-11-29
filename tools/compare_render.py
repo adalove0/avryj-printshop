@@ -8,7 +8,12 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageStat
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageStat
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Pillow required: install python3-pillow in your Fedora toolbox, or python -m pip install -r tools/requirements.txt in a venv.") from exc
 
 
 def load_rgb(path):

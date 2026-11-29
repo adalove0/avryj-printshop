@@ -115,6 +115,10 @@ The last command regenerates the artwork at 180 DPI and writes PNGs, scene
 and warning logs, overlays, difference maps, regional scores and side-by-side
 previews under `build/visual-regression/`. Generated data is not tracked.
 `--baseline-as-candidate` exercises the tool without the compiled application.
+For an isolated Python environment, install `tools/requirements.txt`.
+For a no-Pillow capture of existing typography and graphic controls, run
+`python3 tools/collect_fidelity_evidence.py`; see
+[graphic VIEW research](docs/graphic-view-research.md).
 A zero difference from v3 does not mean correct reproduction of Print Shop.
 A larger difference may be an improvement. No automated fidelity threshold is
 imposed. For individual comparisons:

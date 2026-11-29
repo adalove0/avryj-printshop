@@ -52,3 +52,7 @@ Preserve the three milestone order. P2 multi-item placement/copies on a shared s
 ## Most recent continuation
 
 Use `design-review-implementation.md` as the latest implementation and design ledger; both review files and HTML prototypes are in the private checkpoint. User asks no further GUI feedback now: proceed with verification and fixes from written evidence. The current development changes are intentionally not pushed to the live repo; integrate on a branch first because the Windows app polls upstream. New `artwork-workflow` test and CLI `--convert`; normal `--export` unchanged. The next assistant must inspect actual latest code, run native tests if dependencies available, and return to P1 SIG fidelity (no new claims about italic/wordart). Keep print geometry separate from driver and color behavior. No evidence that glossy Letter on MG2522 is solved.
+
+## Native validation and research follow-up
+
+Ada reports Fedora build of the major checkpoint e67db47: configuration and 40/40 build steps completed; artwork-workflow (2.42 s), output-geometry (2.55 s), pmw-corpus (0.33 s) all passed, total 5.30 s. This is user-provided native evidence, not independent assistant execution. The first visual regression attempt stopped on missing Pillow. No XP work desired right now. See `graphic-view-research.md` for verified raw corpus relationships and the no-Pillow `tools/collect_fidelity_evidence.py` command. No renderer or C++ changes in the follow-up commit. GUI/hardware/Windows acceptance and visual fidelity remain pending.
