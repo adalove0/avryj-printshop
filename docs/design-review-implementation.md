@@ -59,3 +59,7 @@ navigation instead of additional features. See [preview-first workflows](preview
 for exact changes and acceptance checks. Native print settings are secondary,
 not the entry point for precision print or sheet layout. Native compilation
 and visual acceptance remain pending.
+
+### Lenticular checkpoint (2026-11-29)
+
+Screens 11 and 12 now have experimental native implementations (Tools menu), covering preview and direct actual-size print, optical and experimental mechanical stripe tests, independent sampling DPI, B&W/color, physical dimensions, iterative settings history, and bounded read-only Lentigram inspection/import. Native testing and physical calibration pending. The proposed mechanical pattern is not known to reproduce Lentigram. See `lenticular-checkpoint.md` for acceptance, details and limitations. The user reported successful batch conversion/export and approximate 254 mm at 100% after batch preflight. Multipage and true printer driver profile persistence remain outstanding.

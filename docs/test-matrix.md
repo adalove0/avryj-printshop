@@ -78,3 +78,14 @@ Native configure attempt in this checkpoint failed before compilation because Qt
 
 - T16: warned SIG batch must permit Cancel/Yes before conversion progress exists; Cancel creates no files; Yes converts approved files; preview description remains accessible. Confirm actual native behavior.
 - T19: use movable one-inch target for duplicate/placement tests; the Letter calibration canvas deliberately includes whitespace. If printer is silent after submission, compare discovered and registered destinations and investigate the OS queue before retrying. Verify PDF output independently of physical printer availability.
+
+### Latest acceptance overlay — lenticular checkpoint
+
+T16 batch conversion and batch export reported working by Ada at 6c65512. T04/T05 user reported ~254 mm at 100%, within 1 mm (target and axis not specified); record separately from earlier 25.4 mm qualitative test. Not evidence of sub-mm registration or repeatability. T01–T03 actual Windows retest pending.
+
+| ID | Test | State |
+|---|---|---|
+| T25 | Pitch generation: sample-centered phase, both orientations, independent density, invalid/oversized inputs, actual-size geometry/PDF, adjacent duplicate patterns | Native tests written; compile/run pending; compare PDF physical bounds and actual samples |
+| T26 | Pitch UI: preview, invalidate on edit, explicit print, closest/accepted history, refine, restore, save/load/new session | Generate/record/refine/invalidate tests written; manual session & hardware acceptance pending |
+| T27 | Lentigram XML read-only: observed sample, external/missing/repeated refs, DTD and malformed input rejection, import settings | Synthetic native tests written; actual sample reviewed via independent extraction; native execution pending |
+| T28 | Physical optical/mechanical test comparison on known lens, supported media, both printer axes, exact settings, viewing distance, compare existing workflow | Open, no new project fixture needed; obtain original pitch test at next natural session |

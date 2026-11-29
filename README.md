@@ -347,3 +347,7 @@ working-space conversions in sRGB, not a calibrated printer proof.
 Developer validation: `ctest --preset debug` includes the offscreen
 `desktop-workflow` suite. It uses temporary settings and never prints to
 hardware. See [GUI workflow polish](docs/gui-workflow-polish.md).
+
+### Experimental lenticular pitch testing
+
+**Tools → Lenticular pitch testing / Lentigram inspector** opens the preview-first tool independently of the current artwork. Choose pitch range/count, optical or experimental mechanical mode, B&W/color, lens orientation, physical target size and independent X/Y sampling DPI. Generate, choose Printer settings, then explicitly print at actual size (no fit or clipping). The printer driver may still resample; use known supported media, disable driver scaling and verify measurements. Record closest or accepted candidates and refine, restore or save a settings-only JSON session; optional PNG export is available. The read-only inspector imports test settings from the observed Lentigram XML schema without loading linked artwork. See [lenticular checkpoint](docs/lenticular-checkpoint.md) for experimental pattern limitations and acceptance steps. No interlacing or `.lentigram` editing is implemented.

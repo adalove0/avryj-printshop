@@ -2,6 +2,7 @@
 // require human input. Settings are isolated from the artist's installation.
 #include "../../apps/desktop/precisionprint.h"
 #include "../../apps/desktop/sheetdialog.h"
+#include "../../apps/desktop/pitchdialog.h"
 #include <QApplication>
 #include <QTemporaryDir>
 #include <QTextStream>
@@ -45,6 +46,14 @@ void batchPreflight(const QString &directory,const QString &fixture){
         check(QFileInfo::exists(output)==approve,"Cancel writes nothing; approval converts warned SIG");
     }
     batch.close();
+}
+void pitchGui(const QString &directory){
+    PitchDialog dialog(directory,nullptr);dialog.show();QApplication::processEvents();
+    auto *print=control<QPushButton>(dialog,"pitchPrint");check(!print->isEnabled(),"No pitch print until generation");
+    control<QPushButton>(dialog,"pitchGenerate")->click();auto *best=control<QComboBox>(dialog,"pitchBest");check(best->count()==11,"Generated pitch candidates");
+    control<QPushButton>(dialog,"pitchClosest")->click();check(control<QListWidget>(dialog,"pitchHistory")->count()==1,"Record closest pitch");
+    control<QPushButton>(dialog,"pitchRefine")->click();check(best->count()==11,"Refined pitch candidates");
+    auto *start=control<QDoubleSpinBox>(dialog,"pitchStart");start->setValue(start->value()-0.001);check(!print->isEnabled()&&best->count()==0,"Edited settings invalidate target");dialog.close();
 }
 void exercise(const QString &directory){
     QSettings settings;settings.setValue("display/unit","mm");settings.setValue("export/remember",false);
@@ -97,4 +106,4 @@ void exercise(const QString &directory){
     check(guardedPrecision.result()!=QDialog::Accepted,"Enter never accepts precision print");guardedPrecision.close();
 }
 }
-int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());check(argc==2,"Expected warned fixture argument");batchPreflight(dir.path(),QString::fromLocal8Bit(argv[1]));return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}
+int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());pitchGui(dir.path());check(argc==2,"Expected warned fixture argument");batchPreflight(dir.path(),QString::fromLocal8Bit(argv[1]));return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}

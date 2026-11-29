@@ -81,3 +81,7 @@ Format help must distinguish what the format generally supports from what this f
 ## Design review follow-up
 
 Both rounds are archived verbatim under `design-reviews/`. [Implementation status and UX-01–12](design-review-implementation.md) supersede earlier UI assumptions: optional cm (in/mm default), no routine loss-ack checkbox, overlaps permitted, explicit clipping/fit, reset and copy-fill, queue and diagnostics improvements, editable printer profiles and multipage composition remain planned. Priorities unchanged.
+
+## 2026-11-29 bounded lenticular implementation (latest status overlay)
+
+Ada reports batch conversion/export works and 100% print approx 254 mm within 1 mm; target/axis/settings not specified. PRINT-01/02 and FMT-05 have additional manual evidence, not complete acceptance; Windows pending. SIG-01 outlines and gradient angle/extent validated in artist comparison; see fidelity research. New authorization: PITCH-03 and LENT-01 move from deferred/discovery to experimental implementation written. PITCH-02 history and settings restoration implemented; PITCH-01/04 physical comparison remains open. PITCH-03 direct in-memory optical and experimental mechanical printing, independent X/Y sampling DPI, physical dimensions, B&W/color, preview and no automatic scaling. Preserve closest/accepted distinctions. LENT-01 read-only sample schema inspection/import; no interlacing. LENT-02 remains deferred. See `lenticular-checkpoint.md` for details, limitations and acceptance. No change to core priorities outside this bounded feature.

@@ -1,5 +1,7 @@
 # Assistant continuation checkpoint — avryj-printshop
 
+**Latest status:** read the final Lenticular checkpoint section and `lenticular-checkpoint.md` first. Earlier dated entries are historical.
+
 Date: 2026-11-28. This supersedes the planning/status portions of the older Printworks handoff. Read `requirements.md`, `test-matrix.md`, `format-roadmap.md`, `fidelity-backlog.md`, `formats/pmw-format.md` and README before making changes. Historical handoff in the continuation archive provides detailed binary research; current code and latest user checkout take precedence over historical descriptions. This major checkpoint includes experimental application code following both design reviews. Native compilation and hardware acceptance remain pending. Read `design-review-implementation.md` first for latest status and review archives.
 
 ## Context and working agreement
@@ -122,3 +124,7 @@ See [native UI fixes](native-ui-fixes.md). Preserve the default 100% physical pr
 ## Batch and print follow-up
 
 See `batch-preflight-print-report.md`: new native feedback, separate preflight from modal progress, clarify calibration canvases, improve print submission diagnostics. Host CUPS reported no destinations; actual cause of silent printer unresolved. Native acceptance still required; do not claim hardware success from Qt submission alone.
+
+## Lenticular checkpoint (latest)
+
+Actual supplied checkout `avryj-printshop(1).zip` verified at `6c65512`. User reports batch conversion/export working and approx 254 mm at 100%, within 1 mm; do not confuse with the earlier qualitative inch-square test. See `lenticular-checkpoint.md` for exact acceptance limitations, new implementation and next tests. This user explicitly authorized a bounded pitch-testing setup; it does not expand scope to native interlacing or authoring. Tools menu opens preview-first optical/experimental mechanical test, X/Y sampling DPI, direct print, closest/accepted history, JSON settings and read-only Lentigram import. Actual sample recovered from original private archive; do not publish artist data. Current new native tests written, not executed here. The checkpoint contains current source and complete local Git history, private evidence separately, earlier prototypes and binary history. Latest source and actual native test evidence take precedence over older status tables. Do not claim the latest native build or actual printer deployment succeeded until Ada reports it.

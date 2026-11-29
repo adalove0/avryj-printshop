@@ -96,6 +96,8 @@ add_library(avryj_printshop_print STATIC
     src/printing/printer.cpp
     src/printing/printlayout.cpp
     src/printing/sheet.cpp
+    src/lenticular/pitchtest.cpp
+    include/avryj-printshop/pitchtest.h
     include/avryj-printshop/sheet.h
     include/avryj-printshop/printlayout.h
 )
@@ -118,6 +120,7 @@ qt_add_executable(avryj-printshop
     apps/desktop/workflowdialogs.h
     apps/desktop/sheetdialog.h
     apps/desktop/diagnosticlog.h
+    apps/desktop/pitchdialog.h
 )
 
 set_target_properties(avryj-printshop PROPERTIES WIN32_EXECUTABLE TRUE)
@@ -149,6 +152,10 @@ if(BUILD_TESTING)
     target_link_libraries(avryj-printshop-workflow-test PRIVATE avryj_printshop_print)
     add_executable(avryj-printshop-desktop-workflow-test tests/unit/desktopworkflowtest.cpp)
     target_link_libraries(avryj-printshop-desktop-workflow-test PRIVATE avryj_printshop_print Qt6::Widgets)
+    add_executable(avryj-printshop-pitch-test tests/unit/pitchtest.cpp)
+    target_link_libraries(avryj-printshop-pitch-test PRIVATE avryj_printshop_print)
+    add_test(NAME lenticular-pitch COMMAND avryj-printshop-pitch-test)
+    set_tests_properties(lenticular-pitch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
     add_test(NAME desktop-workflow COMMAND avryj-printshop-desktop-workflow-test ${PROJECT_SOURCE_DIR}/tests/fixtures/pri1/abc_italic_b.sig)
     set_tests_properties(desktop-workflow PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 90)
     add_test(NAME artwork-workflow COMMAND avryj-printshop-workflow-test)

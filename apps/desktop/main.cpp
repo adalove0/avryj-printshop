@@ -3,6 +3,7 @@
 #include "precisionprint.h"
 #include "workflowdialogs.h"
 #include "sheetdialog.h"
+#include "pitchdialog.h"
 #include <QDockWidget>
 #include <QFileSystemModel>
 #include <QTreeView>
@@ -333,6 +334,9 @@ private:
             m_preview,
             &PreviewWidget::setShowBounds
         );
+        auto *toolsMenu=menuBar()->addMenu("&Tools");
+        auto *pitchAction=toolsMenu->addAction("Lenticular pitch testing / Lentigram inspector…");
+        connect(pitchAction,&QAction::triggered,this,[this]{desktop::PitchDialog dialog(m_directory,this);dialog.exec();});
         auto *helpMenu = menuBar()->addMenu("&Help");
         auto *diagnosticAction = helpMenu->addAction("Printer diagnostics...");
         connect(diagnosticAction,&QAction::triggered,this,[this]{
