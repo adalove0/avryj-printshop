@@ -118,3 +118,7 @@ Native Qt compilation and actual GUI inspection still pending for this commit.
 ## 2026-11-29 native UI acceptance feedback
 
 See [native UI fixes](native-ui-fixes.md). Preserve the default 100% physical print behavior and explicit-only print dispatch. The renderer is unchanged in this update.
+
+## Batch and print follow-up
+
+See `batch-preflight-print-report.md`: new native feedback, separate preflight from modal progress, clarify calibration canvases, improve print submission diagnostics. Host CUPS reported no destinations; actual cause of silent printer unresolved. Native acceptance still required; do not claim hardware success from Qt submission alone.

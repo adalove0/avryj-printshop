@@ -5,6 +5,8 @@
 #include <QApplication>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QTimer>
+#include <QProgressDialog>
 #include <cmath>
 #include <stdexcept>
 using namespace avryj_printshop;
@@ -13,6 +15,37 @@ namespace {
 void check(bool ok,const char *message){if(!ok)throw std::runtime_error(message);}
 void near(double actual,double expected,const char *message){check(std::abs(actual-expected)<0.00002,message);}
 template<class T> T *control(QObject &parent,const char *name){auto *result=parent.findChild<T *>(QString::fromLatin1(name));check(result,name);return result;}
+void batchPreflight(const QString &directory,const QString &fixture){
+    // Use a genuine warned SIG, even when all requested fonts are installed.
+    const auto input=directory+"/warned.sig",output=directory+"/warned-export.png";
+    check(QFile::copy(fixture,input),"Copy warned SIG fixture");
+    check(!Output::warnings(Artwork::load(input).scene).isEmpty(),"SIG must require review");
+    BatchDialog batch(directory,nullptr,directory,input,"png",72,true);
+    batch.show();QApplication::processEvents();
+    auto *info=control<QPlainTextEdit>(batch,"batchArtworkInfo");
+    check(info->isVisible()&&!info->toPlainText().isEmpty(),"Batch metadata has dedicated visible panel");
+    auto *convert=control<QPushButton>(batch,"batchConvert");
+    for(bool approve:{false,true}){
+        bool sawWarning=false,sawResults=false,overlap=false;
+        QTimer responder;responder.setInterval(20);
+        QObject::connect(&responder,&QTimer::timeout,&batch,[&]{
+            for(auto *widget:QApplication::topLevelWidgets()){
+                if(!widget->isVisible())continue;
+                if(widget->windowTitle()=="Batch rendering warnings"){
+                    sawWarning=true;
+                    for(auto *other:QApplication::topLevelWidgets())if(other->isVisible()&&qobject_cast<QProgressDialog *>(other))overlap=true;
+                    if(auto *message=qobject_cast<QMessageBox *>(widget))message->button(approve?QMessageBox::Yes:QMessageBox::Cancel)->click();
+                }else if(widget->windowTitle()=="Batch results"){
+                    sawResults=true;if(auto *result=qobject_cast<QDialog *>(widget))result->accept();
+                }
+            }
+        });
+        responder.start();convert->click();responder.stop();
+        check(sawWarning&&sawResults&&!overlap,"Review prompt must precede progress dialog");
+        check(QFileInfo::exists(output)==approve,"Cancel writes nothing; approval converts warned SIG");
+    }
+    batch.close();
+}
 void exercise(const QString &directory){
     QSettings settings;settings.setValue("display/unit","mm");settings.setValue("export/remember",false);
     Artwork a;a.scene=Output::compactCalibrationScene();a.path=directory+"/sample.sig";
@@ -64,4 +97,4 @@ void exercise(const QString &directory){
     check(guardedPrecision.result()!=QDialog::Accepted,"Enter never accepts precision print");guardedPrecision.close();
 }
 }
-int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}
+int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());check(argc==2,"Expected warned fixture argument");batchPreflight(dir.path(),QString::fromLocal8Bit(argv[1]));return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}

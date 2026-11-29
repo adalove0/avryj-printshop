@@ -32,5 +32,7 @@ void Output::print(QPrinter &printer, const PmwScene &scene, const OutputOptions
     if (!p.isActive()) throw std::runtime_error("Cannot start print job");
     paint(p, scene, options.area, printer.logicalDpiX()/25.4, printer.logicalDpiY()/25.4);
     if (!p.end()) throw std::runtime_error("Cannot finalize print job");
+    if(printer.printerState()==QPrinter::Error||printer.printerState()==QPrinter::Aborted)
+        throw std::runtime_error("Print engine reported an error or abort; inspect the operating system print queue before retrying");
 }
 }

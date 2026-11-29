@@ -3,6 +3,7 @@
 #include <QPrinter>
 #include <QPrinterInfo>
 #include <QStringList>
+#include <QtGlobal>
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -104,6 +105,8 @@ void printPlaced(QPrinter &printer, const PmwScene &scene, const OutputOptions &
     // Do not change paper size, orientation, media or resolution after the driver dialog.
     paintPlaced(painter,scene,options.area,plan,printer.logicalDpiX()/25.4,printer.logicalDpiY()/25.4);
     if (!painter.end()) throw std::runtime_error("Cannot finalize print job");
+    if(printer.printerState()==QPrinter::Error||printer.printerState()==QPrinter::Aborted)
+        throw std::runtime_error("Print engine reported an error or abort; inspect the operating system print queue before retrying");
 }
 
 QString printerDiagnostics(const QPrinter &printer)
@@ -116,6 +119,9 @@ QString printerDiagnostics(const QPrinter &printer)
     QStringList lines;
     lines << "Avryj Printshop printer diagnostics (Qt-reported; not a hardware measurement)"
           << "Printer: " + printer.printerName()
+          << "Output destination: " + (printer.outputFormat()==QPrinter::PdfFormat ? QString("PDF file: ")+printer.outputFileName() : QString("native print system"))
+          << "Qt discovered printers: " + QPrinterInfo::availablePrinterNames().join(", ")
+          << "Qt default printer: " + QPrinterInfo::defaultPrinterName()
           << "Description: " + info.description()
           << "Model: " + info.makeAndModel()
           << "Driver-selected page: " + layout.pageSize().name() + " / " + dimensions(layout.fullRect().size())
@@ -133,6 +139,10 @@ QString printerDiagnostics(const QPrinter &printer)
     lines << "Reported resolutions: " + resolutions.join(", ")
           << "Media type, driver scaling, driver version and accepted media/size combinations are not exposed by this Qt report."
           << "Record these separately from the manufacturer's driver dialog.";
+#ifdef Q_OS_LINUX
+    lines << "CUPS_SERVER override: " + qEnvironmentVariable("CUPS_SERVER", "(not set)")
+          << "Check lpstat -e and lpstat -t in the same environment as Avryj Printshop. Qt discovery is not proof of a persistent CUPS queue or physical printing.";
+#endif
     return lines.join('\n');
 }
 }

@@ -26,6 +26,8 @@
 #include <QScrollArea>
 #include <QPushButton>
 #include <QSettings>
+#include <QSet>
+#include <utility>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -266,6 +268,26 @@ private:
     QComboBox *type,*area,*algorithm,*sourceProfile,*targetProfile;QLineEdit *name,*folder;QCheckBox *remember,*locked,*keep;QDoubleSpinBox *w,*h;QSpinBox *dpi,*quality;QLabel *summary;QPlainTextEdit *notes;QPushButton *go,*profilePreview;ExportArtworkPreview *artworkPreview;
 };
 
+// A size-independent thumbnail avoids QLabel pixmap size hints squeezing the
+// adjacent description (and the rest of the dialog) at small window sizes.
+class BatchArtworkPreview : public QWidget {
+public:
+    explicit BatchArtworkPreview(QWidget *parent):QWidget(parent) {setMinimumSize(160,120);}
+    void setImage(QImage value){image=std::move(value);message.clear();update();}
+    void setMessage(const QString &value){image={};message=value;update();}
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);p.fillRect(rect(),QColor(65,65,70));
+        if(image.isNull()){p.setPen(Qt::white);p.drawText(rect().adjusted(8,8,-8,-8),Qt::AlignCenter|Qt::TextWordWrap,message);return;}
+        const auto available=size()-QSize(16,16);if(available.isEmpty())return;
+        const auto extent=image.size().scaled(available,Qt::KeepAspectRatio);
+        p.setRenderHint(QPainter::SmoothPixmapTransform,true);
+        p.drawImage(QRect(QPoint((width()-extent.width())/2,(height()-extent.height())/2),extent),image);
+    }
+private:
+    QImage image;QString message="Select a file to preview";
+};
+
 class BatchDialog : public QDialog {
 public:
     BatchDialog(const QString &initial,QWidget *parent,const QString &targetDirectory={},const QString &initialFile={},const QString &format="png",int resolution=300,bool preserve=true):QDialog(parent) {
@@ -281,61 +303,80 @@ public:
         auto *queueBody=new QHBoxLayout;l->addLayout(queueBody,1);queueBody->addWidget(items,2);
         auto *previewColumn=new QVBoxLayout;queueBody->addLayout(previewColumn,1);
         auto *title=new QLabel("Selected artwork",this);previewColumn->addWidget(title);
-        batchPreview=new QLabel("Select a file to preview",this);batchPreview->setObjectName("batchArtworkPreview");batchPreview->setAlignment(Qt::AlignCenter);batchPreview->setWordWrap(true);batchPreview->setMinimumSize(220,230);previewColumn->addWidget(batchPreview,1);
-        batchInfo=new QLabel(this);batchInfo->setTextFormat(Qt::PlainText);batchInfo->setWordWrap(true);previewColumn->addWidget(batchInfo);
+        batchPreview=new BatchArtworkPreview(this);batchPreview->setObjectName("batchArtworkPreview");previewColumn->addWidget(batchPreview,1);
+        batchInfo=new QPlainTextEdit(this);batchInfo->setObjectName("batchArtworkInfo");batchInfo->setReadOnly(true);batchInfo->setLineWrapMode(QPlainTextEdit::WidgetWidth);batchInfo->setMinimumHeight(90);batchInfo->setMaximumHeight(120);previewColumn->addWidget(batchInfo);
         connect(items,&QListWidget::currentItemChanged,this,[this](QListWidgetItem *item){previewItem(item);});
         auto *row=new QHBoxLayout;auto *add=new QPushButton("Add files…",this);auto *scan=new QPushButton("Add directory files",this);auto *remove=new QPushButton("Remove selected",this);row->addWidget(add);row->addWidget(scan);row->addWidget(remove);l->addLayout(row);
         connect(add,&QPushButton::clicked,this,[this]{for(const auto &p:QFileDialog::getOpenFileNames(this,"Add artworks",source->text(),Artwork::openFilter()))addPath(p);});
         connect(scan,&QPushButton::clicked,this,[this]{for(const auto &p:QDir(source->text()).entryInfoList({"*.sig","*.png","*.jpg","*.jpeg","*.tif","*.tiff"},QDir::Files))addPath(p.absoluteFilePath());});
         connect(remove,&QPushButton::clicked,this,[this]{for(auto *i:items->selectedItems())delete i;});
-        auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,this);auto *run=buttons->addButton("Convert",QDialogButtonBox::ActionRole);l->addWidget(buttons);
+        auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,this);auto *run=buttons->addButton("Convert",QDialogButtonBox::ActionRole);run->setObjectName("batchConvert");l->addWidget(buttons);
         connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);connect(run,&QPushButton::clicked,this,[this]{convert();});if(!initialFile.isEmpty()){addPath(initialFile);items->setCurrentRow(0);}resize(1000,600);
     }
 private:
     void previewItem(QListWidgetItem *item) {
-        batchPreview->clear();batchInfo->clear();
-        if(!item){batchPreview->setText("Select a file to preview");return;}
+        batchPreview->setMessage("Select a file to preview");batchInfo->clear();
+        if(!item)return;
         try {
             const auto art=Artwork::load(item->data(Qt::UserRole).toString());
             const auto mm=art.scene.paperSizeMm;
             if(mm.isEmpty())throw std::runtime_error("No preview dimensions");
-            const double s=std::min(300.0/mm.width(),300.0/mm.height());
+            const double s=std::min(600.0/mm.width(),600.0/mm.height());
             QImage image(QSize(std::max(1,qRound(mm.width()*s)),std::max(1,qRound(mm.height()*s))),QImage::Format_RGB32);
             image.fill(Qt::white);QPainter painter(&image);painter.setRenderHint(QPainter::SmoothPixmapTransform,true);Output::paint(painter,art.scene,OutputArea::Paper,s,s);painter.end();
-            batchPreview->setPixmap(QPixmap::fromImage(image));
-            batchInfo->setText(sizeText(mm,unitPreference())+(art.isRaster()&&!art.sizeFromMetadata?" (suggested size; confirmation may be needed)":"")+"\nSource preview only");
-        }catch(const std::exception &e){batchPreview->setText("Preview unavailable");batchInfo->setText(QString::fromUtf8(e.what()));}
+            batchPreview->setImage(std::move(image));
+            batchInfo->setPlainText(sizeText(mm,unitPreference())+(art.isRaster()&&!art.sizeFromMetadata?" (suggested size; confirmation may be needed)":"")+"\n"+art.explanation+"\nSource preview only");
+        }catch(const std::exception &e){batchPreview->setMessage("Preview unavailable");batchInfo->setPlainText(QString::fromUtf8(e.what()));}
     }
     void addPath(const QString &p) {const auto absolute=QFileInfo(p).absoluteFilePath();for(int i=0;i<items->count();++i)if(items->item(i)->data(Qt::UserRole).toString()==absolute)return;auto *item=new QListWidgetItem(QString("%1 — %2 MiB input").arg(QFileInfo(absolute).fileName()).arg(QFileInfo(absolute).size()/1048576.0,0,'f',2),items);item->setData(Qt::UserRole,absolute);item->setToolTip(absolute);}
     void convert() {
         if(items->count()==0)return;
         const QDir out(destination->text());if(destination->text().trimmed().isEmpty()||!out.exists()){QMessageBox::warning(this,"Batch conversion","Choose an existing output directory.");return;}
-        // Snapshot queue/settings: progress dialog processes events.
+        // Preflight all interactive decisions before constructing a modal
+        // progress dialog. Hiding a window-modal progress dialog is not a
+        // reliable way to release its modality across window managers.
         QStringList paths;for(int i=0;i<items->count();++i)paths<<items->item(i)->data(Qt::UserRole).toString();
         const auto format=type->currentText();const int resolution=dpi->value();const bool preserve=keep->isChecked(),allow=approximate->isChecked();const int policy=densityPolicy->currentIndex();
-        QProgressDialog progress("Converting…","Stop after current item",0,paths.size(),this);progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(0);progress.setValue(0);
-        QStringList report;int i=0;bool allowWarned=allow,skipWarned=false;
-        for(const auto &p:paths){if(progress.wasCanceled())break;try{
+        struct Pending {QString path,target;ArtworkExport options;qint64 bytes,modified;};
+        QList<Pending> pending;QStringList report;bool allowWarned=allow,skipWarned=false,stopped=false;
+        QSet<QString> destinations;
+        for(const auto &p:paths){try{
+            const QFileInfo before(p);const auto bytes=before.size(),modified=before.lastModified().toMSecsSinceEpoch();
             auto a=Artwork::load(p);if(a.isRaster()&&!a.sizeFromMetadata){
                 if(policy==2)throw std::runtime_error("No explicit density; skipped by selected policy");
-                if(policy==0){progress.hide();const bool accepted=confirmSize(a,this);progress.show();if(!accepted)throw std::runtime_error("Size confirmation cancelled");}
+                if(policy==0&&!confirmSize(a,this))throw std::runtime_error("Size confirmation cancelled");
             }
             const auto warnings=Output::warnings(a.scene);
             if(!warnings.isEmpty()&&!allowWarned&&!skipWarned){
-                progress.hide();const auto choice=QMessageBox::warning(this,"Batch rendering warnings",QString("%1 has rendering warnings:\n%2\n\nInclude documents with rendering warnings in this batch? Choose No to skip warned documents, or Cancel to stop.").arg(QFileInfo(p).fileName(),warnings.join("\n")),QMessageBox::Yes|QMessageBox::No|QMessageBox::Cancel,QMessageBox::No);progress.show();
-                if(choice==QMessageBox::Cancel){report<<"Stopped at rendering-warning review.";break;}
+                const auto choice=QMessageBox::warning(this,"Batch rendering warnings",QString("%1 has rendering warnings:\n%2\n\nInclude documents with rendering warnings in this batch? Choose No to skip warned documents, or Cancel to stop the batch before writing files.").arg(QFileInfo(p).fileName(),warnings.join("\n")),QMessageBox::Yes|QMessageBox::No|QMessageBox::Cancel,QMessageBox::No);
+                if(choice==QMessageBox::Cancel){report<<"Cancelled during review; no files written.";stopped=true;break;}
                 allowWarned=choice==QMessageBox::Yes;skipWarned=!allowWarned;
             }
+            if(!warnings.isEmpty()&&!allowWarned)throw std::runtime_error("Approximate rendering declined");
             ArtworkExport o;o.sizeMm=a.scene.paperSizeMm;o.dpi=resolution;o.keepPixels=preserve;o.allowApproximate=allowWarned;
             const auto target=out.absoluteFilePath(QFileInfo(p).completeBaseName()+"-export."+format);
-            if(QFileInfo::exists(target))throw std::runtime_error("Destination exists; skipped");
+            if(QFileInfo::exists(target)||destinations.contains(target))throw std::runtime_error("Destination exists or is duplicated; skipped");
             if(format!="pdf"&&format!="svg"&&!approveMemory(this,exportPixelSize(a,o)))throw std::runtime_error("Large export not approved");
-            exportArtwork(target,a,o);report<<QString("OK: %1 (%2 MiB)").arg(target).arg(QFileInfo(target).size()/1048576.0,0,'f',2);
-        }catch(const std::exception &e){report<<QString("Skipped: %1 — %2").arg(p,QString::fromUtf8(e.what()));}progress.setValue(++i);}
-        if(i<paths.size())report<<"Remaining files not processed.";progress.close();
+            destinations.insert(target);pending.append(Pending{p,target,o,bytes,modified});
+        }catch(const std::exception &e){report<<QString("Skipped: %1 — %2").arg(p,QString::fromUtf8(e.what()));}}
+        if(!stopped&&!pending.isEmpty()){
+            // Keep only metadata during preflight, not all decoded images.
+            // Reload one at a time; changed files must be reviewed again.
+            QProgressDialog progress("Converting…","Stop after current item",0,int(pending.size()),this);
+            progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(0);progress.setValue(0);
+            int i=0;for(const auto &job:pending){if(progress.wasCanceled())break;try{
+                const QFileInfo now(job.path);
+                if(!now.exists()||now.size()!=job.bytes||now.lastModified().toMSecsSinceEpoch()!=job.modified)throw std::runtime_error("Source changed after review; run conversion again");
+                auto a=Artwork::load(job.path);
+                if(a.isRaster())a.setPhysicalSize(job.options.sizeMm);
+                if(QFileInfo::exists(job.target))throw std::runtime_error("Destination exists; skipped");
+                exportArtwork(job.target,a,job.options);report<<QString("OK: %1 (%2 MiB)").arg(job.target).arg(QFileInfo(job.target).size()/1048576.0,0,'f',2);
+            }catch(const std::exception &e){report<<QString("Skipped: %1 — %2").arg(job.path,QString::fromUtf8(e.what()));}progress.setValue(++i);}
+            if(i<pending.size())report<<"Remaining files not processed.";progress.close();
+        }
         QDialog d(this);d.setWindowTitle("Batch results");auto *l=new QVBoxLayout(&d);auto *text=new QPlainTextEdit(report.join("\n"),&d);text->setReadOnly(true);l->addWidget(text);auto *close=new QPushButton("Close",&d);l->addWidget(close);connect(close,&QPushButton::clicked,&d,&QDialog::accept);d.resize(750,400);d.exec();
     }
-    QLineEdit *source,*destination;QComboBox *type,*densityPolicy;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;QLabel *batchPreview,*batchInfo;
+    QLineEdit *source,*destination;QComboBox *type,*densityPolicy;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;BatchArtworkPreview *batchPreview;QPlainTextEdit *batchInfo;
 };
 inline void showBatchDialog(const QString &source,const QString &destination,const QString &initialFile,const QString &format,int dpi,bool keep,QWidget *parent){BatchDialog dialog(source,parent,destination,initialFile,format,dpi,keep);dialog.exec();}
 }

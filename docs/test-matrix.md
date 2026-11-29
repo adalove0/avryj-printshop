@@ -73,3 +73,8 @@ T07 update: exact decoded RGB comparison and near-identical PDF/PNG physical geo
 - F17: actual mechanical and optical pitch-test samples (B&W and color where available) with X/Y DPI and physical dimensions; preserve closest candidate and no-match transitions. No extra artist work unless needed.
 
 Native configure attempt in this checkpoint failed before compilation because Qt6Config.cmake is unavailable; independent binary and shell/Python tests are separate evidence, not T20–23 passes.
+
+### Native batch and print follow-up (2026-11-29)
+
+- T16: warned SIG batch must permit Cancel/Yes before conversion progress exists; Cancel creates no files; Yes converts approved files; preview description remains accessible. Confirm actual native behavior.
+- T19: use movable one-inch target for duplicate/placement tests; the Letter calibration canvas deliberately includes whitespace. If printer is silent after submission, compare discovered and registered destinations and investigate the OS queue before retrying. Verify PDF output independently of physical printer availability.

@@ -162,7 +162,7 @@ private:
             lines<<(m_artwork.sizeFromMetadata?"Physical size: explicit file density":"Physical size: manually confirmed");}
         const auto warnings=avryj_printshop::Output::warnings(*scene);lines<< (warnings.isEmpty()?QString("No known rendering warnings"):QString("Rendering warnings:\n")+warnings.join("\n"));m_info->setPlainText(lines.join("\n\n"));
     }
-    void generated(avryj_printshop::PmwScene scene) {m_artwork={};m_artwork.scene=std::move(scene);m_artwork.explanation="Generated vector calibration target. No SIG decoding involved.";m_preview->setScene(m_artwork.scene);refreshInfo();}
+    void generated(avryj_printshop::PmwScene scene, const QString &description) {m_artwork={};m_artwork.scene=std::move(scene);m_artwork.explanation=description;m_preview->setScene(m_artwork.scene);refreshInfo();}
     bool approveOutput(const avryj_printshop::PmwScene &scene, avryj_printshop::OutputOptions &options)
     {
         const auto issues = avryj_printshop::Output::warnings(scene);
@@ -189,7 +189,7 @@ private:
     void openSheet() {
         QPrinter printer(QPrinter::HighResolution);desktop::ensurePreviewPage(printer);
         desktop::SheetDialog d(m_artwork,printer,m_directory,this);
-        if(d.exec()==QDialog::Accepted)statusBar()->showMessage("Sheet print submitted");
+        if(d.exec()==QDialog::Accepted)statusBar()->showMessage(desktop::submissionText(printer));
     }
     void printDocument(bool precision = false)
     {
@@ -213,13 +213,15 @@ private:
                 if (!approveOutput(*scene,options)) return;
                 if (!desktop::printerReady(printer)) return;
                 options.area = placement.area();
+                printer.setDocName("Avryj Printshop - precision artwork");
                 printPlaced(printer,*scene,options,placement.placement());
             } else {
                 if (!desktop::choosePrintDestination(printer,this) || !approveOutput(*scene,options)) return;
+                printer.setDocName("Avryj Printshop - original document");
                 Output::print(printer,*scene,options);
             }
-            logPrintEvent("Submitted print job: "+printer.printerName());
-            statusBar()->showMessage("Print job submitted");
+            logPrintEvent(desktop::submissionText(printer)+" | "+desktop::destinationText(printer)+" | Qt state: "+desktop::printerStateText(printer));
+            statusBar()->showMessage(desktop::submissionText(printer));
         } catch (const std::exception &e) {
             logPrintEvent("Print failed: "+QString::fromUtf8(e.what()));
             QMessageBox::critical(this,"Printing failed",QString::fromUtf8(e.what()));
@@ -267,21 +269,21 @@ private:
         connect(sheetAction,&QAction::triggered,this,[this]{openSheet();});
         auto *precisionAction = fileMenu->addAction("Original document print (native dialog)…");
         connect(precisionAction,&QAction::triggered,this,[this]{ printDocument(false); });
-        auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
+        auto *calibrationAction = fileMenu->addAction("Open Letter calibration sheet (centered 1-inch square)");
         connect(calibrationAction,&QAction::triggered,this,[this]{
-            generated(avryj_printshop::Output::calibrationScene());
+            generated(avryj_printshop::Output::calibrationScene(),"Letter calibration sheet: one-inch black square centered in a 6.5 × 9-inch canvas. For a square with no surrounding whitespace, open the movable target instead.");
             setWindowTitle("avryj-printshop - One-inch calibration");
             statusBar()->showMessage("US Letter | Stroke-free 25.4 x 25.4 mm square | Print at actual size");
         });
-        auto *compactAction = fileMenu->addAction("Open movable one-inch calibration target");
+        auto *compactAction = fileMenu->addAction("Open movable calibration square (1 × 1 inch)");
         connect(compactAction,&QAction::triggered,this,[this]{
-            generated(avryj_printshop::Output::compactCalibrationScene());
+            generated(avryj_printshop::Output::compactCalibrationScene(),"Movable one-inch square: the entire canvas measures 25.4 × 25.4 mm, with no surrounding whitespace. Use precision print or sheet layout to position it.");
             setWindowTitle("avryj-printshop - Movable one-inch target");
             statusBar()->showMessage("25.4 mm square | Use Print preview and choose actual paper in Printer settings");
         });
         auto *registrationAction = fileMenu->addAction("Open Letter registration sheet (6 x 8 inches)");
         connect(registrationAction,&QAction::triggered,this,[this]{
-            generated(avryj_printshop::Output::registrationScene());
+            generated(avryj_printshop::Output::registrationScene(),"Letter registration sheet: measure the 6 × 8-inch crosshair spans and the center one-inch square.");
             setWindowTitle("avryj-printshop - Letter registration");
             statusBar()->showMessage("Measure crosshair centers: 6 in horizontally, 8 in vertically; center square 1 in");
         });

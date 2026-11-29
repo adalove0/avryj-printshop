@@ -58,5 +58,7 @@ void printSheet(QPrinter &printer,const QList<SheetItem> &items,bool allowClippi
     if(!allowApproximate)for(const auto &item:items){const auto warnings=Output::warnings(item.scene);if(!warnings.isEmpty())throw std::runtime_error(warnings.join("; ").toStdString());}
     printer.setFullPage(true);QPainter p(&printer);if(!p.isActive())throw std::runtime_error("Cannot start sheet print job");
     paintSheet(p,items,r,printer.logicalDpiX()/25.4,printer.logicalDpiY()/25.4);if(!p.end())throw std::runtime_error("Cannot finalize sheet print job");
+    if(printer.printerState()==QPrinter::Error||printer.printerState()==QPrinter::Aborted)
+        throw std::runtime_error("Print engine reported an error or abort; inspect the operating system print queue before retrying");
 }
 }

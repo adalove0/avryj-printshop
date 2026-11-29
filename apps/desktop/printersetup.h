@@ -28,4 +28,17 @@ inline QString destinationText(const QPrinter &printer) {
     if (printer.outputFormat()==QPrinter::PdfFormat) return "PDF destination: "+printer.outputFileName();
     return "Printer: "+printer.printerName();
 }
+inline QString printerStateText(const QPrinter &printer) {
+    switch(printer.printerState()){
+        case QPrinter::Idle:return "idle";
+        case QPrinter::Active:return "active";
+        case QPrinter::Aborted:return "aborted";
+        case QPrinter::Error:return "error";
+    }
+    return "unknown";
+}
+inline QString submissionText(const QPrinter &printer) {
+    if(printer.outputFormat()==QPrinter::PdfFormat)return "PDF output finalized: "+printer.outputFileName();
+    return "Sent to print system (physical printing not confirmed): "+printer.printerName();
+}
 }
