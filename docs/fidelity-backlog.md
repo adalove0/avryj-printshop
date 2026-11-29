@@ -138,3 +138,7 @@ See [headline-effect-geometry.md](headline-effect-geometry.md) for the latest
 raw duplicated displacement/double observations and the targeted XP specimen
 matrix. No new rendering assumptions introduced; prioritize the first four
 controls and paired original exports.
+
+### 2026-11-29 controlled XP lab
+
+47 new matched controls preserved; see `headline-lab-results.md`. First implementation reserves mode 1/5 depth bounds, uses candidate absolute displacement, requests Bold, adds centered presets 32/33 and straight unwarped fitting, accepts new Arch Up record. Native acceptance pending. Next priorities: compare all native lab renders, calibrate depth vertical/magnitude, outline mode 2/3 and 17/0, ordinary 8pt versus preset-relative stroke, object-level shadows, radial gradient. No further XP collection required for now.

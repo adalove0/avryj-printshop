@@ -86,6 +86,37 @@ void syntheticRecordedArch() {
     check(taper.contains(QPointF(10,500)),"Taper preserves centerline");
     put32(0x12,2000);
     check(!pmw_detail::readArchEnvelope(raw,false,top,bottom),"Invalid control point rejected");
+    raw.fill('\0');
+    put16(0,140); put16(2,1); put16(0x4a,2);
+    put32(0x12,1000); put32(0x16,0x6c610000);
+    const int bottomPoints[]={1000,1000,700,300,300,300,0,1000};
+    for (int i=0;i<8;++i) put32(0x4e+i*4,bottomPoints[i]);
+    check(pmw_detail::readArchEnvelope(raw,true,top,bottom),"New Arch Up selector and straight Y low word");
+    check(std::abs(top.yAt(0.5))<1e-5 && std::abs(bottom.yAt(0.5)-0.475)<1e-5,
+          "New arch retains recorded active coordinates");
+}
+void syntheticHeadlineDepth() {
+    PmwSceneObject object;
+    object.bounds=QRectF(0,0,7200,3600);
+    object.headlineEffectKind=1; object.headlineEffectMode=5;
+    object.headlineEffectScalar=0.125; object.headlineEffectXRaw=-1413;
+    object.headlineEffectStops={{0,QColor(Qt::red)},{1,QColor(Qt::white)}};
+    auto delta=pmw_detail::headlineDepthDelta(object);
+    check(delta==QPointF(-441.5625,0),"Mode 1/5 depth candidate absolute displacement");
+    auto face=pmw_detail::headlineFaceBounds(object);
+    check(face.left()==441.5625 && face.right()==7200,"Left depth reserves space inside object");
+    check(face.translated(delta).left()==0,"Extruded left face fits combined rectangle");
+    object.bounds.setWidth(14400);
+    check(pmw_detail::headlineDepthDelta(object)==delta,"Double width retains absolute displacement");
+    object.headlineEffectXRaw=0; object.headlineEffectYRaw=-1060;
+    delta=pmw_detail::headlineDepthDelta(object);
+    face=pmw_detail::headlineFaceBounds(object);
+    check(delta.y()>0 && face.bottom()+delta.y()==object.bounds.bottom(),"Downward depth reserves bottom");
+    object.headlineEffectKind=0;
+    check(pmw_detail::headlineFaceBounds(object)==object.bounds,"Disabled depth leaves bounds unchanged");
+    object.headlineWeightRaw=1; object.headlineSlantRaw=2;
+    const auto font=pmw_detail::headlineRenderFont(object);
+    check(font.weight()==QFont::Bold && font.italic(),"Headline bold and italic controls");
 }
 void syntheticHeadlineGradient() {
     PmwSceneObject object;
@@ -302,6 +333,7 @@ int main(int argc,char **argv) {
         syntheticWmf();
         syntheticComposition();
         syntheticHeadlineGradient();
+        syntheticHeadlineDepth();
         syntheticArch();
         syntheticRecordedArch();
         syntheticCalibration();

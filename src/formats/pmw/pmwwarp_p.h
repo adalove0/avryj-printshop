@@ -79,16 +79,17 @@ inline bool readArchEnvelope(QByteArrayView raw, bool up,
 {
     if (raw.size()<0x90) return false;
     const BinaryReader r(raw);
-    if (r.u16(0)!=140 || r.u16(2)!=(up?2:1) ||
+    if (r.u16(0)!=140 || (r.u16(2)!=1 && !(up && r.u16(2)==2)) ||
         r.u16(0x4a)!=(up?2:0)) return false;
     auto readEdge = [&](qsizetype offset, bool cubic, EnvelopeEdge &edge) {
         edge.cubic=cubic;
         const int n=cubic?4:2;
         for (int i=0;i<n;++i) {
             const double x=r.i32(offset+i*8)/1000.0;
-            // The last Y of the straight lower edge has an observed
-            // non-coordinate high word (2). Interpret its low word only.
-            const double y=(!up && offset==0x4e && i==1
+            // The second Y of a straight boundary ends with a 16-bit
+            // coordinate; the following high word can contain unrelated
+            // data (including ASCII remnants in the new Arch Up controls).
+            const double y=(!cubic && i==1
                 ? r.u16(offset+i*8+4) : r.i32(offset+i*8+4))/1000.0;
             if (x<0 || x>1 || y<0 || y>1) return false;
             edge.points[i]=QPointF(x,y);
@@ -124,13 +125,15 @@ inline QPainterPath recordedArchPath(const QPainterPath &source, const QRectF &b
 // The artist reference, unrotated into object coordinates, supports a
 // fixed vertical centerline rather than a fixed lower edge. The scale
 // ramp (0.40 to 1.00) remains provisional.
-inline QPainterPath taperedHeadlinePath(const QPainterPath &source, const QRectF &box)
+inline QPainterPath taperedHeadlinePath(const QPainterPath &source, const QRectF &box,
+                                         double minimum=0.40, bool reverse=false)
 {
     if (box.isEmpty()) return source;
     return warpContours(source,box,[&](QPointF p) {
-        const double u=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
+        const double x=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
+        const double u=reverse?1-x:x;
         const double v=(p.y()-box.top())/box.height();
-        return QPointF(p.x(),box.top()+box.height()*(0.5+(v-0.5)*(0.40+0.60*u)));
+        return QPointF(p.x(),box.top()+box.height()*(0.5+(v-0.5)*(minimum+(1-minimum)*u)));
     });
 }
 }

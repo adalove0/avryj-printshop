@@ -50,6 +50,7 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
         object.headlineSlantRaw = head.u16(end+4);
         object.headlineWarpKind = head.u16(end+0x26);
         object.headlineWarpPreset = head.u16(end+0x28);
+        object.headlineWarpEnabled = head.u16(end+0x36) != 0;
         qsizetype strokeOffset = -1;
         const auto fillKind = head.u32(end+0x40);
         if (fillKind == 1) {
@@ -131,6 +132,11 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
                 object.headlineEffectMode=head.u16(effect+2);
                 object.headlineEffectXRaw=std::bit_cast<qint16>(head.u16(effect+4));
                 object.headlineEffectYRaw=std::bit_cast<qint16>(head.u16(effect+6));
+                if (effect<=textStart-16) {
+                    const double scalar=head.f64(effect+8);
+                    if (std::isfinite(scalar) && scalar>0 && scalar<=1)
+                        object.headlineEffectScalar=scalar;
+                }
             }
         }
     }

@@ -169,12 +169,12 @@ def inspect(raw):
             counts['text_warp_references']+=1
             if name in ('Arch Up','Arch Down'):
                 up=name=='Arch Up'
-                assert u16(warp,0)==140 and u16(warp,2)==(2 if up else 1)
+                assert u16(warp,0)==140 and u16(warp,2) in ((1,2) if up else (1,))
                 assert u16(warp,0x4a)==(2 if up else 0)
                 for offset,n in ((0x0a,2 if up else 4),(0x4e,4 if up else 2)):
                     pts=[s.unpack_from('<2i',warp,offset+8*i) for i in range(n)]
-                    if not up and offset==0x4e:
-                        assert pts[1][1]>>16 in (0,2)
+                    if n==2:
+                        # Straight boundary second Y is a 16-bit coordinate.
                         pts[1]=(pts[1][0],pts[1][1]&0xffff)
                     assert all(0<=x<=1000 and 0<=y<=1000 for x,y in pts)
                     assert {pts[0][0],pts[-1][0]}=={0,1000}

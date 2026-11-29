@@ -1,0 +1,3214 @@
+{
+  "count": 47,
+  "taper_fit": {
+    "hg05_taper": {
+      "short_edge_factor": 0.542,
+      "mask_iou": 0.9834373835259038
+    },
+    "hg08_taper_reverse": {
+      "short_edge_factor": 0.542,
+      "mask_iou": 0.9851862203899099
+    }
+  },
+  "depth_face_insets": {
+    "hg01_extrude_color_angle_set": {
+      "face_inset_left_px": 35,
+      "face_inset_bottom_px": 0
+    },
+    "hg03_direction": {
+      "face_inset_left_px": 0,
+      "face_inset_bottom_px": 32
+    },
+    "hg04_resize": {
+      "face_inset_left_px": 36,
+      "face_inset_bottom_px": 0
+    },
+    "hg02_depth_hg01": {
+      "face_inset_left_px": 93,
+      "face_inset_bottom_px": 0
+    }
+  },
+  "head_effects": {
+    "summary": {
+      "records": 29,
+      "referenced_records": 28,
+      "repeated_displacement": 29,
+      "repeated_scalar": 7,
+      "mode_1_5": 5
+    },
+    "records": [
+      {
+        "file": "tests/fixtures/headline-lab/hc01_gradient.sig",
+        "sha256": "ef3911aeba14ba63125acea90a5af617a7640df66548aa028456cbaff1202d4f",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": {
+          "angle": -0.0,
+          "span": 5679.0,
+          "projection": 5760.00048828125,
+          "projection_deficit": 81.00048828125,
+          "raw_coordinates": [
+            40,
+            1439
+          ]
+        }
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hc02_angle45.sig",
+        "sha256": "699969533ce7759bd70100b0156717bf91883bdceca77e9d92990310caa8d8c0",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": {
+          "angle": -0.7853981852531433,
+          "span": 5994.8544921875,
+          "projection": 6109.402544943341,
+          "projection_deficit": 114.54805275584113,
+          "raw_coordinates": [
+            40,
+            39
+          ]
+        }
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hc03_angle90.sig",
+        "sha256": "4a9589a27506ab0ba96a0c047ac4a510afa4a5fa26728dfc8edd1fbb3f73a6ca",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": {
+          "angle": -1.5707963705062866,
+          "span": 2799.0,
+          "projection": 2879.999763496375,
+          "projection_deficit": 80.99976349637518,
+          "raw_coordinates": [
+            2880,
+            39
+          ]
+        }
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hc04_reflected.sig",
+        "sha256": "13c26c5a33a57616c28b6986c4aa636599294b8c3d87e27f3d62341de0c5fc18",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 310,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": {
+          "angle": -0.0,
+          "span": 5679.0,
+          "projection": 5760.00048828125,
+          "projection_deficit": 81.00048828125,
+          "raw_coordinates": [
+            40,
+            1439
+          ]
+        }
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hc05_radial.sig",
+        "sha256": "1faead48ab9e01ffc18d186383a52e2adc15c128d18f7cddacbc7310669f981c",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": {
+          "angle": -0.0,
+          "span": 2839.5,
+          "projection": 5760.00048828125,
+          "projection_deficit": 2920.50048828125,
+          "raw_coordinates": [
+            2880,
+            1439
+          ]
+        }
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hf01_bold.sig",
+        "sha256": "556f662aae4a687a904f888a0a256fd0cc973869b674c0ca2cc992ba8c7ca2ce",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hf02_italic.sig",
+        "sha256": "5172f5f0cd41ceb550c909d5c96e3c3c4fe17450b3733912df99bbbd95d32685",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hf03_bold_italic.sig",
+        "sha256": "53798516faef88ee648c04978f03b97347e5a789b915f0c4e48fb88a4b0b1ebc",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg00_base.sig",
+        "sha256": "9078f44a08afb2d0ca1c7274b65f87c9f7c327f9a914f2ed90abbe4212492a49",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg01_extrude.sig",
+        "sha256": "7735bb862e15fcac83c8ed79982a6a53e5174688d1e7dc930c5dcdffe9ea7616",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 0,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg01_extrude.sig",
+        "sha256": "7735bb862e15fcac83c8ed79982a6a53e5174688d1e7dc930c5dcdffe9ea7616",
+        "record": "0x36",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.25,
+          0.6428608298301697,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          1,
+          5
+        ],
+        "displacement": [
+          1000,
+          -749
+        ],
+        "scalar_at_8": 0.125,
+        "displacement_at_36": [
+          1000,
+          -749
+        ],
+        "scalar_at_40": 0.125,
+        "magnitude": 1249.4002561229127,
+        "direction_error_deg": -1.6212932194300798e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg01_extrude_color_angle_set.sig",
+        "sha256": "062221a2cbdf25fd8eb1503bf64d263b663af2694eae603f7f11251e8b61a00f",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          1,
+          5
+        ],
+        "displacement": [
+          -1413,
+          0
+        ],
+        "scalar_at_8": 0.125,
+        "displacement_at_36": [
+          -1413,
+          0
+        ],
+        "scalar_at_40": 0.125,
+        "magnitude": 1413.0,
+        "direction_error_deg": 5.0089563345308305e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg02_depth_from_hg00.sig",
+        "sha256": "655d9cf4b441cfc71543d91438e72bbc980d71217c15a094baf310b1e05e283f",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.4699999988079071,
+          0.6428608298301697,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          4,
+          1
+        ],
+        "displacement": [
+          1000,
+          -749
+        ],
+        "scalar_at_8": 0.375,
+        "displacement_at_36": [
+          1000,
+          -749
+        ],
+        "scalar_at_40": 0.375,
+        "magnitude": 1249.4002561229127,
+        "direction_error_deg": -1.6212932194300798e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg02_depth_hg01.sig",
+        "sha256": "a3152839ed567ae59a1cde317784db238f561a8ab6220e34ce163b2eff5f9cef",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.4699999988079071,
+          -3.1415927410125732,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          4,
+          1
+        ],
+        "displacement": [
+          -1413,
+          0
+        ],
+        "scalar_at_8": 0.375,
+        "displacement_at_36": [
+          -1413,
+          0
+        ],
+        "scalar_at_40": 0.375,
+        "magnitude": 1413.0,
+        "direction_error_deg": 5.0089563345308305e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg03_direction.sig",
+        "sha256": "90b694b5d3b1219158638a40966cd087ec349cfe19025b854a6ecef8e8880f95",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.25,
+          1.5707963705062866,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          1,
+          5
+        ],
+        "displacement": [
+          0,
+          -1060
+        ],
+        "scalar_at_8": 0.125,
+        "displacement_at_36": [
+          0,
+          -1060
+        ],
+        "scalar_at_40": 0.125,
+        "magnitude": 1060.0,
+        "direction_error_deg": -2.5044781672654152e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg04_resize.sig",
+        "sha256": "3c9e608b568d4154b355f09e5cb41eff3e97c0b28454d44270da1c012b8b5538",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          11520.0,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          1,
+          5
+        ],
+        "displacement": [
+          -1413,
+          0
+        ],
+        "scalar_at_8": 0.125,
+        "displacement_at_36": [
+          -1413,
+          0
+        ],
+        "scalar_at_40": 0.125,
+        "magnitude": 1413.0,
+        "direction_error_deg": 5.0089563345308305e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg05_taper.sig",
+        "sha256": "253d06d0a5a68cf00eb36bbf4ce0ce3912f712ac9ac9db65548f0211e2ce1bfd",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg06_taper_extrude.sig",
+        "sha256": "1680710b37ff0c0200052e8fafa3fb0f093bcc64e75ed953973f9e950b5a97ac",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "effect_offset_head": 296,
+        "modes": [
+          1,
+          5
+        ],
+        "displacement": [
+          -1413,
+          0
+        ],
+        "scalar_at_8": 0.125,
+        "displacement_at_36": [
+          -1413,
+          0
+        ],
+        "scalar_at_40": 0.125,
+        "magnitude": 1413.0,
+        "direction_error_deg": 5.0089563345308305e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg07_outline.sig",
+        "sha256": "6f4b0dc09265f2f595888be8f9ec20cae432a1eaf9373a6a32bbae2c88a124bf",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg08_taper_reverse.sig",
+        "sha256": "86a01416943302ef837b966f18e81b1fb2fa577aa3e89b28fc14b3e86eb2bb64",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          2,
+          32
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg09_no_warp.sig",
+        "sha256": "b52fbddd3dbb83b6b8e3ea96a134e1d93320f77288c3601af857dd78675e26e4",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hg10_taper_resize.sig",
+        "sha256": "696bcd6bc09a45746bc09ba562ebe9623124b14149ab016b216509fdbb6f9c2f",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          11520.0,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/ho01_thin.sig",
+        "sha256": "1b4d940446b7333d2d801f22ed63ea949a2c7282af53f9d3c989c0eabdcea0e4",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/ho02_thick.sig",
+        "sha256": "54df3a067bde9314e643e484e0bc4dc663b1135b9e742337caceaef8a542f377",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/ho03_double.sig",
+        "sha256": "3f2ca4b5c84bf23e38e242436c353eee2a11c5b4f973d88381deba0a19575f2b",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/ho04_edge.sig",
+        "sha256": "5312d89a8804e62746cdc853404e7e4542f02ae99d806a851f0e8113ed3da5cd",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 0,
+        "view_parameters": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -1.2522390836327076e-06,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hs01_near.sig",
+        "sha256": "b0d1b81b197f52977ab6efa776f314479af31fa6806fc7d458d98b4bc5ee0d74",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 1,
+        "view_parameters": [
+          0.17000000178813934,
+          -3.1415927410125732,
+          0.6499999761581421
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -134.99999499104368,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hs02_far.sig",
+        "sha256": "e2ea4dcd4c764da599ef0980202c699ee669fcf69644da0ab4798c9adaca0f06",
+        "record": "0x37",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 1,
+        "view_parameters": [
+          0.8600000143051147,
+          -3.1415927410125732,
+          1.0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -134.99999499104368,
+        "gradient": null
+      },
+      {
+        "file": "tests/fixtures/headline-lab/hs03_angle.sig",
+        "sha256": "3efd0a9ffa52d0906b701efa6c35075134e90aa2d22503e6ded5211671950bd1",
+        "record": "0x34",
+        "text": "HOOH",
+        "references": 1,
+        "view_size": [
+          5760.00048828125,
+          2879.99951171875
+        ],
+        "view_flag": 1,
+        "view_parameters": [
+          0.17000000178813934,
+          1.5707963705062866,
+          0.6499999761581421
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "effect_offset_head": 194,
+        "modes": [
+          0,
+          0
+        ],
+        "displacement": [
+          500,
+          -500
+        ],
+        "scalar_at_8": 0.5,
+        "displacement_at_36": [
+          500,
+          -500
+        ],
+        "scalar_at_40": 0.8999999761581421,
+        "magnitude": 707.1067811865476,
+        "direction_error_deg": -45.00000250447817,
+        "gradient": null
+      }
+    ]
+  },
+  "specimens": [
+    {
+      "file": "gs00_base.sig",
+      "sha256": "328cf1c7783f1b0292f68c99b3b79e0cc8c5de870c1f49c1518dc1f6e3813602",
+      "reference_sha256": "54e108e058d606d1afb8010ee1b2a0fa8af69845d91bfd5b1945025294a0eb85",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999404519796371,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      }
+    },
+    {
+      "file": "gs01_near.sig",
+      "sha256": "7ecc81b2fff79effeb7f9293797f54cdf1f48d2c8ff2858b1dfb076ab3728155",
+      "reference_sha256": "74c2ffcc1b3d0b5d4777c77edea2eb690c822e588febeef06d3dfe811b36839b",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "gs02_far.sig",
+      "sha256": "b2e7dd347b689d011ed3b84a141ae6ace82a5471414b4cfe112639819fda5285",
+      "reference_sha256": "d8483f10a67695bf61252a7cfab03b4a387118e4211c04774f9fc87ed308e170",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          1.0,
+          0.785398006439209,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "gs03_angle.sig",
+      "sha256": "01a7354be64cd685ba40c0f8057bfa6402b1e10543c3e4eeaef5c054357df5fe",
+      "reference_sha256": "ab6f3a7a3285a747d5204b4719be55f3a92305f778a5ec3ed5ab1e1cc4c9e423",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          1.0,
+          1.5503911972045898,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "gs04_opacity.sig",
+      "sha256": "6e2909b61a9acd309890833b044ccb5850e53cf717c82b4a369bd9bf4c5dd2f9",
+      "reference_sha256": "1ef3501798513bcb3856afb19ac9c8a571772a214b031e49d74fdb225a6a20c9",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          0.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "gs05_hard.sig",
+      "sha256": "2d73335d06290d5ce800e0ee7e262aae6771edde903ebe681760c23268ec1876",
+      "reference_sha256": "eb3cfcf19c120f6bfbf70bfcb39e251ab0357a7cfacd4c6802f9b2cdade149e9",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      }
+    },
+    {
+      "file": "gs06_soft.sig",
+      "sha256": "626080ee0f4aa32b79c7ecc40487abcac110bbf8ac97ee62d7e650ed16264468",
+      "reference_sha256": "b0e2d0ec080f2c10fd3a31e52b21a91aeb5eac9543456f78aa361e957ca96265",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 1.0
+      }
+    },
+    {
+      "file": "gs07_transparency.sig",
+      "sha256": "7bcc8353ec67e2657565896bc10a5584547ff82ab6e70a48c5d642e622cc1f8c",
+      "reference_sha256": "434b9052bb8e0312287e15fb75a574aabf70055b7e492700ddc648194ca6aae0",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "gs08_color.sig",
+      "sha256": "d9f2dffb5f989048aece19e003286b02e786de854a65721c80eccb734201003f",
+      "reference_sha256": "5c7f78ddac69d1a1935911230a6e5cd705fb8430a2f052851f941aed94525544",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        416,
+        603,
+        864,
+        901
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.2924223244190216,
+          0.785398006439209,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          65535,
+          0,
+          0
+        ],
+        "softness": 0.6399999856948853
+      }
+    },
+    {
+      "file": "hc01_gradient.sig",
+      "sha256": "ef3911aeba14ba63125acea90a5af617a7640df66548aa028456cbaff1202d4f",
+      "reference_sha256": "c9309afa645fc9212cc55952fe9e7bda0e32c7da307e5afe1218eb9d143da791",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        187,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 2,
+        "gradient": {
+          "type": 3,
+          "angle_span": [
+            -0.0,
+            5679.0
+          ],
+          "stops": [
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.05000000074505806
+            ],
+            [
+              65535,
+              65535,
+              65535,
+              0.5,
+              0.949999988079071
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "hc02_angle45.sig",
+      "sha256": "699969533ce7759bd70100b0156717bf91883bdceca77e9d92990310caa8d8c0",
+      "reference_sha256": "8906a6828cb65fb2b741951275a6c0a437ed64e38b3b54b9e47190d9966da10d",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        741,
+        257,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 2,
+        "gradient": {
+          "type": 3,
+          "angle_span": [
+            -0.7853981852531433,
+            5994.8544921875
+          ],
+          "stops": [
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.05000000074505806
+            ],
+            [
+              65535,
+              65535,
+              65535,
+              0.5,
+              0.949999988079071
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "hc03_angle90.sig",
+      "sha256": "4a9589a27506ab0ba96a0c047ac4a510afa4a5fa26728dfc8edd1fbb3f73a6ca",
+      "reference_sha256": "f392dc8fb5364f013d2e6ea11daf5acee31b8f91482a51ac9901cd1da11d8cc3",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        893,
+        619,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 2,
+        "gradient": {
+          "type": 3,
+          "angle_span": [
+            -1.5707963705062866,
+            2799.0
+          ],
+          "stops": [
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.05000000074505806
+            ],
+            [
+              65535,
+              65535,
+              65535,
+              0.5,
+              0.949999988079071
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "hc04_reflected.sig",
+      "sha256": "13c26c5a33a57616c28b6986c4aa636599294b8c3d87e27f3d62341de0c5fc18",
+      "reference_sha256": "e924c6498a4d1474d6fac6d104e9a3dc02f852b3428eaa28eb0bc8874722adf0",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 2,
+        "gradient": {
+          "type": 3,
+          "angle_span": [
+            -0.0,
+            5679.0
+          ],
+          "stops": [
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.05000000074505806
+            ],
+            [
+              65535,
+              65535,
+              65535,
+              0.5,
+              0.5
+            ],
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.949999988079071
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "hc05_radial.sig",
+      "sha256": "1faead48ab9e01ffc18d186383a52e2adc15c128d18f7cddacbc7310669f981c",
+      "reference_sha256": "458cb55ae6490abe15b5b9689a00667669efe222f9f6ef6bff1b6092f42f43ad",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 2,
+        "gradient": {
+          "type": 1,
+          "angle_span": [
+            -0.0,
+            2839.5
+          ],
+          "stops": [
+            [
+              65535,
+              65535,
+              65535,
+              0.5,
+              0.05000000074505806
+            ],
+            [
+              0,
+              0,
+              65535,
+              0.5,
+              0.949999988079071
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "hf01_bold.sig",
+      "sha256": "556f662aae4a687a904f888a0a256fd0cc973869b674c0ca2cc992ba8c7ca2ce",
+      "reference_sha256": "46a7ea1df5cc95d586e325dc949a038e23dac0e9766496e82bd964602efbb53d",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        31,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          1,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hf02_italic.sig",
+      "sha256": "5172f5f0cd41ceb550c909d5c96e3c3c4fe17450b3733912df99bbbd95d32685",
+      "reference_sha256": "f5f5b5f3709300a11718f146e7a87224355dd902dfdc5c4bd9edc9847868ef65",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          2
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hf03_bold_italic.sig",
+      "sha256": "53798516faef88ee648c04978f03b97347e5a789b915f0c4e48fb88a4b0b1ebc",
+      "reference_sha256": "7bab8e64fc8c0b1bc00a91eea607920cd4cf246792cc5cdf582a11ece6f03d82",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          1,
+          2
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg00_base.sig",
+      "sha256": "9078f44a08afb2d0ca1c7274b65f87c9f7c327f9a914f2ed90abbe4212492a49",
+      "reference_sha256": "35505cc1e68f04ce412ea96b7a5081bd335f409fb519f2901827a7c875c35b13",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg01_extrude.sig",
+      "sha256": "7735bb862e15fcac83c8ed79982a6a53e5174688d1e7dc930c5dcdffe9ea7616",
+      "reference_sha256": "c5436c48634dab7325f4b88ae8fbf1f42f638bf4f2f2c10e573f404afa171f2d",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        594,
+        950
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.25,
+          0.6428608298301697,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg01_extrude_color_angle_set.sig",
+      "sha256": "062221a2cbdf25fd8eb1503bf64d263b663af2694eae603f7f11251e8b61a00f",
+      "reference_sha256": "f618959bbaec51dcd611240836018dfe19e94fde52c4a1a40c01825083689148",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        65,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg02_depth_from_hg00.sig",
+      "sha256": "655d9cf4b441cfc71543d91438e72bbc980d71217c15a094baf310b1e05e283f",
+      "reference_sha256": "7cd8f00decec7869399539b2aea673db8677fbfe5cc793e35887cc10e07549cb",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        546,
+        916
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.4699999988079071,
+          0.6428608298301697,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg02_depth_hg01.sig",
+      "sha256": "a3152839ed567ae59a1cde317784db238f561a8ab6220e34ce163b2eff5f9cef",
+      "reference_sha256": "a7a3e5ec91df67eb8c590a4c02b737dd4f26cb5aa21990b41ca51b86e1dc3b1c",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        123,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.4699999988079071,
+          -3.1415927410125732,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg03_direction.sig",
+      "sha256": "90b694b5d3b1219158638a40966cd087ec349cfe19025b854a6ecef8e8880f95",
+      "reference_sha256": "d067d0a169ab391ae2068577980e5a3941329fec26b88beb4510b18f033d9738",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        938
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.25,
+          1.5707963705062866,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg04_resize.sig",
+      "sha256": "3c9e608b568d4154b355f09e5cb41eff3e97c0b28454d44270da1c012b8b5538",
+      "reference_sha256": "b87957a58ee7c8652296b3051d4b9b6b4980202e8c7eb82d758495e782445b33",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        66,
+        679,
+        1203,
+        970
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg05_taper.sig",
+      "sha256": "253d06d0a5a68cf00eb36bbf4ce0ce3912f712ac9ac9db65548f0211e2ce1bfd",
+      "reference_sha256": "7aa1ba55e4798d953ae2f235d8909639fab23cf894ade1d24eee87169a229d7d",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        681,
+        622,
+        961
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg06_taper_extrude.sig",
+      "sha256": "1680710b37ff0c0200052e8fafa3fb0f093bcc64e75ed953973f9e950b5a97ac",
+      "reference_sha256": "41fc4b1eb67f637939241d1a430aa3a629bcee9ad24b12dee3fb7af2fd5bd686",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        65,
+        681,
+        622,
+        961
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.25,
+          -3.1415927410125732,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg07_outline.sig",
+      "sha256": "6f4b0dc09265f2f595888be8f9ec20cae432a1eaf9373a6a32bbae2c88a124bf",
+      "reference_sha256": "f4d0f21beced5cab6818eab593d08c28bccc190bbcb240e2c0b875a4ea1a9901",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        38,
+        687,
+        614,
+        962
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          2,
+          3
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg08_taper_reverse.sig",
+      "sha256": "86a01416943302ef837b966f18e81b1fb2fa577aa3e89b28fc14b3e86eb2bb64",
+      "reference_sha256": "3362766af87383df95ae0fe531308e4579a252f6639f7b55f8cb4fb0978a94c9",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        680,
+        622,
+        968
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          2,
+          32
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg09_no_warp.sig",
+      "sha256": "b52fbddd3dbb83b6b8e3ea96a134e1d93320f77288c3601af857dd78675e26e4",
+      "reference_sha256": "8a2c7572132916845c7b0378e786e0d63043f855d8efce6fd795f2a1f46bed30",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        746,
+        622,
+        903
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 0,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hg10_taper_resize.sig",
+      "sha256": "696bcd6bc09a45746bc09ba562ebe9623124b14149ab016b216509fdbb6f9c2f",
+      "reference_sha256": "ff9f7a8cc0c9fce5de73013dc9cde21c693b7fc91d63bcf0c6ef0f4dd6fb47db",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        681,
+        1203,
+        961
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          2,
+          33
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "ho01_thin.sig",
+      "sha256": "1b4d940446b7333d2d801f22ed63ea949a2c7282af53f9d3c989c0eabdcea0e4",
+      "reference_sha256": "8dfe3fc9dc14a5a4c49f96be2a490763e8ed82fe365e3c7bbfc1049a9f9f1abe",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        32,
+        680,
+        620,
+        968
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          2,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "ho02_thick.sig",
+      "sha256": "54df3a067bde9314e643e484e0bc4dc663b1135b9e742337caceaef8a542f377",
+      "reference_sha256": "68d7e2a9af1231b2fec4a1c0f9096f1638cf72d3366bbc76aa230901ef5bf8c4",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        37,
+        685,
+        616,
+        964
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          7,
+          2
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "ho03_double.sig",
+      "sha256": "3f2ca4b5c84bf23e38e242436c353eee2a11c5b4f973d88381deba0a19575f2b",
+      "reference_sha256": "674bb1c8eaaf1fb5715644bbfd1aa110e9e0b252ea77fad6cb1f78c1699df98f",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        34,
+        682,
+        619,
+        967
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          4,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "ho04_edge.sig",
+      "sha256": "5312d89a8804e62746cdc853404e7e4542f02ae99d806a851f0e8113ed3da5cd",
+      "reference_sha256": "f67a20cb1d64829b8799c2d768dc4354cfc9c3ecc6cad68d03a6c903d8f99417",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        37,
+        686,
+        615,
+        963
+      ],
+      "view": {
+        "flag": 0,
+        "magnitude_angle_opacity": [
+          0.07999999821186066,
+          0.7853981852531433,
+          1.0
+        ],
+        "rgb16": [
+          0,
+          0,
+          0
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          17,
+          0
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hs01_near.sig",
+      "sha256": "b0d1b81b197f52977ab6efa776f314479af31fa6806fc7d458d98b4bc5ee0d74",
+      "reference_sha256": "a473b5538fe1e82f1022c2b6b54302750063ee558f9b5255b8da5230290c7fd4",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.17000000178813934,
+          -3.1415927410125732,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.4000000059604645
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hs02_far.sig",
+      "sha256": "e2ea4dcd4c764da599ef0980202c699ee669fcf69644da0ab4798c9adaca0f06",
+      "reference_sha256": "1ad172a4307e7670e23d430cbc3cc09f0e08bc3bcbaf7aad4bb16b3a78fee1b1",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.8600000143051147,
+          -3.1415927410125732,
+          1.0
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.0
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "hs03_angle.sig",
+      "sha256": "3efd0a9ffa52d0906b701efa6c35075134e90aa2d22503e6ded5211671950bd1",
+      "reference_sha256": "874f7567e9f71caee54fd8bb1eba7866a5000c7a325bedcdd5fdf6e3e6f38d71",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        30,
+        679,
+        622,
+        970
+      ],
+      "view": {
+        "flag": 1,
+        "magnitude_angle_opacity": [
+          0.17000000178813934,
+          1.5707963705062866,
+          0.6499999761581421
+        ],
+        "rgb16": [
+          65535,
+          39321,
+          13107
+        ],
+        "softness": 0.4000000059604645
+      },
+      "head": {
+        "weight_slant": [
+          0,
+          0
+        ],
+        "warp": [
+          0,
+          1
+        ],
+        "warp_flag": 1,
+        "outline": [
+          1,
+          1
+        ],
+        "fill": 1
+      }
+    },
+    {
+      "file": "to00_base.sig",
+      "sha256": "34c505839a58d08e2b3578295e6a93b5a11ce20b6cddc9a0bb9cc06ebdae775e",
+      "reference_sha256": "ccdb598af86be69204f3abe2c264ce4b77cec81efd359658a42eaf59bf1f5617",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        211,
+        579,
+        662,
+        699
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": []
+      }
+    },
+    {
+      "file": "to01_thin.sig",
+      "sha256": "22bf3f8eae90c4de2da78c3ec88fec9edb7d51df482d732f1a9abe7041f7af21",
+      "reference_sha256": "1e9359a52bcb2f8ef1ea338cbf974c455ca4bc967ea124c34fa63ff6533906fa",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        212,
+        580,
+        661,
+        698
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            1
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ]
+      }
+    },
+    {
+      "file": "to02_medium.sig",
+      "sha256": "68ce2b3c7a83f6390efe90c0f5f38d6af09d306ddd280d6c579603a53f2897c3",
+      "reference_sha256": "7019fe4a481cdeb4e9188a0f7547e6c892c8957e014f36592f0ba17b86bb260e",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        214,
+        582,
+        659,
+        696
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ]
+      }
+    },
+    {
+      "file": "to03_thick.sig",
+      "sha256": "e62f70ab2392fc5c3d687886eb38b50acb3fc46d16d9f77d53291ffa16774d0a",
+      "reference_sha256": "c825bfdd6b7ab1a866a6fa3b86053538bc7b5a1d2700614aaf01a21a4e18d69e",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": null,
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            18,
+            524288
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ]
+      }
+    },
+    {
+      "file": "to04_arch.sig",
+      "sha256": "158ea0120254fac784d70092dbeb0375d78c54ea6019852ec44f1fc218241d09",
+      "reference_sha256": "5a341dbeb044daa066f3881bfed640fad07a5b1891dc072b8eb35b63abb90759",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        214,
+        555,
+        659,
+        688
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ],
+        "warp_header": [
+          140,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "file": "tw00_arch_wide.sig",
+      "sha256": "7e2b7a3c9a8f7d19e9d39c43b150a756675ca77cbe812e1b471628418564bf86",
+      "reference_sha256": "5a341dbeb044daa066f3881bfed640fad07a5b1891dc072b8eb35b63abb90759",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        214,
+        555,
+        659,
+        688
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ],
+        "warp_header": [
+          140,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "file": "tw01_arch_narrow.sig",
+      "sha256": "71d3b163fc4ffaf816eca62a4ebb5ae6d0d67917c8b432e504a2145666893be5",
+      "reference_sha256": "9bcd1bb24ff07483b885b2af390c2d987e15c99c1eb67564bc9a3ad7bcc1e4c8",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        214,
+        557,
+        659,
+        684
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ],
+        "warp_header": [
+          140,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "file": "tw02_arch_short.sig",
+      "sha256": "ca595c5bb4e68a050e883c30b4ab579ec4859137dbc90919cfeef91db30af3a1",
+      "reference_sha256": "5a341dbeb044daa066f3881bfed640fad07a5b1891dc072b8eb35b63abb90759",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        214,
+        555,
+        659,
+        688
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ],
+        "warp_header": [
+          140,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "file": "tw03_arch_center.sig",
+      "sha256": "6f78a6073e3c33bfa2904ad97323627aecdfc65323262e92cf6ae212e9ea769b",
+      "reference_sha256": "e7dd31b00cee1ad79670c2d4e188548b9c4e152219c211533f1502b7f1911c67",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        380,
+        557,
+        825,
+        630
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ],
+        "warp_header": [
+          140,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "file": "tw04_arch_stretch.sig",
+      "sha256": "161b64b64a0c94da32bb8d98b25e4a4937c7db539174e1c5c64c466747d0cad2",
+      "reference_sha256": "00f36b60e928be0f0637f539ccce1368a3125886e748aa41d44d7b9254ea9d61",
+      "image_size": [
+        1203,
+        1578
+      ],
+      "blue_bounds": [
+        225,
+        661,
+        977,
+        942
+      ],
+      "text": {
+        "value": "HOOH",
+        "outline_attrs": [
+          [
+            16,
+            4294967295
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            18,
+            786
+          ],
+          [
+            20,
+            4278190080
+          ]
+        ]
+      }
+    }
+  ]
+}

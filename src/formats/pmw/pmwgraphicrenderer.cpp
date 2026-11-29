@@ -52,12 +52,36 @@ static QColor sampleStops(const QGradientStops &stops, double t)
 QFont headlineRenderFont(const PmwSceneObject &object)
 {
     QFont font(object.headlineFont);
-    // Observed (1,2) on both styled headlines; this interpretation
-    // is provisional, based on the reference artwork. Qt may synthesize.
-    if (object.headlineWeightRaw == 1) font.setWeight(QFont::DemiBold);
+    // Isolated XP bold/italic controls establish 1 and 2 respectively.
+    // Exact installed-font outlines and synthesis can still differ.
+    if (object.headlineWeightRaw == 1) font.setWeight(QFont::Bold);
     if (object.headlineSlantRaw == 2) font.setItalic(true);
     font.setPixelSize(1000);
     return font;
+}
+
+// Mode 1/5 controls keep their combined rectangle fixed. The horizontal
+// displacement remains almost constant when width doubles. A candidate
+// absolute VIEW-unit model (2 * stored scalar * raw vector) predicts the
+// measured horizontal inset within ~2 pixels in the XP 150 dpi exports.
+// The vertical control is less exact; do not claim calibrated depth units.
+QPointF headlineDepthDelta(const PmwSceneObject &object)
+{
+    if (object.headlineEffectKind!=1 || object.headlineEffectMode!=5 ||
+        object.headlineEffectStops.isEmpty()) return {};
+    if (!(object.headlineEffectScalar>0 && object.headlineEffectScalar<=1)) return {};
+    const double scale=2.0*1.25*object.headlineEffectScalar;
+    const QPointF delta(scale*object.headlineEffectXRaw,-scale*object.headlineEffectYRaw);
+    if (std::abs(delta.x())>=object.bounds.width()*0.8 ||
+        std::abs(delta.y())>=object.bounds.height()*0.8) return {};
+    return delta;
+}
+
+QRectF headlineFaceBounds(const PmwSceneObject &object)
+{
+    const auto delta=headlineDepthDelta(object);
+    return object.bounds.adjusted(qMax(0.0,-delta.x()),qMax(0.0,-delta.y()),
+                                  -qMax(0.0,delta.x()),-qMax(0.0,delta.y()));
 }
 
 QLinearGradient headlineRenderGradient(const PmwSceneObject &object)
@@ -158,20 +182,27 @@ void paintGraphic(
         if (!bounds.isEmpty()) {
             painter.save();
             QTransform fit;
-            fit.translate(object.bounds.left(), object.bounds.top());
-            fit.scale(object.bounds.width()/bounds.width(), object.bounds.height()/bounds.height());
+            const QRectF face=headlineFaceBounds(object);
+            double sx=face.width()/bounds.width(), sy=face.height()/bounds.height();
+            if (!object.headlineWarpEnabled && object.headlineWarpKind==0 && object.headlineWarpPreset==1) {
+                sx=sy=qMin(sx,sy); // unwarped straight path: preserve font aspect
+            }
+            fit.translate(face.center().x()-bounds.width()*sx/2,
+                          face.center().y()-bounds.height()*sy/2);
+            fit.scale(sx,sy);
             fit.translate(-bounds.left(), -bounds.top());
             glyphs = fit.map(glyphs);
-            if (object.headlineWarpKind==2 && object.headlineWarpPreset==59)
-                glyphs=taperedHeadlinePath(glyphs,object.bounds);
+            if (object.headlineWarpEnabled && object.headlineWarpKind==2) {
+                if (object.headlineWarpPreset==59)
+                    glyphs=taperedHeadlinePath(glyphs,face);
+                else if (object.headlineWarpPreset==32 || object.headlineWarpPreset==33)
+                    glyphs=taperedHeadlinePath(glyphs,face,0.542,object.headlineWarpPreset==32);
+            }
 
-            // Approximate the observed colored extrusion behind the face.
-            // Signed displacement scale is provisional (normalized Q15).
-            if (object.headlineEffectKind==1 && object.headlineEffectMode==5 &&
-                !object.headlineEffectStops.isEmpty()) {
-                const QPointF delta(object.bounds.width()*object.headlineEffectXRaw/32768.0,
-                                   -object.bounds.height()*object.headlineEffectYRaw/32768.0);
-                constexpr int layers=32;
+            // Approximate the observed colored extrusion inside the combined box.
+            const QPointF delta=headlineDepthDelta(object);
+            if (!delta.isNull()) {
+                constexpr int layers=64;
                 for (int i=layers;i>=1;--i) {
                     const double t=double(i)/layers;
                     QTransform offset;

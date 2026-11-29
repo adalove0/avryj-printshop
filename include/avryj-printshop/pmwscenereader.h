@@ -176,6 +176,7 @@ struct PmwSceneObject
     QGradientStops headlineGradientStops;
     quint16 headlineWarpKind = 0;
     quint16 headlineWarpPreset = 0;
+    bool headlineWarpEnabled = true;
     quint16 headlineWeightRaw = 0;
     quint16 headlineSlantRaw = 0;
     quint16 headlineStrokeKind = 0;
@@ -189,6 +190,7 @@ struct PmwSceneObject
     quint16 headlineEffectMode = 0;
     qint16 headlineEffectXRaw = 0;
     qint16 headlineEffectYRaw = 0;
+    double headlineEffectScalar = 0.0; // candidate depth magnitude from Head
     qsizetype groupDepth = 0;
 
     // Decoded vector graphic.

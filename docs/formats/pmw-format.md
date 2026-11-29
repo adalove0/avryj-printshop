@@ -362,3 +362,7 @@ See `headline-gradient-research.md`, `headline-span-research.md` and
 The new `headline-effect-geometry.md` documents the duplicate signed pairs at
 secondary-effect+0x04/0x06 and +0x24/0x26 and doubles at +0x08/+0x28.
 Depth, face/effect allocation, Y-axis sign and double semantics remain open.
+
+### Controlled XP headline lab follow-up (2026-11-29)
+
+See `../headline-lab-results.md` for 47 matched specimens and measured interpretations. Head font-tail +2=1 bold, +4=2 italic, +0x36 warp checkbox. Shape 2/32 and 2/33 are mirrored centered taper controls (~0.542 short-edge ratio). Mode 1/5 depth fits inside saved rectangle, not added outside; signed displacement magnitude is still provisional, width doubling leaves left inset essentially unchanged. Outline mode 17/0 is the final edge preset; mode 2/3 the fourth first-row preset. VIEW shadow float +0xc3 softness, RGB16 at +0xbd, +0xb9 opacity-like (not direct alpha), +0xb5 radians. Character outline 0x12 may be 16.16 points (8pt=524288) or preset-relative (medium=786 with 0x11=1); prior universal inch interpretation superseded. Arch Up header selector 1 or 2 observed; straight edge second Y low 16 bits, unrelated following bytes; cubic points unchanged. Gradient type 3 linear (reflected uses 3 stops), type 1 radial. These are empirical control mappings, not proof of exact paint semantics.
