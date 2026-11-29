@@ -1,0 +1,581 @@
+{
+  "summary": {
+    "records": 13,
+    "referenced_records": 11,
+    "repeated_displacement": 13,
+    "repeated_scalar": 6,
+    "mode_1_5": 4
+  },
+  "records": [
+    {
+      "file": "tests/fixtures/art/if cigs r so bad why do they look so coo skull!l.sig",
+      "sha256": "2b9b7449ce9404fa9d88b0f0a53da4dd7d907e7f2f92dd513551504bc5ea731d",
+      "record": "0x8d",
+      "text": "SO COOL",
+      "references": 0,
+      "view_size": [
+        4839.2001953125,
+        1317.6005859375
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.24998779594898224,
+        2.4982380867004395,
+        1.0
+      ],
+      "warp": [
+        2,
+        59
+      ],
+      "effect_offset_head": 454,
+      "modes": [
+        1,
+        5
+      ],
+      "displacement": [
+        -999,
+        -749
+      ],
+      "scalar_at_8": 0.25,
+      "displacement_at_36": [
+        -999,
+        -749
+      ],
+      "scalar_at_40": 0.25,
+      "magnitude": 1248.6000160179399,
+      "direction_error_deg": 0.0007813709426312447,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 3995.864501953125,
+        "projection": 4353.515528412615,
+        "projection_deficit": 357.6510264594899,
+        "raw_coordinates": [
+          94,
+          1161
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/art/if cigs r so bad why do they look so coo skull!l.sig",
+      "sha256": "2b9b7449ce9404fa9d88b0f0a53da4dd7d907e7f2f92dd513551504bc5ea731d",
+      "record": "0x90",
+      "text": "SO COOL",
+      "references": 1,
+      "view_size": [
+        3636.80029296875,
+        2180.00048828125
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.25,
+        -3.1415927410125732,
+        1.0
+      ],
+      "warp": [
+        2,
+        59
+      ],
+      "effect_offset_head": 454,
+      "modes": [
+        1,
+        5
+      ],
+      "displacement": [
+        -1413,
+        0
+      ],
+      "scalar_at_8": 0.125,
+      "displacement_at_36": [
+        -1413,
+        0
+      ],
+      "scalar_at_40": 0.125,
+      "magnitude": 1413.0,
+      "direction_error_deg": 5.0089563345308305e-06,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 3688.975830078125,
+        "projection": 4113.099254719245,
+        "projection_deficit": 424.12342464112044,
+        "raw_coordinates": [
+          107,
+          1991
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+      "sha256": "39ae7ecfa1aefaab2491d7482205678919f3af8ab2236085a80d0c012b9dbb9e",
+      "record": "0x8d",
+      "text": "SO COOL",
+      "references": 0,
+      "view_size": [
+        4839.2001953125,
+        1317.6005859375
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.24998779594898224,
+        2.4982380867004395,
+        1.0
+      ],
+      "warp": [
+        2,
+        59
+      ],
+      "effect_offset_head": 454,
+      "modes": [
+        1,
+        5
+      ],
+      "displacement": [
+        -999,
+        -749
+      ],
+      "scalar_at_8": 0.25,
+      "displacement_at_36": [
+        -999,
+        -749
+      ],
+      "scalar_at_40": 0.25,
+      "magnitude": 1248.6000160179399,
+      "direction_error_deg": 0.0007813709426312447,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 3995.864501953125,
+        "projection": 4353.515528412615,
+        "projection_deficit": 357.6510264594899,
+        "raw_coordinates": [
+          94,
+          1161
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+      "sha256": "39ae7ecfa1aefaab2491d7482205678919f3af8ab2236085a80d0c012b9dbb9e",
+      "record": "0x90",
+      "text": "SO COOL",
+      "references": 1,
+      "view_size": [
+        3636.80029296875,
+        2180.00048828125
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.25,
+        -3.1415927410125732,
+        1.0
+      ],
+      "warp": [
+        2,
+        59
+      ],
+      "effect_offset_head": 454,
+      "modes": [
+        1,
+        5
+      ],
+      "displacement": [
+        -1413,
+        0
+      ],
+      "scalar_at_8": 0.125,
+      "displacement_at_36": [
+        -1413,
+        0
+      ],
+      "scalar_at_40": 0.125,
+      "magnitude": 1413.0,
+      "direction_error_deg": 5.0089563345308305e-06,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 3688.975830078125,
+        "projection": 4113.099254719245,
+        "projection_deficit": 424.12342464112044,
+        "raw_coordinates": [
+          107,
+          1991
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/batch_2/plain_abc.sig",
+      "sha256": "ce5160a5840fd72099d6a344048ebe73f1abcc3227d015727ed482cf5dc5a8ac",
+      "record": "0x3a",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.80029296875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.25,
+        -0.0,
+        1.0
+      ],
+      "warp": [
+        2,
+        70
+      ],
+      "effect_offset_head": 346,
+      "modes": [
+        6,
+        1
+      ],
+      "displacement": [
+        1414,
+        0
+      ],
+      "scalar_at_8": 0.25,
+      "displacement_at_36": [
+        1414,
+        0
+      ],
+      "scalar_at_40": 0.25,
+      "magnitude": 1414.0,
+      "direction_error_deg": 0.0,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 8949.8388671875,
+        "projection": 9406.217730475306,
+        "projection_deficit": 456.37886328780587,
+        "raw_coordinates": [
+          119,
+          1894
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/batch_2/plain_abc_accidentally_added_wordart.sig",
+      "sha256": "16b0dc84195b77212d0ea3a343260ca75956f135889e3ed1a4122f03d6aa4579",
+      "record": "0x3a",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.80029296875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.25,
+        -0.0,
+        1.0
+      ],
+      "warp": [
+        2,
+        70
+      ],
+      "effect_offset_head": 346,
+      "modes": [
+        6,
+        1
+      ],
+      "displacement": [
+        1414,
+        0
+      ],
+      "scalar_at_8": 0.25,
+      "displacement_at_36": [
+        1414,
+        0
+      ],
+      "scalar_at_40": 0.25,
+      "magnitude": 1414.0,
+      "direction_error_deg": 0.0,
+      "gradient": {
+        "angle": 0.7853981852531433,
+        "span": 8949.8388671875,
+        "projection": 9406.217730475306,
+        "projection_deficit": 456.37886328780587,
+        "raw_coordinates": [
+          119,
+          1894
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/pmw/CONSUME.sig",
+      "sha256": "008b831a1464674b6a656bd88223135134d72f034e2a60448ebb92f2f85eae4e",
+      "record": "0x6f",
+      "text": "CONSUME",
+      "references": 1,
+      "view_size": [
+        10366.400390625,
+        2072.80029296875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 348,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": {
+        "angle": -0.0,
+        "span": 10196.0,
+        "projection": 10366.400390625,
+        "projection_deficit": 170.400390625,
+        "raw_coordinates": [
+          84,
+          1036
+        ]
+      }
+    },
+    {
+      "file": "tests/fixtures/pri6/abc_curved.sig",
+      "sha256": "59fccb10c9bff2fbd273e81df063801bbc9a250098d5b48a0557d6e90b89870b",
+      "record": "0x2d",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.80029296875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        2,
+        64
+      ],
+      "effect_offset_head": 190,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": null
+    },
+    {
+      "file": "tests/fixtures/pri6/headline_comic_sans.sig",
+      "sha256": "883692afafa3960dce340c42dcc59146959d3713a5fe9de9b933bf46a3fbff42",
+      "record": "0x2f",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.7998046875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 194,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": null
+    },
+    {
+      "file": "tests/fixtures/pri6/headline_outline.sig",
+      "sha256": "d8db92624a75f59ef8e89f92c1eb258ea008016a7f35959759e4357be282db18",
+      "record": "0x2d",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.7998046875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 190,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": null
+    },
+    {
+      "file": "tests/fixtures/pri6/headline_plain.sig",
+      "sha256": "9672b22eeb39f33d7a681f133952d3d6ae9308f015a47b04ec5351433f76d292",
+      "record": "0x2e",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.80029296875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 190,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": null
+    },
+    {
+      "file": "tests/fixtures/pri6/headline_red.sig",
+      "sha256": "e53173b1e039683c156b69d56036dc278daf114eaea65de672ec4973e69a31b8",
+      "record": "0x2d",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.7998046875
+      ],
+      "view_flag": 0,
+      "view_parameters": [
+        0.07999999821186066,
+        0.7853981852531433,
+        1.0
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 190,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": -1.2522390836327076e-06,
+      "gradient": null
+    },
+    {
+      "file": "tests/fixtures/pri6/headline_shadow.sig",
+      "sha256": "cdf2246ddb94bdd09bf8c9be7e7af95104f176a39b2efd4839f31a2d02039f7f",
+      "record": "0x2d",
+      "text": "abc",
+      "references": 1,
+      "view_size": [
+        11085.6005859375,
+        2216.7998046875
+      ],
+      "view_flag": 1,
+      "view_parameters": [
+        0.8600000143051147,
+        -0.0,
+        0.6499999761581421
+      ],
+      "warp": [
+        0,
+        1
+      ],
+      "effect_offset_head": 190,
+      "modes": [
+        0,
+        0
+      ],
+      "displacement": [
+        500,
+        -500
+      ],
+      "scalar_at_8": 0.5,
+      "displacement_at_36": [
+        500,
+        -500
+      ],
+      "scalar_at_40": 0.8999999761581421,
+      "magnitude": 707.1067811865476,
+      "direction_error_deg": 45.0,
+      "gradient": null
+    }
+  ]
+}

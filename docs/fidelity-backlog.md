@@ -131,3 +131,10 @@ Centered taper visually validated for SO COOL; see `headline-span-research.md`.
 Candidate stored primary gradient extent now decoded, with defensive fallback.
 Native render validation pending for both SO COOL and CONSUME; do not infer
 that the effect bounds or remaining glyph weights have been solved.
+
+### Next controlled headline batch
+
+See [headline-effect-geometry.md](headline-effect-geometry.md) for the latest
+raw duplicated displacement/double observations and the targeted XP specimen
+matrix. No new rendering assumptions introduced; prioritize the first four
+controls and paired original exports.

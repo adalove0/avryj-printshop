@@ -349,3 +349,16 @@ original 150 DPI PNG, consistent with 6 points (12.5 pixels). Width zero is
 still rendered as a cosmetic hairline. This is strong empirical evidence,
 not a complete stroke specification; caps, joins, transforms and exact
 physical behavior remain to be checked. See `docs/fidelity-backlog.md`.
+
+### Current headline geometry research (2026-11-29)
+
+The earlier gradient-angle and envelope descriptions are historical: the
+current implementation uses positive sine for the headline fill angle,
+serialized gradient span at font-end+0x52 times 1.25 (validated for SO COOL),
+and centered taper for preset 59. Ordinary Arch Up/Down uses the candidate
+recorded cubic boundaries rather than the earlier parabolic approximation.
+See `headline-gradient-research.md`, `headline-span-research.md` and
+`headline-centered-taper.md`. None of these establishes all preset geometry.
+The new `headline-effect-geometry.md` documents the duplicate signed pairs at
+secondary-effect+0x04/0x06 and +0x24/0x26 and doubles at +0x08/+0x28.
+Depth, face/effect allocation, Y-axis sign and double semantics remain open.
