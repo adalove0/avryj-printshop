@@ -54,10 +54,11 @@ QFont textRenderFont(const PmwTextStyle &style, double scaleY)
 }
 
 // The XP controls preserve the unoutlined silhouette and consume the
-// interior. At 150 dpi, hairline erodes ~1.25 px and Medium ~3 px
-// at 72 pt. The relative-width multiplier is an empirical candidate,
-// not a decoded physical unit. Preserve the prior sqrt scale heuristic
-// for stretched named presets until more than one size is validated.
+// interior. Coverage-based XP measurements for 72pt Medium give an
+// equivalent inset of 2.50px at scale 1 and 6.05px at scale 2.4424
+// (150dpi). This supports linear vertical scaling, not sqrt(scaleY).
+// 1.4 is a fitted multiplier, not a decoded physical unit. See
+// docs/text-outline-scale-research.md. Explicit widths remain in points.
 double textOutlineInset(const PmwTextStyle &style, double scaleY)
 {
     if (!style.outline) return 0;
@@ -65,7 +66,7 @@ double textOutlineInset(const PmwTextStyle &style, double scaleY)
     if (style.outlineMode != 0xffffffffu) return 0;
     const double raw = style.outlineWidthRaw / 65536.0;
     const double inset = style.outlineRelative
-        ? raw * style.pointSize * 25.0 * (5.0/3.0) * std::sqrt(scaleY)
+        ? raw * style.pointSize * 25.0 * 1.4 * scaleY
         : raw * 25.0; // explicit 16.16 point width
     return std::isfinite(inset) && inset>0 && inset<=1800 ? inset : 0;
 }

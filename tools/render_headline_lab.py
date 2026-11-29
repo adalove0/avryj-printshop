@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect native renders and diagnostics for the controlled XP fixture lab."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,24 @@ def main():
         if image.is_file(): files.append(image)
         row['image_exists']=image.is_file(); report.append(row)
         print(name,'PASS' if row['image_exists'] and not any(row['commands'].values()) else 'FAIL')
+    # Record provenance without requiring another manual checkout upload.
+    def git_info(*args):
+        try:
+            r=subprocess.run(['git','-C',str(ROOT),*args],capture_output=True,
+                             text=True,timeout=10)
+            return r.stdout.strip() if r.returncode==0 else None
+        except (OSError,subprocess.TimeoutExpired):
+            return None
+    sources=('src/formats/pmw/pmwtextrenderer.cpp',
+             'src/formats/pmw/pmwgraphicrenderer.cpp',
+             'src/formats/pmw/pmwtext.cpp', 'tests/unit/outputtest.cpp')
+    provenance={'head':git_info('rev-parse','HEAD'),
+                'tree':git_info('rev-parse','HEAD^{tree}'),
+                'tracked_status':git_info('status','--porcelain','--untracked-files=no'),
+                'source_sha256':{f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest()
+                                 for f in sources if (ROOT/f).is_file()},
+                'cli_sha256':hashlib.sha256(cli.read_bytes()).hexdigest()}
+    meta=out/'provenance.json'; meta.write_text(json.dumps(provenance,indent=2)+'\n');files.append(meta)
     summary=out/'summary.json'; summary.write_text(json.dumps(report,indent=2)+'\n');files.append(summary)
     archive=out.with_suffix('.zip')
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:

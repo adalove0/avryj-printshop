@@ -1,0 +1,53 @@
+{
+  "to02_medium": {
+    "scale_y": 1.0,
+    "xp": {
+      "ink_area": 17312.0,
+      "blue_area": 11052.642578125,
+      "black_area": 6259.357421875,
+      "blue_fraction": 0.6384382265552796,
+      "equivalent_inset_px": 2.5
+    },
+    "native": {
+      "ink_area": 17781.31640625,
+      "blue_area": 10574.3681640625,
+      "black_area": 7206.9482421875,
+      "blue_fraction": 0.5946898374940164,
+      "equivalent_inset_px": 2.9
+    }
+  },
+  "to04_arch": {
+    "scale_y": 1.0,
+    "xp": {
+      "ink_area": 10678.0,
+      "blue_area": 5747.4111328125,
+      "black_area": 4930.5888671875,
+      "blue_fraction": 0.5382479053017887,
+      "equivalent_inset_px": 2.55
+    },
+    "native": {
+      "ink_area": 11017.0546875,
+      "blue_area": 5396.2978515625,
+      "black_area": 5620.7568359375,
+      "blue_fraction": 0.489813112908041,
+      "equivalent_inset_px": 2.9
+    }
+  },
+  "tw04_arch_stretch": {
+    "scale_y": 2.4423675537109375,
+    "xp": {
+      "ink_area": 72012.0,
+      "blue_area": 39677.30078125,
+      "black_area": 32334.69921875,
+      "blue_fraction": 0.550981791663195,
+      "equivalent_inset_px": 6.05
+    },
+    "native": {
+      "ink_area": 72781.546875,
+      "blue_area": 48245.21484375,
+      "black_area": 24536.33203125,
+      "blue_fraction": 0.6628770191791833,
+      "equivalent_inset_px": 4.6
+    }
+  }
+}

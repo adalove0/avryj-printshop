@@ -144,3 +144,15 @@ Read `headline-lab-outline-followup.md`. Latest user evidence is `headline-lab-n
 ## Major checkpoint: restored outlines and candidate bold fallback
 
 Read `headline-bold-checkpoint.md` first for the latest evidence boundary and priorities. `headline-lab-native(2).zip` and `current(5).png` show restored ordinary outlines; 47/47 native exports successful, CTest log not supplied. `headline-lab-outline-restored.json` records measurements. Latest candidate fallback compares actual normal and requested-bold vector paths, applies pre-fit expansion only if identical, and logs the decision through `--fonts`. Native validation pending. All source, private reference archives, screenshots and prior history retained in the major continuation package. Next action is native build, five CTest suites, lab and two artwork renders, then edge/depth/shadow research. No additional XP requests. User's checkout may be rebased; reconcile source trees before integration.
+
+## Native3 validation and relative outline candidate
+
+Read `text-outline-scale-research.md` and measured JSON. User reports all five CTest suites and 47/47 native lab exports pass. Conditional bold fallback activates only bold controls and coverage agrees closely with XP. Both artist JPEGs now supplied; prior original XP cigarette lower title is not the same shape as artist JPEG. New candidate replaces sqrt vertical relative outline scaling with linear scaleY and multiplier 1.4, supported by isolated unstretched/stretched coverage measurements. No new native render for this patch yet; preserve warnings. User HEAD not supplied, patch based on reconstructed 3b210a8; apply check first. Lab script now records provenance automatically. No new XP fixtures needed.
+
+## Native4 relative outline acceptance and preset 59 candidate
+
+See `preset59-envelope-followup.md`. Native4 provenance matches all four
+source hashes of reconstructed outline-scale patch. 47 exports succeeded;
+new CTest log not supplied. Relative outline scaling measured substantially
+closer, especially stretch. Preset 59-only envelope candidate .30.. .95 from
+artist silhouette fit; not native-tested. Preserve 32/33 and other effects.

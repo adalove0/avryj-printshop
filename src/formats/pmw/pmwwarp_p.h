@@ -124,16 +124,17 @@ inline QPainterPath recordedArchPath(const QPainterPath &source, const QRectF &b
 // recovered preset definition. The right-hand glyphs are taller.
 // The artist reference, unrotated into object coordinates, supports a
 // fixed vertical centerline rather than a fixed lower edge. The scale
-// ramp (0.40 to 1.00) remains provisional.
+// ramp remains provisional; callers select endpoints for each preset.
 inline QPainterPath taperedHeadlinePath(const QPainterPath &source, const QRectF &box,
-                                         double minimum=0.40, bool reverse=false)
+                                         double minimum=0.40, bool reverse=false,
+                                         double maximum=1.0)
 {
     if (box.isEmpty()) return source;
     return warpContours(source,box,[&](QPointF p) {
         const double x=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
         const double u=reverse?1-x:x;
         const double v=(p.y()-box.top())/box.height();
-        return QPointF(p.x(),box.top()+box.height()*(0.5+(v-0.5)*(minimum+(1-minimum)*u)));
+        return QPointF(p.x(),box.top()+box.height()*(0.5+(v-0.5)*(minimum+(maximum-minimum)*u)));
     });
 }
 }

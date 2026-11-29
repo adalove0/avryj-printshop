@@ -8,6 +8,7 @@
 #include <QSaveFile>
 #include <QSplitter>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QImageWriter>
 #include <QPlainTextEdit>
 #include <QListWidget>
@@ -51,8 +52,9 @@ public:
     PitchDialog(const QString &directory,QWidget *parent):QDialog(parent),dir(directory),printer(QPrinter::HighResolution){
         setWindowTitle("Lenticular pitch testing — experimental");ensurePreviewPage(printer);auto *layout=new QVBoxLayout(this);
         auto *intro=new QLabel("Generate and print candidate pitches directly. Keep the lens against the print and compare bands. Optical: inspect from the intended viewing distance. Mechanical: experimental thin registration lines; compare with the lens under magnification. Do not scale, rotate or enable borderless expansion in the printer driver.",this);intro->setWordWrap(true);layout->addWidget(intro);
-        auto *split=new QSplitter(this);layout->addWidget(split,1);auto *scroll=new QScrollArea(split);scroll->setWidgetResizable(true);auto *controls=new QWidget(scroll);auto *left=new QVBoxLayout(controls);scroll->setWidget(controls);split->addWidget(scroll);
-        auto *form=new QFormLayout;form->setRowWrapPolicy(QFormLayout::WrapLongRows);left->addLayout(form);
+        auto *split=new QSplitter(this);split->setObjectName("pitchSplitter");split->setChildrenCollapsible(false);layout->addWidget(split,1);
+        auto *scroll=new QScrollArea(split);scroll->setObjectName("pitchControls");scroll->setWidgetResizable(true);auto *controls=new QWidget(scroll);auto *left=new QVBoxLayout(controls);scroll->setWidget(controls);split->addWidget(scroll);
+        auto *form=new QFormLayout;form->setRowWrapPolicy(QFormLayout::WrapLongRows);form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);left->addLayout(form);
         mode=new QComboBox(controls);mode->addItems({"Optical (alternating bands)","Mechanical (experimental registration lines)"});form->addRow("Test type",mode);
         color=new QComboBox(controls);color->addItems({"Black and white","Color"});form->addRow("Pattern",color);
         orientation=new QComboBox(controls);orientation->addItems({"Vertical lenticules","Horizontal lenticules"});form->addRow("Lens orientation",orientation);
@@ -63,7 +65,7 @@ public:
         auto *import=new QPushButton("Inspect / import Lentigram settings…",controls);left->addWidget(import);connect(import,&QPushButton::clicked,this,[this]{importProject();});
         auto *generate=new QPushButton("Generate test preview",controls);generate->setObjectName("pitchGenerate");left->addWidget(generate);connect(generate,&QPushButton::clicked,this,[this]{regenerate();});
         auto *driver=new QPushButton("Printer settings…",controls);left->addWidget(driver);connect(driver,&QPushButton::clicked,this,[this]{choosePrintDestination(printer,this);refresh();});
-        auto *right=new QWidget(split);auto *r=new QVBoxLayout(right);preview=new PitchPreview(right);preview->setObjectName("pitchPreview");r->addWidget(preview,1);summary=new QLabel(right);summary->setWordWrap(true);summary->setTextFormat(Qt::PlainText);r->addWidget(summary);split->addWidget(right);split->setStretchFactor(1,2);
+        auto *right=new QWidget(split);auto *r=new QVBoxLayout(right);preview=new PitchPreview(right);preview->setObjectName("pitchPreview");r->addWidget(preview,1);summary=new QLabel(right);summary->setWordWrap(true);summary->setTextFormat(Qt::PlainText);r->addWidget(summary);split->addWidget(right);split->setStretchFactor(0,0);split->setStretchFactor(1,1);
         auto *results=new QHBoxLayout;layout->addLayout(results);auto *selection=new QFormLayout;results->addLayout(selection,1);best=new QComboBox(this);best->setObjectName("pitchBest");selection->addRow("Observed candidate",best);notes=new QLineEdit(this);notes->setPlaceholderText("Lens, paper, driver settings, observation…");notes->setMaxLength(1000);selection->addRow("Notes",notes);
         auto *recordButtons=new QHBoxLayout;selection->addRow(recordButtons);closest=new QPushButton("Record closest",this);closest->setObjectName("pitchClosest");accepted=new QPushButton("Record accepted",this);recordButtons->addWidget(closest);recordButtons->addWidget(accepted);connect(closest,&QPushButton::clicked,this,[this]{record(false);});connect(accepted,&QPushButton::clicked,this,[this]{record(true);});
         refine=new QPushButton("Refine around selected (10× finer)",this);refine->setObjectName("pitchRefine");selection->addRow(refine);connect(refine,&QPushButton::clicked,this,[this]{refineRange();});
@@ -75,7 +77,24 @@ public:
         for(auto *spin:{start,end,w,h})connect(spin,&QDoubleSpinBox::valueChanged,this,[this]{invalidate();});for(auto *spin:{count,dx,dy})connect(spin,&QSpinBox::valueChanged,this,[this]{invalidate();});for(auto *combo:{mode,color,orientation})connect(combo,&QComboBox::currentIndexChanged,this,[this]{invalidate();});
         // Restore only recorded history; user controls when a new observation is saved.
         const auto stored=QJsonDocument::fromJson(QSettings().value("lenticular/historyV1").toByteArray());if(stored.isArray())try{entries=validatedHistory(stored.array());}catch(const std::exception &){}updateHistory();
-        apply(Settings{});disableDialogDefaults(this);resize(1100,790);
+        apply(Settings{});disableDialogDefaults(this);
+        // A scroll area's own minimum size hint does not include its form. Use
+        // polished controls (including the longest combo option), and reserve
+        // space for a vertical scrollbar even when it is not yet visible.
+        controls->ensurePolished();
+        for(auto *combo:{mode,color,orientation}){
+            combo->ensurePolished();
+            combo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+            combo->setMinimumWidth(combo->sizeHint().width());
+        }
+        left->activate();
+        const int panelMinimum=controls->minimumSizeHint().width()+2*scroll->frameWidth()+scroll->verticalScrollBar()->sizeHint().width();
+        scroll->setMinimumWidth(panelMinimum);
+        resize(1100,790);
+        // Give the settings pane useful width initially; extra space goes to
+        // the preview. The handle remains adjustable but cannot hide fields.
+        const int initialPanel=std::max(panelMinimum,std::min(controls->sizeHint().width()+2*scroll->frameWidth()+scroll->verticalScrollBar()->sizeHint().width(),width()*45/100));
+        split->setSizes({initialPanel,std::max(320,width()-initialPanel)});
     }
 protected:void keyPressEvent(QKeyEvent *e) override {if(e->key()==Qt::Key_Return||e->key()==Qt::Key_Enter){e->accept();return;}QDialog::keyPressEvent(e);}
 private:

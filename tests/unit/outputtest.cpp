@@ -84,6 +84,13 @@ void syntheticRecordedArch() {
     check(taper.contains(QPointF(900,200)) && taper.contains(QPointF(900,800)),
           "Taper retains both sides of taller right");
     check(taper.contains(QPointF(10,500)),"Taper preserves centerline");
+    const auto taper59=pmw_detail::taperedHeadlinePath(path,QRectF(0,0,1000,1000),0.30,false,0.95);
+    check(!taper59.contains(QPointF(100,300)) && taper59.contains(QPointF(100,325)),
+          "Preset 59 candidate has shorter left edge");
+    check(taper59.contains(QPointF(900,65)) && !taper59.contains(QPointF(900,50)),
+          "Preset 59 candidate has reduced tall edge");
+    check(taper59.contains(QPointF(100,500)) && taper59.contains(QPointF(900,500)),
+          "Preset 59 candidate preserves centerline");
     put32(0x12,2000);
     check(!pmw_detail::readArchEnvelope(raw,false,top,bottom),"Invalid control point rejected");
     raw.fill('\0');
@@ -162,7 +169,14 @@ void syntheticOutlineGeometry() {
     style.outlineMode=0xffffffffu; style.outlineWidthRaw=8*65536;
     check(pmw_detail::textOutlineInset(style,1)==200,"Explicit 8pt is 200 native units");
     style.outlineRelative=true; style.pointSize=72; style.outlineWidthRaw=786;
-    check(std::abs(pmw_detail::textOutlineInset(style,1)-36)<0.1,"Medium relative candidate at 72pt");
+    const double baseInset=pmw_detail::textOutlineInset(style,1);
+    check(std::abs(baseInset-30.22)<0.1,"Medium relative candidate at 72pt");
+    check(std::abs(pmw_detail::textOutlineInset(style,2.4423675537109375)/baseInset-
+                   2.4423675537109375)<1e-8,"Relative outline scales linearly with fitted text");
+    style.outlineRelative=false;
+    style.outlineWidthRaw=8*65536;
+    check(pmw_detail::textOutlineInset(style,2.4423675537109375)==200,
+          "Explicit point width remains independent of fitted scale");
     QImage image(100,100,QImage::Format_RGB32); image.fill(Qt::white);
     QPainter painter(&image); QPainterPath glyph;
     glyph.setFillRule(Qt::OddEvenFill); glyph.addRect(20,20,60,60); glyph.addRect(40,40,20,20);
@@ -362,7 +376,7 @@ void checkRecordedOutline(const QString &path, const PmwScene &scene) {
     bool relative=false;
     if (name=="to00_base.sig") {}
     else if (name=="to01_thin.sig") mode=1;
-    else if (name=="to02_medium.sig" || name=="to04_arch.sig") {
+    else if (name=="to02_medium.sig" || name=="to04_arch.sig" || name=="tw04_arch_stretch.sig") {
         mode=0xffffffffu; width=786; relative=true;
     } else if (name=="to03_thick.sig") {
         mode=0xffffffffu; width=8*65536;
@@ -396,6 +410,17 @@ void checkRecordedOutline(const QString &path, const PmwScene &scene) {
         }
     }
     check(spans>0,"Controlled text specimen has decoded spans");
+    if (name=="tw04_arch_stretch.sig") {
+        for (const auto &object : scene.objects) {
+            if (object.text!=QStringLiteral("HOOH")) continue;
+            check(std::abs(object.textScaleY-2.4423675537109375)<1e-8,
+                  "Stretched outline control decodes vertical scale");
+            for (const auto &span : object.textSpans) {
+                check(std::abs(pmw_detail::textOutlineInset(span.style,object.textScaleY)-73.82)<0.2,
+                      "Stretched outline control uses calibrated candidate inset");
+            }
+        }
+    }
     // An actual high-enough-resolution render catches a missing black stroke.
     OutputOptions options; options.dpi=150; options.allowApproximate=true;
     const auto image=Output::raster(scene,options);

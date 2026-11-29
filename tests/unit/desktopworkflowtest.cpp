@@ -47,13 +47,37 @@ void batchPreflight(const QString &directory,const QString &fixture){
     }
     batch.close();
 }
+void checkPitchPanel(PitchDialog &dialog){
+    auto *scroll=control<QScrollArea>(dialog,"pitchControls");
+    auto *split=control<QSplitter>(dialog,"pitchSplitter");
+    auto checkWidth=[&]{
+        QApplication::processEvents();
+        check(scroll->horizontalScrollBar()->maximum()==0,"Pitch settings fit without horizontal scrolling");
+        check(scroll->viewport()->width()>=scroll->widget()->minimumSizeHint().width(),"Pitch settings viewport fits form minimum");
+        for(auto *combo:scroll->widget()->findChildren<QComboBox *>())
+            check(combo->width()>=combo->sizeHint().width(),"Pitch combo displays its longest option");
+    };
+    checkWidth();
+    // Simulate moving the splitter all the way left, then a smaller window.
+    split->setSizes({1,10000});checkWidth();
+    dialog.resize(dialog.minimumSizeHint().expandedTo(QSize(850,600)));checkWidth();
+}
 void pitchGui(const QString &directory){
     PitchDialog dialog(directory,nullptr);dialog.show();QApplication::processEvents();
+    checkPitchPanel(dialog);
     auto *print=control<QPushButton>(dialog,"pitchPrint");check(!print->isEnabled(),"No pitch print until generation");
     control<QPushButton>(dialog,"pitchGenerate")->click();auto *best=control<QComboBox>(dialog,"pitchBest");check(best->count()==11,"Generated pitch candidates");
     control<QPushButton>(dialog,"pitchClosest")->click();check(control<QListWidget>(dialog,"pitchHistory")->count()==1,"Record closest pitch");
     control<QPushButton>(dialog,"pitchRefine")->click();check(best->count()==11,"Refined pitch candidates");
     auto *start=control<QDoubleSpinBox>(dialog,"pitchStart");start->setValue(start->value()-0.001);check(!print->isEnabled()&&best->count()==0,"Edited settings invalidate target");dialog.close();
+    // Larger system fonts are a useful proxy for Windows accessibility text
+    // scaling (not a substitute for an actual Surface/DPI acceptance test).
+    const auto oldFont=QApplication::font();auto largeFont=oldFont;
+    if(oldFont.pointSizeF()>0)largeFont.setPointSizeF(oldFont.pointSizeF()*1.25);
+    else largeFont.setPixelSize(std::max(1,int(oldFont.pixelSize()*1.25)));
+    QApplication::setFont(largeFont);
+    {PitchDialog large(directory,nullptr);large.show();QApplication::processEvents();checkPitchPanel(large);large.close();}
+    QApplication::setFont(oldFont);
 }
 void exercise(const QString &directory){
     QSettings settings;settings.setValue("display/unit","mm");settings.setValue("export/remember",false);

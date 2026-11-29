@@ -1,0 +1,9 @@
+{
+  "baseline_iou": 0.810530732650103,
+  "grid_best_iou": 0.862563120803507,
+  "grid_best_short": 0.3,
+  "grid_best_tall": 0.95,
+  "candidate_short": 0.3,
+  "candidate_tall": 0.95,
+  "candidate_iou": 0.862563120803507
+}

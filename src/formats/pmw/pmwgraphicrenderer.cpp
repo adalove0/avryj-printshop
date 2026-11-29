@@ -248,7 +248,8 @@ void paintGraphic(
             glyphs = fit.map(glyphs);
             if (object.headlineWarpEnabled && object.headlineWarpKind==2) {
                 if (object.headlineWarpPreset==59)
-                    glyphs=taperedHeadlinePath(glyphs,face);
+                    // Artist silhouette fit, not a decoded preset definition.
+                    glyphs=taperedHeadlinePath(glyphs,face,0.30,false,0.95);
                 else if (object.headlineWarpPreset==32 || object.headlineWarpPreset==33)
                     glyphs=taperedHeadlinePath(glyphs,face,0.542,object.headlineWarpPreset==32);
             }
