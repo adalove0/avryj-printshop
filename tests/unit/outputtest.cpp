@@ -78,6 +78,12 @@ void syntheticRecordedArch() {
     const auto taper=pmw_detail::taperedHeadlinePath(path,QRectF(0,0,1000,1000));
     check(!taper.contains(QPointF(100,200)),"Taper shortens left");
     check(taper.contains(QPointF(900,200)),"Taper preserves taller right");
+    check(!taper.contains(QPointF(100,800)),"Taper shortens left symmetrically");
+    check(taper.contains(QPointF(100,300)) && taper.contains(QPointF(100,700)),
+          "Taper retains both sides of left centerline");
+    check(taper.contains(QPointF(900,200)) && taper.contains(QPointF(900,800)),
+          "Taper retains both sides of taller right");
+    check(taper.contains(QPointF(10,500)),"Taper preserves centerline");
     put32(0x12,2000);
     check(!pmw_detail::readArchEnvelope(raw,false,top,bottom),"Invalid control point rejected");
 }

@@ -70,3 +70,11 @@ Corrected local headline fill direction to +sin; zero-angle CONSUME unchanged
 by construction, native regression still needed. Span/warp/extrusion not
 corrected. Keep artist reference and crop private; probe accepts exact crop.
 No further XP work requested for now.
+
+## Latest native gradient and preset 59
+
+Ada supplied current.png after 6d4ad2a. Native gradient direction validated
+against artist reference; 7,653 changed pixels, confined to SO COOL region.
+See headline-centered-taper.md for measurements and isolated centerline
+correction. Native build and tests for centered taper pending. Do not change
+ordinary arches, rotation, extrusion depth or face weight without evidence.

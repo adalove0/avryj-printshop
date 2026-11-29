@@ -116,3 +116,13 @@ See [graphic-view-research.md](graphic-view-research.md). Two existing shadow co
 ## Native evidence follow-up
 
 See [native-fidelity-evidence.md](native-fidelity-evidence.md). CONSUME is pixel-identical to v3; cigarettes differs by 2.0009%, visually in the corrected strokes. CIG-07/08 are visually confirmed in the new render (exact join/cap still provisional). Diagnostic registration establishes that most composition landmarks correspond under independent-axis scaling; it does not validate physical dimensions. The lower title warp/placement is visibly still wrong, not just its outline. The new `--fonts` diagnostic needs native validation before further font/warp changes.
+
+## Artist reference, gradient and taper follow-up
+
+The artist JPEG supersedes XP for intended visual fidelity. Both ordinary
+arches are close; do not treat the earlier XP lower-arch discrepancy as a
+renderer defect. See `headline-gradient-research.md` and
+`headline-centered-taper.md`: native gradient direction validated (+27.47°).
+Preset 59 now uses a provisional centered taper, based on the unrotated
+artist reference. Verify native rendering; exact height ramp, gradient
+extent, face weight, outline and extrusion remain unresolved.

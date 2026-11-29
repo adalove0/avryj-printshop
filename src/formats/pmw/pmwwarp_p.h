@@ -121,13 +121,16 @@ inline QPainterPath recordedArchPath(const QPainterPath &source, const QRectF &b
 
 // Preset 59: visual hypothesis from the supplied reference, not a
 // recovered preset definition. The right-hand glyphs are taller.
+// The artist reference, unrotated into object coordinates, supports a
+// fixed vertical centerline rather than a fixed lower edge. The scale
+// ramp (0.40 to 1.00) remains provisional.
 inline QPainterPath taperedHeadlinePath(const QPainterPath &source, const QRectF &box)
 {
     if (box.isEmpty()) return source;
     return warpContours(source,box,[&](QPointF p) {
         const double u=std::clamp((p.x()-box.left())/box.width(),0.0,1.0);
         const double v=(p.y()-box.top())/box.height();
-        return QPointF(p.x(),box.top()+box.height()*(1-(1-v)*(0.40+0.60*u)));
+        return QPointF(p.x(),box.top()+box.height()*(0.5+(v-0.5)*(0.40+0.60*u)));
     });
 }
 }
