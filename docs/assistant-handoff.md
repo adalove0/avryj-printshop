@@ -89,3 +89,16 @@ versus measured 521.5 px; decode and use 1.25 VIEW conversion, fallback for
 invalid spans. CONSUME's span also changes slightly; validate both. Face
 bounds including extrusion, font weight/stroke, taper magnitude and effect
 remain unresolved. Do not claim native build/CTest until Ada reports it.
+
+### After recorded headline span and GUI polish
+
+User provided native `current(2).png` (cigarettes) and `current(3).png`
+(CONSUME) following e390f05. See `headline-span-research.md` and
+`headline-span-validation.json`: the native gradient extent matches the
+serialized model closely (525.18 vs artist 521.50 px), changes isolated to
+headline. CONSUME background unchanged; still needs complete artist reference.
+Do not infer successful CTest from receipt of the renders. Next native GUI
+checkpoint documented in `gui-workflow-polish.md`: profiles, units, direct
+batch, sheet scaling/grid and color preview, with fourth offscreen CTest
+`desktop-workflow`. No rendering changes. Current native Qt tests not yet run
+by assistant; local configure fails at missing Qt6 development installation.

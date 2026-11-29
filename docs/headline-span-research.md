@@ -63,3 +63,24 @@ rendering. Native tests cover recorded and fallback spans; not executed here.
 
 Next: rebuild/CTest; run render_regression.py and send both current images.
 No new original Print Shop files requested. Preserve artist JPEG privately.
+
+## Native render validation after e390f05
+
+Ada supplied two new 1350×1800 PNGs. `current(2).png` SHA-256
+`36ca5690b9fda5cc6a3b04bc46201bd98edc1d77d9372c3c8838cf5a2ab18e76`:
+7,826 changed pixels versus `current(1).png`, inclusive bbox
+x=902..1348, y=843..1109, no changes elsewhere. Compare the same 11 narrow
+connected glyph-face regions in both images using `tools/validate_recorded_span.py`
+(exact hashes and crop-specific IDs; diagnostic only). It measures 585.54 →
+525.18 px in artist-JPEG coordinates (isotropic 1536/1350 conversion),
+27.466° → 27.460°, median ramp residual 0.00030 → 0.00031. The artist fit
+was 521.50 px: new span error ≈0.71%. This supports the recorded extent
+model on SO COOL. See `headline-span-validation.json`. This is not a complete
+fidelity measurement and does not resolve extrusion/face allocation.
+
+CONSUME `current(3).png` SHA-256
+`5437609d26035cf839519468d3522710607dc1605c2d8fa477b529bb3ad55161`:
+172,024 changed pixels versus the tracked v3 baseline, inclusive bbox
+x=95..1259, y=772..1029. The background is unchanged. No matching complete
+artist CONSUME reference, so cannot establish its new extent fidelity.
+No further PMW renderer changes in the GUI checkpoint.

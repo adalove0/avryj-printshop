@@ -1,0 +1,14 @@
+{
+  "before": {
+    "samples": 3278,
+    "angle_deg": 27.465559475942786,
+    "span_artist_px": 585.5441064766976,
+    "median_t_residual": 0.00030269795316542614
+  },
+  "after": {
+    "samples": 3276,
+    "angle_deg": 27.460258123975898,
+    "span_artist_px": 525.1805117738896,
+    "median_t_residual": 0.0003140540701900285
+  }
+}

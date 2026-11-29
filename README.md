@@ -325,3 +325,20 @@ Windows). C++ consumers use the `avryj_printshop` namespace and
 Reconfigure existing build directories and select the new desktop target in
 Qt Creator. Existing SIG fixtures and visual reference images are unchanged.
 The repository directory itself may retain its old name.
+
+### Placement profiles and workflow review
+
+In **Precision print**, use **Printer profiles…** to save named source-area,
+anchor and offset settings, with optional notes about paper/media/resolution.
+These are Avryj Printshop presets, not native printer-driver profiles. Use
+**Printer settings…** to change actual driver choices; the preview checks the
+resulting geometry without scaling. The reset button restores app placement.
+The multi-item dialog supports physical size or percentage edits, adjustable
+snap spacing and a live estimate of how many copies fit. Export can open the
+batch queue with the loaded artwork and common format/resolution/destination;
+batch preserves each source's own size. The raster color preview compares
+working-space conversions in sRGB, not a calibrated printer proof.
+
+Developer validation: `ctest --preset debug` includes the offscreen
+`desktop-workflow` suite. It uses temporary settings and never prints to
+hardware. See [GUI workflow polish](docs/gui-workflow-polish.md).

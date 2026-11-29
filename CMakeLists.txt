@@ -112,6 +112,8 @@ qt_add_executable(avryj-printshop
     apps/desktop/previewwidget.h
     apps/desktop/updatecheck.h
     apps/desktop/precisionprint.h
+    apps/desktop/printerprofiles.h
+    apps/desktop/profiledialog.h
     apps/desktop/workflowdialogs.h
     apps/desktop/sheetdialog.h
     apps/desktop/diagnosticlog.h
@@ -144,6 +146,10 @@ if(BUILD_TESTING)
     target_link_libraries(avryj-printshop-output-test PRIVATE avryj_printshop_print)
     add_executable(avryj-printshop-workflow-test tests/unit/workflowtest.cpp)
     target_link_libraries(avryj-printshop-workflow-test PRIVATE avryj_printshop_print)
+    add_executable(avryj-printshop-desktop-workflow-test tests/unit/desktopworkflowtest.cpp)
+    target_link_libraries(avryj-printshop-desktop-workflow-test PRIVATE avryj_printshop_print Qt6::Widgets)
+    add_test(NAME desktop-workflow COMMAND avryj-printshop-desktop-workflow-test)
+    set_tests_properties(desktop-workflow PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_test(NAME artwork-workflow COMMAND avryj-printshop-workflow-test)
     set_tests_properties(artwork-workflow PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_test(NAME output-geometry COMMAND avryj-printshop-output-test)

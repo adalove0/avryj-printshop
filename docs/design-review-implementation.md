@@ -41,3 +41,12 @@ Statuses: **written** = C++ code exists but native compilation/acceptance pendin
 3. Test all new GUI interactions on Fedora: folder navigating, Ctrl-wheel, reset state, directory fields, unit persistence, untagged size dialog/cancel, actual export, batch collision/malformed input/cancellation, profile assignment vs conversion, clipping consent, drag/snap/fill, native printer-dialog cancellation, logs. Test small displays and many files. Reconcile design notes not yet implemented. Run Windows Actions and test actual packaged EXE without MSYS2; confirm graphical updater still works and previous package retained if build fails.
 4. Compare the supplied 4961×4252 600 DPI PNG against the matching PDF and IrfanView physical output, *same printer/media/settings*. Confirm intended 210.016×180.002 mm, no resampling by default, driver geometry and restrictions. Use synthetic 1-inch and multi-item targets before artwork; record numeric measurements. Do not claim Canon full-letter glossy enabled. Capture exact print-service ICC specification. Mechanical/optical pitch test examples and new SIG fixtures remain outstanding.
 5. After actual P1 fidelity work and printing validation, broaden input to PDF/SVG and page abstraction, color preview/custom ICC, full UI settings, batch estimates, editable printer profiles, and optional pitch/Lentigram inspection as prioritized. Keep all exploratory code separate from PMW decoder.
+
+## Subsequent native GUI polish
+
+See `gui-workflow-polish.md` for the update after e390f05. UX-02/08 now link
+export directly to batch (queue, destination and common format/DPI/pixel policy);
+UX-03/10 have an editable app-side profile manager, shared units and direct
+access to native driver settings; UX-04 has bidirectional percent/size controls,
+adjustable snapping and copy-count preview; UX-05 has a working-space thumbnail
+comparison. These changes are code written, pending native build and GUI tests.

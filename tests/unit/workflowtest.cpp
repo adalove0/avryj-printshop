@@ -1,4 +1,6 @@
 #include <avryj-printshop/artwork.h>
+#include "../../apps/desktop/printerprofiles.h"
+#include <limits>
 #include <avryj-printshop/sheet.h>
 #include <QGuiApplication>
 #include <QFile>
@@ -39,6 +41,27 @@ void rasterRoundtrip() {
     QFile untagged(d.filePath("untagged.png"));check(untagged.open(QIODevice::WriteOnly)&&untagged.write(stripped)==stripped.size(),"Write PNG without pHYs");untagged.close();check(!Artwork::load(untagged.fileName()).sizeFromMetadata,"Missing density never treated as explicit");
     if(QImageWriter::supportedImageFormats().contains("jpeg")) {o.sizeMm=a.scene.paperSizeMm;o.keepPixels=true;o.dpi=300;exportArtwork(d.filePath("out.jpg"),a,o);const auto jpeg=QImage(d.filePath("out.jpg"));check(!jpeg.isNull()&&!jpeg.hasAlphaChannel(),"JPEG flattens alpha");}
 }
+void profileRoundtrip(){
+    using namespace desktop;
+    QTemporaryDir dir;check(dir.isValid(),"Profile test directory");
+    const auto path=dir.filePath("profiles.ini");
+    PrinterProfile p{"Glossy / Letter",OutputArea::Canvas,{PrintAnchor::Custom,{12.345,-4.567}},"Driver settings are advisory"};
+    {QSettings settings(path,QSettings::IniFormat);check(writePrinterProfiles(settings,{p}),"Save profile");}
+    QSettings settings(path,QSettings::IniFormat);auto saved=readPrinterProfiles(settings);
+    check(saved.size()==1&&saved.first().name==p.name&&saved.first().driverNotes==p.driverNotes,"Profile reload");
+    check(saved.first().placement.anchor==PrintAnchor::Custom&&saved.first().area==OutputArea::Canvas,"Profile enums");
+    closeTo(saved.first().placement.offsetMm.x(),12.345,1e-9,"Profile x in mm");
+    closeTo(saved.first().placement.offsetMm.y(),-4.567,1e-9,"Profile y in mm");
+    check(!writePrinterProfiles(settings,{p,p}),"Reject duplicate profile names");
+    auto invalid=p;invalid.placement.offsetMm.setX(std::numeric_limits<double>::infinity());
+    check(!writePrinterProfiles(settings,{invalid}),"Reject invalid offsets");
+    check(readPrinterProfiles(settings).size()==1,"Rejected write retains previous list");
+    auto entries=settings.value("printing/profilesV1").toList();entries.append(QVariantMap{{"name","bad"},{"area",9},{"anchor",0},{"xMm",0},{"yMm",0}});settings.setValue("printing/profilesV1",entries);
+    check(readPrinterProfiles(settings).size()==1,"Skip invalid persisted entry");
+    p.driverNotes="Updated";check(writePrinterProfiles(settings,{p}),"Update saved profile");
+    check(readPrinterProfiles(settings).first().driverNotes=="Updated","Profile edits persist");
+    check(writePrinterProfiles(settings,{}),"Remove profile");check(readPrinterProfiles(settings).isEmpty(),"Profile removal persists");
+}
 void sheetGeometry(){
     const QRectF page(5,8,100,150);auto scene=Output::compactCalibrationScene();
     SheetItem item{"test",scene,QRectF(5,8,25,25)};
@@ -55,4 +78,4 @@ void sheetGeometry(){
     OutputOptions opts;opts.dpi=100;opts.area=OutputArea::Canvas;opts.targetSizeMm={50.8,25.4};const auto stretched=Output::raster(scene,opts);check(stretched.size()==QSize(200,100),"Explicit vector raster size");check(stretched.pixelColor(190,90)==QColor(Qt::black),"Vector content scales with target");
 }
 }
-int main(int argc,char **argv){QGuiApplication app(argc,argv);try{rasterRoundtrip();sheetGeometry();return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}
+int main(int argc,char **argv){QGuiApplication app(argc,argv);try{rasterRoundtrip();sheetGeometry();profileRoundtrip();return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}
