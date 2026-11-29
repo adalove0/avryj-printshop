@@ -56,3 +56,17 @@ Use `design-review-implementation.md` as the latest implementation and design le
 ## Native validation and research follow-up
 
 Ada reports Fedora build of the major checkpoint e67db47: configuration and 40/40 build steps completed; artwork-workflow (2.42 s), output-geometry (2.55 s), pmw-corpus (0.33 s) all passed, total 5.30 s. This is user-provided native evidence, not independent assistant execution. The first visual regression attempt stopped on missing Pillow. No XP work desired right now. See `graphic-view-research.md` for verified raw corpus relationships and the no-Pillow `tools/collect_fidelity_evidence.py` command. No renderer or C++ changes in the follow-up commit. GUI/hardware/Windows acceptance and visual fidelity remain pending.
+
+## Artist reference and headline gradient follow-up
+
+Native font report supplied by Ada: all six primary requested families match;
+CONSUME background ExtraBold upright, cigarette ordinary text Comic Sans
+Regular, both headlines request semibold italic but QRawFont style Regular.
+Do not equate QFontInfo exactMatch with identical glyph shapes. Artist JPEG
+(see headline-gradient-research.md for hash) is preferred over XP for cigarette
+visual fidelity. Both arches are close; no lower-arch rewrite. Measured SO COOL
+fill ramp angle is +27.80 degrees in screen coordinates vs previous -62.55.
+Corrected local headline fill direction to +sin; zero-angle CONSUME unchanged
+by construction, native regression still needed. Span/warp/extrusion not
+corrected. Keep artist reference and crop private; probe accepts exact crop.
+No further XP work requested for now.

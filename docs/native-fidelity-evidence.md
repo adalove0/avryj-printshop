@@ -26,3 +26,10 @@ Aligned inspection: the skull, oval, card and most clipart boundaries register w
 The supplied `fc-match` results are regular-face probes: Times New Roman resolves to Liberation Serif, NewZurica to Noto Sans; Comic Sans MS, BBH Bogle and Hanken Grotesk are present. These are not Qt's actual face selections for weighted/italic requests. The new CLI `--fonts` command uses the same request-building functions as the painter and reports stored name, requested family/weight/italic/pixel size, QFontInfo match and QRawFont primary face. It does not report every per-glyph fallback. No intended font request or rendering change; native rebuild and regression are required. Collector includes the new mode. Current ordinary shadow is unrendered (rectangle shadow control is black, not the same fill as green; no original control PNG to infer the shadow from). Both explicit controls warn about unsupported effects. Do not infer a shadow rendering formula from the current render.
 
 Next minimal task: rebuild, ctest, run `--fonts` on CONSUME and cigarettes. No XP fixtures yet. Later obtain matching font/reference exports, especially complete CONSUME. Keep actual-size print verification separate from registered image diagnostics.
+
+## Superseding reference
+
+The subsequent artist JPEG establishes both arches are close to the intended
+artwork. The XP-based lower-arch discrepancy above is not sufficient evidence
+for changing the envelope. See `headline-gradient-research.md` for the native
+font reports and new quantitative fill-angle evidence.

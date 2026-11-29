@@ -26,6 +26,18 @@ retains its detailed visual findings.
 - The v3 renders are 1350×1800 at nominal 180 DPI. Both cigarette variants have
   identical v3 PNGs and diagnostics; preserve their distinct source SIGs.
 
+## Artist JPEG reference and next change (2026-11-28)
+
+Avery's supplied `SAVEARTSPACE - AVERY JOHNSON NUMBER 2.jpg` supersedes the XP
+export as the preferred **visual** reference for cigarettes. Its 1536x2048
+aspect ratio matches the native 1350x1800 canvas. JPEG compression and absent
+absolute density prevent pixel-exact or physical-size acceptance. Preserve the
+original privately. Both arches are close against this reference; withdraw the
+previous proposal to alter the lower arch based on the XP comparison. The
+brown card and donut strokes are visually confirmed. The largest remaining
+mismatch is SO COOL. See `headline-gradient-research.md` for measured fill
+angle, Qt font diagnostics and the targeted candidate correction.
+
 ## Open visual issues
 
 | ID | Area | User observation / evidence | Next step |
@@ -35,14 +47,14 @@ retains its detailed visual findings.
 | CON-03 | Headline slant | Original top of glyph farther right. | Isolate font style fields and synthetic shear. |
 | CON-04 | Headline shadow/outline | Original appears to have subtle right-hand shadow, not uniform outline. | Compare mode 17/0, effect 0/0, displacement 500/-500 with matched effect fixtures. Avoid guessing that the displacement enables a shadow. |
 | CON-05 | Headline gradient | Colors and stop placement visually match. | Preserve. |
-| CIG-01 | Upper/lower red title | Arch geometry, letter spacing and placement accepted; glyphs too broad, outlines too thin. Lower title also needs comparison of dash/second-line visibility and contour proportions. | Investigate character-scale / outline stroke semantics with controlled fonts/warps. |
+| CIG-01 | Upper/lower red title | Arch geometry, letter spacing and placement accepted; glyphs too broad, outlines too thin. Artist JPEG confirms both arches are close; preserve them. | Investigate character-scale / outline stroke semantics with controlled fonts/warps. |
 | CIG-02 | Red title color | Original appears redder, ours more orange. Both v3 and XP PNG upper-title region contain exact #ff0000 pixels; serialized color resolves to #ff0000. | Preserve fill; investigate border-to-fill ratio and antialiasing. |
 | CIG-03 | SO COOL taper | Original fits into smoke cloud; ours is too large from start to end. | Resolve preset 59 geometry, internal vs external effect bounds. |
 | CIG-04 | SO COOL positioning | Ours angled differently; shadow visually blends with smoke in original. | Validate intrinsic and object transforms, effect bounds. |
-| CIG-05 | SO COOL gradient | Original blue SO, blue/magenta C, magenta/orange O's, orange/yellow/lime L. Ours wrong. | Primary six colors and stop positions already decoded. All six midpoint floats are 0.5. Prioritize angle sign, projection domain, extent, transform and stop application over interpolation. |
+| CIG-05 | SO COOL gradient | Original blue SO, blue/magenta C, magenta/orange O's, orange/yellow/lime L. Ours wrong. | Primary six colors and stop positions already decoded. All six midpoint floats are 0.5. Angle sign corrected based on measured artist JPEG; native validation pending. Extent and face bounds remain provisional. |
 | CIG-06 | SO COOL extrusion | Original colored outer effect differs; direction and depth not yet understood. | Isolate effect kind 1/mode 5, signed displacement -1413/0, secondary orange-to-white gradient. |
-| CIG-07 | Rounded card | Brown border too thin. | This update interprets Path width 6 as 6 pt, RGB #996633; needs new render validation. |
-| CIG-08 | Donut / ellipse | Thin black outline on inner and outer edges missing at preview scale. | This update interprets Path width 1 as 1 pt; odd-even fill still preserved. Needs visual validation. |
+| CIG-07 | Rounded card | Brown border too thin. | This update interprets Path width 6 as 6 pt, RGB #996633; visually confirmed in native evidence; retain existing point-width model. |
+| CIG-08 | Donut / ellipse | Thin black outline on inner and outer edges missing at preview scale. | This update interprets Path width 1 as 1 pt; odd-even fill still preserved. Visually confirmed in native evidence. |
 | PRINT-01 | Physical output | Passed: user reported exact print on Avery's Surface/printer on 2026-11-28. No numeric axis measurements or printer metadata supplied. | Record printer/driver, settings and dimensions when available; test real artwork and lenticular registration separately. |
 | PRINT-02 | Canon MG2522 | Avery uses Letter glossy photo paper, attaches lens afterward. Canon support code 4102 documents glossy size constraints. | Precision print placement and registration targets added; validate on supported photo media. Full-Letter glossy remains unsupported by the documented driver; investigate legitimate alternate driver/media/printer support. |
 | WIN-01 | Packaging | Native Windows build and physical printing succeeded; standalone launch reported missing GCC, libgobject and libgsf DLLs. | Validate revised collector, system-only PATH smoke test and desktop updater on Avery's Surface. |

@@ -1,0 +1,27 @@
+{
+  "detail_sha256": "dac3dff5b01625f333272854d53d1ee512774139761419ad0adb4dd289c1960a",
+  "artist": {
+    "sample_count": 18417,
+    "coefficients": [
+      0.0016962300104021017,
+      0.0008943398564527426,
+      -0.2935988578312322
+    ],
+    "angle_y_down_deg": 27.80050814884092,
+    "unit_ramp_span_px": 521.4958074276423,
+    "median_absolute_t_residual": 0.0029801060110079547,
+    "p90_absolute_t_residual": 0.006664841145190749
+  },
+  "previous_candidate": {
+    "sample_count": 3613,
+    "coefficients": [
+      0.0007871815868428464,
+      -0.0015152495832436296,
+      0.7137492486083892
+    ],
+    "angle_y_down_deg": -62.547842535896116,
+    "unit_ramp_span_px": 585.6435126737684,
+    "median_absolute_t_residual": 0.0002966309454415228,
+    "p90_absolute_t_residual": 0.0006817427034935598
+  }
+}

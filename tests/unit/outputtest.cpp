@@ -8,6 +8,7 @@
 #include <avryj-printshop/pmwscenereader.h>
 #include "../../src/formats/pmw/pmwwmf.h"
 #include "../../src/formats/pmw/pmwwarp_p.h"
+#include "../../src/formats/pmw/pmwrender_p.h"
 #include <QGuiApplication>
 #include <QTemporaryDir>
 #include <QFile>
@@ -79,6 +80,24 @@ void syntheticRecordedArch() {
     check(taper.contains(QPointF(900,200)),"Taper preserves taller right");
     put32(0x12,2000);
     check(!pmw_detail::readArchEnvelope(raw,false,top,bottom),"Invalid control point rejected");
+}
+void syntheticHeadlineGradient() {
+    PmwSceneObject object;
+    object.bounds=QRectF(10,20,400,200);
+    object.headlineGradientStops={{0.05,QColor(Qt::red)},{0.95,QColor(Qt::blue)}};
+    object.headlineGradientAngle=0;
+    auto gradient=pmw_detail::headlineRenderGradient(object);
+    check(gradient.start()==QPointF(10,120) && gradient.finalStop()==QPointF(410,120),
+          "Zero angle headline gradient unchanged");
+    object.headlineGradientAngle=std::acos(-1.0)/4.0;
+    gradient=pmw_detail::headlineRenderGradient(object);
+    const QPointF delta=gradient.finalStop()-gradient.start();
+    check(delta.x()>0 && delta.y()>0 && std::abs(delta.x()-delta.y())<1e-8,
+          "Positive headline fill angle slopes down-right in local coordinates");
+    check(gradient.stops()==object.headlineGradientStops,"Headline fill retains stored stops");
+    object.headlineGradientAngle=-std::acos(-1.0)/4.0;
+    gradient=pmw_detail::headlineRenderGradient(object);
+    check(gradient.finalStop().y()<gradient.start().y(),"Negative fill angle slopes up-right");
 }
 void syntheticComposition() {
     PmwScene scene;
@@ -258,6 +277,7 @@ int main(int argc,char **argv) {
         if (app.arguments().size()>1) return corpus(app.arguments().at(1));
         syntheticWmf();
         syntheticComposition();
+        syntheticHeadlineGradient();
         syntheticArch();
         syntheticRecordedArch();
         syntheticCalibration();

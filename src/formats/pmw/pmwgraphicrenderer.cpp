@@ -60,6 +60,22 @@ QFont headlineRenderFont(const PmwSceneObject &object)
     return font;
 }
 
+QLinearGradient headlineRenderGradient(const PmwSceneObject &object)
+{
+    // Headline fill angle is in local Y-down coordinates, unlike the
+    // recorded extrusion angle. Artist JPEG color-ramp fits support +sin
+    // for the stored 45-degree fill, after applying scene rotation.
+    // The projection extent is still provisional.
+    const QPointF direction(std::cos(object.headlineGradientAngle),
+                            std::sin(object.headlineGradientAngle));
+    const auto center = object.bounds.center();
+    const double half = (std::abs(direction.x())*object.bounds.width() +
+                         std::abs(direction.y())*object.bounds.height())/2.0;
+    QLinearGradient gradient(center-half*direction, center+half*direction);
+    gradient.setStops(object.headlineGradientStops);
+    return gradient;
+}
+
 void paintGraphic(
     QPainter &painter,
     const PmwSceneObject &object)
@@ -160,16 +176,7 @@ void paintGraphic(
             if (object.headlineGradientStops.isEmpty()) {
                 painter.fillPath(glyphs,object.headlineColor);
             } else {
-                // Candidate angle is in radians in the source Y-up
-                // coordinate system. Use object space, not font space.
-                const QPointF direction(std::cos(object.headlineGradientAngle),
-                                        -std::sin(object.headlineGradientAngle));
-                const auto center = object.bounds.center();
-                const double half = (std::abs(direction.x())*object.bounds.width() +
-                                     std::abs(direction.y())*object.bounds.height())/2.0;
-                QLinearGradient gradient(center-half*direction,
-                                         center+half*direction);
-                gradient.setStops(object.headlineGradientStops);
+                const auto gradient = headlineRenderGradient(object);
                 painter.fillPath(glyphs,QBrush(gradient));
             }
             // Candidate outline modes: plain=1, outlined=4, SO COOL=2,

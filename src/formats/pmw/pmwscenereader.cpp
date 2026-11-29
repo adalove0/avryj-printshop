@@ -188,7 +188,7 @@ PmwScene PmwSceneReader::read(
                             : QString("Headline warp preset %1 is not rendered").arg(object.headlineWarpPreset));
                     if (object.headlineEffectKind!=0)
                         scene.warnings << "Headline secondary effect rendering and displacement are provisional";
-                    if (!object.headlineGradientStops.isEmpty()) scene.warnings << "Headline gradient direction/interpolation is provisional";
+                    if (!object.headlineGradientStops.isEmpty()) scene.warnings << "Headline gradient mapping and extent are provisional";
                     if (!object.image.isNull()) scene.warnings << "Raster crop/transform semantics are provisional";
                     if (objectReader.u32(0x60) != 0)
                         scene.warnings << "Object effects (including shadows) may not be rendered";
