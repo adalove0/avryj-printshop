@@ -5,6 +5,8 @@
 
 #include <QWidget>
 #include <QPainter>
+#include <QWheelEvent>
+#include <cmath>
 
 #include <optional>
 #include <algorithm>
@@ -23,7 +25,7 @@ public:
     void setScene(avryj_printshop::PmwScene scene)
     {
         m_scene = std::move(scene);
-        update();
+        resetZoom();
     }
 
     const avryj_printshop::PmwScene *scene() const { return m_scene ? &*m_scene : nullptr; }
@@ -34,7 +36,21 @@ public:
         update();
     }
 
+    void resetZoom() {m_zoom=1;setMinimumSize(200,200);update();}
+    void zoomBy(double factor) {
+        if(!m_scene)return;
+        m_zoom=std::clamp(m_zoom*factor,1.0,8.0);
+        if(m_zoom<=1.0){resetZoom();return;}
+        const auto available=parentWidget()?parentWidget()->size():size();
+        const auto page=m_scene->paperSizeMm;
+        if(page.isEmpty())return;
+        const auto scale=std::min(available.width()/page.width(),available.height()/page.height());
+        setMinimumSize(std::max(200,qRound(page.width()*scale*m_zoom)+48),std::max(200,qRound(page.height()*scale*m_zoom)+48));update();
+    }
 protected:
+    void wheelEvent(QWheelEvent *e) override {
+        if(e->modifiers()&Qt::ControlModifier){zoomBy(std::pow(1.25,e->angleDelta().y()/120.0));e->accept();}else QWidget::wheelEvent(e);
+    }
     void paintEvent(QPaintEvent *) override
     {
         QPainter painter(this);
@@ -51,7 +67,7 @@ protected:
             painter.drawText(
                 rect(),
                 Qt::AlignCenter,
-                "Open a Print Shop document"
+                "Open artwork"
             );
 
             return;
@@ -95,5 +111,6 @@ protected:
 private:
     std::optional<avryj_printshop::PmwScene> m_scene;
 
+    double m_zoom=1.0;
     bool m_showBounds = false;
 };

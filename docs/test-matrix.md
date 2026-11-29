@@ -23,9 +23,9 @@
 | T14 | Page/vector conversion | Known-size PDF (including multipage, rotations/page boxes) and SVG (units/viewBox, fonts, transparency, raster embeds). Compare geometry, page selection, vector content vs raster fallback, unsupported warnings. | Planned |
 | T15 | Legacy/authoring imports | Standalone WMF with known bounds and existing decoder primitives; representative XCF with layers/masks and known composite. Compare with original app reference; do not claim editable round trip. | Planned feasibility |
 | T16 | Conversion workflow | Open inspect export print from supported inputs; explicit destination/overwrite choice, no source mutation; test page count, missing size, warnings, export cancellation, unsupported features; test Windows GUI with no terminal. | Planned |
-| T17 | Format education/preflight | Loaded type blurb, actual metadata and capabilities; target/settings changes update truthful loss summary. Test SIG→PNG, alpha PNG→JPEG, profile/bit-depth changes, multipage PDF→raster and animated GIF→still; no warnings about features absent in source, no claim of editable round trip. Explicit acknowledgment or rejection on material loss. | Planned |
+| T17 | Format education/preflight | Loaded type blurb, actual metadata and capabilities; target/settings changes update truthful loss summary. Test SIG→PNG, alpha PNG→JPEG, profile/bit-depth changes, multipage PDF→raster and animated GIF→still; no warnings about features absent in source, no claim of editable round trip. No routine acknowledgement gate; explicit decisions for approximate rendering, overwrite or deliberate clipping. | Planned |
 | T18 | ICC management | Inspect tagged sRGB/wide gamut and untagged/invalid profiles. Test preserve, explicit assign vs convert, target embedding/reopen, known reference color patches/tolerances, no silent tag loss, no resampling. Capture print-service spec, driver/app management and physical test separately; do not claim colorimetric equality from RGB values. | Metadata evidence in F14; implementation/physical test pending |
-| T19 | Multi-item actual-size sheet | Different-sized items and repeated copies on accepted sheet, landscape, gaps, boundary and overlap rejection, one impossible fit, optional permitted 90° rotation. Measure each item and spacing in PDF and physical output; no silent scale/crop or automatic rotation of lens-sensitive content. | Planned |
+| T19 | Multi-item actual-size sheet | Different-sized items and repeated copies on accepted sheet, landscape, gaps, boundary rejection, deliberate overlap and clipping, one impossible fit, optional permitted 90° rotation. Measure each item and spacing in PDF and physical output; no silent scale/crop or automatic rotation of lens-sensitive content. | Planned |
 
 ## Fixtures / evidence requests, stable IDs; prioritize by P-level
 
@@ -63,3 +63,13 @@ Pitch observation record (research notes, **not a new product schema**): session
 5. Lentigram sample inspected read-only; pitch workflow and further schema validation remain research, not implementation. DNG and native authoring deferred.
 
 T07 update: exact decoded RGB comparison and near-identical PDF/PNG physical geometry passed for the final lenticular artwork control pair (F14). Physical print comparison, cause of failing application sizing, actual pitch-test pair F07 and ICC appearance remain unverified. This is not a new native application test.
+
+## Major checkpoint native acceptance additions (all pending)
+
+- T20: `artwork-workflow` synthetic C++ suite: anisotropic pHYs, missing density, preserved pixels/alpha, explicit ICC assignment vs conversion, sizing limits/source protection, JPEG flattening, actual-size sheet geometry and PDF print. Run with existing output/corpus tests.
+- T21: both design reviews as acceptance script, including folder navigation, unit prefs, zoom, export directory/reset, native print reset, batch queue, drag/snap and fit/fill/clipping. See UX-01–12 in design-review-implementation.md; verify written subset first, open requirements are not implemented.
+- T22: packaging smoke with calibration PNG→JPEG outside MSYS2 PATH; optional TIFF plugin; confirm staged replacement and update notification.
+- T23: compare original 600 DPI F14 PNG with IrfanView and Avryj Printshop in supported print configurations. Numeric dimensions, DPI and media captured. No claim of Canon Letter glossy bypass.
+- F17: actual mechanical and optical pitch-test samples (B&W and color where available) with X/Y DPI and physical dimensions; preserve closest candidate and no-match transitions. No extra artist work unless needed.
+
+Native configure attempt in this checkpoint failed before compilation because Qt6Config.cmake is unavailable; independent binary and shell/Python tests are separate evidence, not T20–23 passes.

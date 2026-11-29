@@ -2,13 +2,11 @@
 
 An experimental, read-only decoder and physical output tool for legacy Print
 Shop `.sig` artwork. This source update retains the original C++20 / Qt 6.5+
-/ libgsf stack and CMake presets. PMW is the only implemented document input
-format so far. The planned v1 is an artist file manipulation toolchain:
-faithful SIG reading first, improved printing second, unified import/export
-third. No general conversion feature is implemented yet.
+/ libgsf stack and CMake presets. The planned v1 is an artist file manipulation toolchain: faithful SIG reading first, improved printing second, unified import/export third. The major experimental workflow revision adds PNG/JPEG/single-image TIFF input (codec-dependent), export controls and multi-item sheets. Native acceptance is pending; do not treat this as a validated release.
 
 ## Planning and research
 
+- [Design review implementation and release checklist](docs/design-review-implementation.md) — new behavior, limits, and both reviews.
 - [Requirements and prioritized backlog](docs/requirements.md) — current scope and observed artist workflow.
 - [Acceptance tests and fixture matrix](docs/test-matrix.md) — next evidence to collect.
 - [Assistant handoff](docs/assistant-handoff.md) — current status and continuation instructions.
@@ -57,13 +55,36 @@ and a printable area containing the artwork. Precision print permits placing the
 unchanged source on a different driver-supported page. Neither mode fits to page.
 The native driver may still have settings outside avryj-printshop's control.
 
-The preview displays the entire physical sheet, with object bounds off by
-default. File > Export and File > Print are available; View > Document
-information lists fidelity warnings.
+The workspace has collapsible folder and document-information docks, viewer-local zoom,
+Ctrl+wheel and units in the properties dock. View > Preferences controls default units
+and the large raster buffer warning. File > Export lets you set physical dimensions,
+DPI, destination, resampling, JPEG quality and raster profile assignment/conversion.
+The default keeps original raster pixel dimensions (no resampling); JPEG and explicit
+color conversions can still change samples. Source files remain untouched. PNG density
+is read from pHYs; JPEG/TIFF and untagged inputs require size confirmation. Batch conversion
+uses shared settings, skips unverified densities and existing destinations, and reports
+actual output sizes. File > Multi-item precision sheet selects driver settings then lets
+you place/duplicate/resize items, drag or snap, arrange or explicitly shrink/clip, and fill
+with copies. Driver capabilities are not bypassed. Full details and limitations in
+[design review implementation](docs/design-review-implementation.md).
+
+Developer-only reproducible raster conversion:
+
+```sh
+./build/debug/avryj-printshop-cli source.png --convert output.pdf
+./build/debug/avryj-printshop-cli source.jpg --convert output.png --size-mm 180 120
+./build/debug/avryj-printshop-cli source.png --convert output.jpg --dpi 300
+```
+
+`--convert` refuses existing destinations. `--dpi` explicitly resamples; without it
+raster inputs keep source pixel dimensions. TIFF requires the optional Qt imageformats
+plugin (`qt6-qtimageformats` on Fedora; `mingw-w64-ucrt-x86_64-qt6-imageformats` on MSYS2).
+Existing Windows installations without TIFF can still build and use other formats.
+Print diagnostics contain session-local app-reported errors/submissions; not hardware proof.
 
 ## Tests
 
-`ctest --preset debug` executes two offscreen tests: synthetic output geometry
+`ctest --preset debug` executes three offscreen tests: synthetic output geometry, artwork-workflow (raster/profile/sheet tests),
 and corpus decode/raster smoke test. The corpus test finds local `.sig` files
 recursively beneath `tests/fixtures` and skips if none are present. The private research checkout contains the deduplicated fixture corpus.
 Do not redistribute artist-owned fixtures without permission. Run the independent binary checker on raw files or ZIP archives:

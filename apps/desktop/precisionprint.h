@@ -1,6 +1,7 @@
 #pragma once
 
 #include <avryj-printshop/printlayout.h>
+#include "diagnosticlog.h"
 #include <QClipboard>
 #include <QApplication>
 #include <QComboBox>
@@ -21,7 +22,7 @@ inline void showPrinterDiagnostics(QWidget *parent, const QPrinter &printer)
     QDialog dialog(parent);
     dialog.setWindowTitle("Printer diagnostics");
     auto *layout = new QVBoxLayout(&dialog);
-    auto *text = new QPlainTextEdit(avryj_printshop::printerDiagnostics(printer), &dialog);
+    auto *text = new QPlainTextEdit(avryj_printshop::printerDiagnostics(printer)+"\n\nSession print events (submitted is not proof of physical printing):\n"+printEvents().join("\n"), &dialog);
     text->setReadOnly(true);
     layout->addWidget(text);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
@@ -74,7 +75,7 @@ public:
         setWindowTitle("Precision print — actual size");
         auto *layout=new QVBoxLayout(this);
         auto *intro=new QLabel("Use the paper and media settings selected in the printer dialog. "
-                               "Printshop never fits or stretches the artwork. Turn off any scaling or borderless expansion in the driver.",this);
+                               "Avryj Printshop never fits or stretches the artwork. Turn off any scaling or borderless expansion in the driver.",this);
         intro->setWordWrap(true); layout->addWidget(intro);
         auto *form=new QFormLayout;
         m_area=new QComboBox(this); m_area->addItems({"Artwork canvas (no document margins)","Full document paper"});
@@ -84,6 +85,7 @@ public:
         m_x=new QDoubleSpinBox(this); m_y=new QDoubleSpinBox(this);
         for (auto *spin : {m_x,m_y}) { spin->setRange(-5000,5000); spin->setDecimals(3); spin->setSingleStep(1); spin->setSuffix(" mm"); }
         form->addRow("Source left",m_x); form->addRow("Source top",m_y);
+        form->addRow("Driver logical DPI (X / Y)",new QLabel(QString("%1 / %2 (driver-selected)").arg(printer.logicalDpiX()).arg(printer.logicalDpiY()),this));
         layout->addLayout(form);
         m_preview=new PrecisionPreview(scene,this); layout->addWidget(m_preview,1);
         auto *legend=new QLabel("Dashed blue: reported printable area. Red: rejected artwork placement. Preview is not a hardware proof.",this);
@@ -91,6 +93,8 @@ public:
         m_summary=new QLabel(this); m_summary->setWordWrap(true); layout->addWidget(m_summary);
         m_buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
         m_buttons->button(QDialogButtonBox::Ok)->setText("Print at actual size");
+        auto *reset=m_buttons->addButton("Reset all",QDialogButtonBox::ResetRole);
+        connect(reset,&QPushButton::clicked,this,[this]{m_area->setCurrentIndex(0);m_anchor->setCurrentIndex(0);m_x->setValue(0);m_y->setValue(0);refresh();});
         auto *diagnostics=m_buttons->addButton("Printer diagnostics",QDialogButtonBox::ActionRole);
         connect(diagnostics,&QPushButton::clicked,this,[this]{showPrinterDiagnostics(this,m_printer);});
         connect(m_buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);

@@ -14,6 +14,7 @@ struct OutputOptions
     OutputArea area = OutputArea::Paper;
     int dpi = 300;
     bool allowApproximate = false;
+    QSizeF targetSizeMm; // Export only; empty uses original dimensions.
 };
 
 // All dimensions are physical millimeters; no implicit fit-to-page.

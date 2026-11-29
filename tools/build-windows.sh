@@ -32,6 +32,8 @@ plugins="$MINGW_PREFIX/share/qt6/plugins"
 mkdir -p "$bundle/platforms" "$bundle/imageformats"
 cp "$plugins/platforms/qwindows.dll" "$plugins/platforms/qoffscreen.dll" "$bundle/platforms/"
 cp "$plugins/imageformats/qjpeg.dll" "$bundle/imageformats/"
+# TIFF is optional on existing managed installs; expose only installed codecs.
+if [[ -f "$plugins/imageformats/qtiff.dll" ]]; then cp "$plugins/imageformats/qtiff.dll" "$bundle/imageformats/"; fi
 printf '[Paths]\nPlugins=.\n' > "$bundle/qt.conf"
 bash tools/collect-windows-dlls.sh "$MINGW_PREFIX/bin" "$bundle"
 if [[ -d tests/fixtures ]]; then
@@ -61,6 +63,9 @@ fixture_win=$(cygpath -w "$PWD/$bundle/1x1_filled_rect.sig")
     unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
     "$bundle/avryj-printshop-cli.exe" --calibration "$calibration"
     [[ -s $stage/calibration.pdf ]]
+    "$bundle/avryj-printshop-cli.exe" --calibration "$(cygpath -w "$PWD/$stage/raster.png")" --dpi 72
+    "$bundle/avryj-printshop-cli.exe" "$(cygpath -w "$PWD/$stage/raster.png")" --convert "$(cygpath -w "$PWD/$stage/raster.jpg")"
+    [[ -s $stage/raster.jpg ]]
     if [[ -f $bundle/1x1_filled_rect.sig ]]; then
         "$bundle/avryj-printshop-cli.exe" "$fixture_win" --export "$fixture_pdf" --allow-approximate
         [[ -s $stage/fixture.pdf ]]

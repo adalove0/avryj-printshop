@@ -1,0 +1,202 @@
+#pragma once
+#include <avryj-printshop/artwork.h>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QProgressDialog>
+#include <QPushButton>
+#include <QSettings>
+#include <QSignalBlocker>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include <cmath>
+#include <exception>
+#include <stdexcept>
+
+namespace desktop {
+using namespace avryj_printshop;
+inline QString pathRow(QLineEdit *field,QWidget *parent,QFormLayout *form,const QString &label) {
+    auto *row=new QWidget(parent); auto *h=new QHBoxLayout(row); h->setContentsMargins(0,0,0,0);
+    h->addWidget(field); auto *browse=new QPushButton("Browse…",row); h->addWidget(browse);
+    QObject::connect(browse,&QPushButton::clicked,row,[field,row]{const auto p=QFileDialog::getExistingDirectory(row,"Choose directory",field->text()); if(!p.isEmpty()) field->setText(p);});
+    form->addRow(label,row); return field->text();
+}
+inline QStringList availableUnits() {QStringList units{"in","mm"};if(QSettings().value("display/showCm",false).toBool())units<<"cm";return units;}
+inline QString unitPreference() { const auto unit=QSettings().value("display/unit","in").toString();return availableUnits().contains(unit)?unit:QString("in"); }
+inline double mmPerUnit(const QString &unit) {return unit=="mm"?1.0:unit=="cm"?10.0:25.4;}
+inline QColorSpace namedProfile(int i) {switch(i){case 1:return QColorSpace(QColorSpace::SRgb);case 2:return QColorSpace(QColorSpace::AdobeRgb);case 3:return QColorSpace(QColorSpace::ProPhotoRgb);default:return {};}}
+inline QString sizeText(QSizeF mm,const QString &unit) {
+    return QString("%1 × %2 %3").arg(mm.width()/mmPerUnit(unit),0,'f',3).arg(mm.height()/mmPerUnit(unit),0,'f',3).arg(unit);
+}
+inline QDoubleSpinBox *dimension(QWidget *parent,const QString &unit) {
+    auto *s=new QDoubleSpinBox(parent); const auto u=mmPerUnit(unit);
+    s->setDecimals(6); s->setRange(0.001/u,5000/u); s->setSuffix(" "+unit); return s;
+}
+inline bool confirmSize(Artwork &a,QWidget *parent) {
+    if (!a.isRaster() || a.sizeFromMetadata) return true;
+    QDialog d(parent); d.setWindowTitle("Confirm artwork size"); auto *l=new QVBoxLayout(&d);
+    auto *msg=new QLabel("This image has no independently verified physical resolution. Confirm its intended size before printing or exporting. The initial values are suggestions from the decoder, not measured dimensions.",&d);
+    msg->setWordWrap(true); l->addWidget(msg);
+    const auto unit=unitPreference(); const auto u=mmPerUnit(unit);
+    auto *f=new QFormLayout; auto *w=dimension(&d,unit); auto *h=dimension(&d,unit);
+    w->setValue(a.scene.paperSizeMm.width()/u); h->setValue(a.scene.paperSizeMm.height()/u);
+    f->addRow("Width",w); f->addRow("Height",h); l->addLayout(f);
+    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&d); l->addWidget(buttons);
+    QObject::connect(buttons,&QDialogButtonBox::accepted,&d,&QDialog::accept); QObject::connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);
+    if(d.exec()!=QDialog::Accepted) return false;
+    a.setPhysicalSize(QSizeF(w->value()*u,h->value()*u)); return true;
+}
+inline int memoryWarning() {return QSettings().value("export/warnMiB",128).toInt();}
+inline bool approveMemory(QWidget *parent,QSize sz) {
+    // Use worst-case decoded 64-bit pixels as a conservative buffer estimate.
+    const double mib=double(sz.width())*sz.height()*8/(1024*1024);
+    return mib<=memoryWarning() || QMessageBox::warning(parent,"Large export",QString("One uncompressed pixel buffer could occupy %1 MiB. Encoded file size is not predictable; temporary buffers may require more memory. Continue?").arg(mib,0,'f',1),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes;
+}
+inline void showPreferences(QWidget *parent) {
+    QDialog d(parent); d.setWindowTitle("Avryj Printshop preferences"); auto *l=new QFormLayout(&d);
+    auto *unit=new QComboBox(&d); unit->addItems(availableUnits()); unit->setCurrentText(unitPreference()); l->addRow("Default physical unit",unit);
+    auto *cm=new QCheckBox("Offer centimeters (optional)",&d);cm->setChecked(availableUnits().contains("cm"));l->addRow(cm);
+    QObject::connect(cm,&QCheckBox::toggled,&d,[unit](bool on){const auto before=unit->currentText();unit->clear();unit->addItems({"in","mm"});if(on)unit->addItem("cm");if(unit->findText(before)>=0)unit->setCurrentText(before);});
+    auto *memory=new QSpinBox(&d); memory->setRange(1,512); memory->setSuffix(" MiB"); memory->setValue(memoryWarning()); l->addRow("Large raster buffer warning",memory);
+    auto *note=new QLabel("Inches and millimeters are the defaults. Pixel counts are shown for raster files independently of physical units. The warning is overridable; decoder and allocation safety limits are separate. Encoded file size varies with content.",&d); note->setWordWrap(true); l->addRow(note);
+    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&d); l->addRow(buttons);
+    QObject::connect(buttons,&QDialogButtonBox::accepted,&d,&QDialog::accept); QObject::connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);
+    if(d.exec()==QDialog::Accepted) { QSettings s; s.setValue("display/showCm",cm->isChecked()); s.setValue("display/unit",unit->currentText()); s.setValue("export/warnMiB",memory->value()); }
+}
+class ExportDialog : public QDialog {
+public:
+    ExportDialog(const Artwork &art,QWidget *parent):QDialog(parent),a(art),unit(unitPreference()),u(mmPerUnit(unit)) {
+        setWindowTitle("Export artwork"); auto *layout=new QVBoxLayout(this); auto *f=new QFormLayout;
+        type=new QComboBox(this); type->addItems(Artwork::exportFormats()); f->addRow("Format",type);
+        area=new QComboBox(this); area->addItems({"Full paper","Artwork canvas"}); f->addRow("Source area",area); area->setEnabled(!a.isRaster());
+        name=new QLineEdit(this); f->addRow("File name (without extension)",name);
+        remember=new QCheckBox("Remember last export directory",this); f->addRow(remember);
+        folder=new QLineEdit(this); pathRow(folder,this,f,"Export directory");
+        w=dimension(this,unit); h=dimension(this,unit); f->addRow("Physical width",w); f->addRow("Physical height",h);
+        locked=new QCheckBox("Lock aspect ratio",this); f->addRow(locked);
+        keep=new QCheckBox("Keep source pixel dimensions (no resampling)",this); f->addRow(keep); keep->setVisible(a.isRaster());
+        dpi=new QSpinBox(this); dpi->setRange(1,9600); auto *dpiRow=new QWidget(this); auto *dr=new QHBoxLayout(dpiRow); dr->setContentsMargins(0,0,0,0); dr->addWidget(dpi);
+        for(int value:{72,96,150,300,600,1200}) {auto *b=new QPushButton(QString::number(value),dpiRow); dr->addWidget(b); connect(b,&QPushButton::clicked,this,[this,value]{keep->setChecked(false);dpi->setValue(value);});}
+        f->addRow("Raster DPI / PDF rendering resolution",dpiRow);
+        algorithm=new QComboBox(this); algorithm->addItems({"Smooth (Qt interpolation)","Fast (nearest neighbor)"}); f->addRow("Raster resampling",algorithm);
+        quality=new QSpinBox(this); quality->setRange(0,100); f->addRow("JPEG quality",quality);
+        sourceProfile=new QComboBox(this);sourceProfile->addItems({"Use embedded profile / leave untagged","Assign sRGB","Assign Adobe RGB (1998)","Assign ProPhoto RGB"});f->addRow("Source color interpretation",sourceProfile);
+        targetProfile=new QComboBox(this);targetProfile->addItems({"Preserve source interpretation","Convert to sRGB","Convert to Adobe RGB (1998)","Convert to ProPhoto RGB"});f->addRow("Output color space",targetProfile);
+        layout->addLayout(f);
+        summary=new QLabel(this); summary->setWordWrap(true); layout->addWidget(summary);
+        notes=new QPlainTextEdit(this); notes->setReadOnly(true); notes->setMaximumHeight(150); layout->addWidget(notes);
+        auto *buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this); auto *reset=buttons->addButton("Reset all",QDialogButtonBox::ResetRole); go=buttons->addButton("Export",QDialogButtonBox::AcceptRole); layout->addWidget(buttons);
+        connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject); connect(go,&QPushButton::clicked,this,[this]{runExport();}); connect(reset,&QPushButton::clicked,this,[this]{defaults();});
+        connect(area,&QComboBox::currentIndexChanged,this,[this]{resetDimensions();refresh();});
+        connect(w,&QDoubleSpinBox::valueChanged,this,[this]{if(locked->isChecked()) {QSignalBlocker b(h);h->setValue(w->value()*original().height()/original().width());}refresh();});
+        connect(h,&QDoubleSpinBox::valueChanged,this,[this]{if(locked->isChecked()) {QSignalBlocker b(w);w->setValue(h->value()*original().width()/original().height());}refresh();});
+        connect(locked,&QCheckBox::toggled,this,[this](bool on){if(on){QSignalBlocker b(h);h->setValue(w->value()*original().height()/original().width());}refresh();});
+        connect(type,&QComboBox::currentIndexChanged,this,[this]{refresh();}); connect(dpi,&QSpinBox::valueChanged,this,[this]{refresh();}); connect(keep,&QCheckBox::toggled,this,[this]{refresh();});
+        connect(sourceProfile,&QComboBox::currentIndexChanged,this,[this]{refresh();});connect(targetProfile,&QComboBox::currentIndexChanged,this,[this]{refresh();});
+        defaults(); resize(760,640);
+    }
+    QString exportedPath() const {return result;}
+private:
+    OutputArea selectedArea() const {return area->currentIndex()==0?OutputArea::Paper:OutputArea::Canvas;}
+    QSizeF original() const {return Output::sizeMm(a.scene,selectedArea());}
+    bool rasterTarget() const {return type->currentText()!="svg"&&type->currentText()!="pdf";}
+    ArtworkExport options() const {ArtworkExport o; o.area=selectedArea();o.sizeMm={w->value()*u,h->value()*u};o.dpi=dpi->value();o.keepPixels=a.isRaster()&&keep->isChecked();o.smooth=algorithm->currentIndex()==0;o.jpegQuality=quality->value();if(a.isRaster()&&rasterTarget()){o.assignSource=namedProfile(sourceProfile->currentIndex());o.convertTo=namedProfile(targetProfile->currentIndex());}return o;}
+    void resetDimensions() {QSignalBlocker b1(w),b2(h);w->setValue(original().width()/u);h->setValue(original().height()/u);}
+    void defaults() {
+        QSettings s; area->setCurrentIndex(0); type->setCurrentText("png"); name->setText(a.path.isEmpty()?"artwork":QFileInfo(a.path).completeBaseName()+"-export");
+        remember->setChecked(s.value("export/remember",true).toBool());
+        const auto dir=a.path.isEmpty()?QDir::homePath():QFileInfo(a.path).absolutePath();
+        folder->setText(remember->isChecked()?s.value("export/folder",dir).toString():dir);
+        locked->setChecked(true); resetDimensions(); keep->setChecked(a.isRaster()); dpi->setValue(300); algorithm->setCurrentIndex(0); quality->setValue(95);sourceProfile->setCurrentIndex(0);targetProfile->setCurrentIndex(0); refresh();
+    }
+    void refresh() {
+        const bool raster=rasterTarget(); keep->setEnabled(raster); dpi->setEnabled(type->currentText()!="svg"&&!(raster&&a.isRaster()&&keep->isChecked()));
+        sourceProfile->setEnabled(raster&&a.isRaster());targetProfile->setEnabled(raster&&a.isRaster());
+        quality->setEnabled(type->currentText()=="jpg"); algorithm->setEnabled(raster&&a.isRaster()&&!keep->isChecked());
+        auto n=a.conversionNotes(type->currentText()); const auto o=options();
+        if (std::abs(o.sizeMm.width()/original().width()-o.sizeMm.height()/original().height())>1e-5) n<<"Different horizontal and vertical scaling will distort the artwork.";
+        if (raster && a.isRaster() && !o.keepPixels) n<<"Resampling changes pixel values; interlaced artwork may lose registration.";
+        if(o.assignSource.isValid())n<<"Assigning a profile changes interpretation, not pixel values. Make sure it is the intended source color space.";
+        if(o.convertTo.isValid())n<<"Converting changes color samples to preserve appearance where representable. Out-of-gamut colors may change; encoder profile retention and printer soft proofing are not guaranteed.";
+        notes->setPlainText(n.join("\n\n"));
+        try {
+            if(o.convertTo.isValid()&&!o.assignSource.isValid()&&!a.pixels.colorSpace().isValid())throw std::runtime_error("Assign the intended source profile before converting untagged RGB");
+            auto text=sizeText(o.sizeMm,unit);
+            if(raster){const auto sz=exportPixelSize(a,o); text+=QString(" | %1 × %2 px | %3 × %4 effective dpi | up to %5 MiB per decoded buffer")
+                .arg(sz.width()).arg(sz.height()).arg(sz.width()*25.4/o.sizeMm.width(),0,'f',2).arg(sz.height()*25.4/o.sizeMm.height(),0,'f',2).arg(double(sz.width())*sz.height()*8/1048576,0,'f',1);}
+            else text+=" | Vector where supported; raster sources remain raster";
+            summary->setText(text);go->setEnabled(true);
+        }catch(const std::exception &e){summary->setText(QString::fromUtf8(e.what()));go->setEnabled(false);}
+    }
+    void runExport() {
+        try {
+            const auto base=name->text().trimmed(); if(base.isEmpty()||base=="."||base==".."||base.contains('/')||base.contains('\\')||base.contains(':')||QDir::isAbsolutePath(base)) throw std::runtime_error("Enter a file name, not a path");
+            if(!QDir(folder->text()).exists()||folder->text().trimmed().isEmpty()) throw std::runtime_error("Choose an existing export directory");
+            const auto path=QDir(folder->text()).absoluteFilePath(base+"."+type->currentText());
+            // Reject source alias before asking for overwrite permission.
+            if(!a.path.isEmpty()&&QFileInfo(path).exists()&&QFileInfo(path).canonicalFilePath()==QFileInfo(a.path).canonicalFilePath()) throw std::runtime_error("Cannot overwrite original artwork");
+            if(QFileInfo::exists(path)&&QMessageBox::question(this,"Replace exported file?",path,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+            auto o=options(); const auto issues=Output::warnings(a.scene);
+            if(!issues.isEmpty()&&QMessageBox::warning(this,"Approximate rendering",issues.join("\n")+"\n\nExport anyway?",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+            o.allowApproximate=!issues.isEmpty(); if(rasterTarget()&&!approveMemory(this,exportPixelSize(a,o)))return;
+            exportArtwork(path,a,o); QSettings s; s.setValue("export/remember",remember->isChecked()); if(remember->isChecked())s.setValue("export/folder",folder->text()); result=path;accept();
+        }catch(const std::exception &e){QMessageBox::critical(this,"Export failed",QString::fromUtf8(e.what()));}
+    }
+    const Artwork &a; QString unit; double u; QString result;
+    QComboBox *type,*area,*algorithm,*sourceProfile,*targetProfile;QLineEdit *name,*folder;QCheckBox *remember,*locked,*keep;QDoubleSpinBox *w,*h;QSpinBox *dpi,*quality;QLabel *summary;QPlainTextEdit *notes;QPushButton *go;
+};
+
+class BatchDialog : public QDialog {
+public:
+    BatchDialog(const QString &initial,QWidget *parent):QDialog(parent) {
+        setWindowTitle("Batch conversion"); auto *l=new QVBoxLayout(this); auto *f=new QFormLayout;
+        source=new QLineEdit(initial,this); destination=new QLineEdit(initial,this); pathRow(source,this,f,"Source directory");pathRow(destination,this,f,"Destination directory");
+        type=new QComboBox(this); type->addItems(Artwork::exportFormats());f->addRow("Export format",type);
+        dpi=new QSpinBox(this);dpi->setRange(1,9600);dpi->setValue(300);f->addRow("DPI for SIG rendering / raster resampling",dpi);
+        keep=new QCheckBox("Keep original raster pixels",this);keep->setChecked(true);f->addRow(keep);
+        approximate=new QCheckBox("Include SIG documents with rendering warnings",this);f->addRow(approximate);
+        auto *info=new QLabel("Actual source dimensions are preserved. Raster files without independently verified density are skipped. Existing files are never overwritten. Encoded output sizes cannot be predicted reliably.",this);info->setWordWrap(true);l->addLayout(f);l->addWidget(info);
+        items=new QListWidget(this);items->setSelectionMode(QAbstractItemView::ExtendedSelection);l->addWidget(items);
+        auto *row=new QHBoxLayout;auto *add=new QPushButton("Add files…",this);auto *scan=new QPushButton("Add directory files",this);auto *remove=new QPushButton("Remove selected",this);row->addWidget(add);row->addWidget(scan);row->addWidget(remove);l->addLayout(row);
+        connect(add,&QPushButton::clicked,this,[this]{for(const auto &p:QFileDialog::getOpenFileNames(this,"Add artworks",source->text(),Artwork::openFilter()))addPath(p);});
+        connect(scan,&QPushButton::clicked,this,[this]{for(const auto &p:QDir(source->text()).entryInfoList({"*.sig","*.png","*.jpg","*.jpeg","*.tif","*.tiff"},QDir::Files))addPath(p.absoluteFilePath());});
+        connect(remove,&QPushButton::clicked,this,[this]{for(auto *i:items->selectedItems())delete i;});
+        auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,this);auto *run=buttons->addButton("Convert",QDialogButtonBox::ActionRole);l->addWidget(buttons);
+        connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);connect(run,&QPushButton::clicked,this,[this]{convert();});resize(730,480);
+    }
+private:
+    void addPath(const QString &p) {const auto absolute=QFileInfo(p).absoluteFilePath();for(int i=0;i<items->count();++i)if(items->item(i)->data(Qt::UserRole).toString()==absolute)return;auto *item=new QListWidgetItem(QString("%1 — %2 MiB input").arg(absolute).arg(QFileInfo(absolute).size()/1048576.0,0,'f',2),items);item->setData(Qt::UserRole,absolute);}
+    void convert() {
+        if(items->count()==0)return;
+        const QDir out(destination->text());if(destination->text().trimmed().isEmpty()||!out.exists()){QMessageBox::warning(this,"Batch conversion","Choose an existing output directory.");return;}
+        // Snapshot queue/settings: progress dialog processes events.
+        QStringList paths;for(int i=0;i<items->count();++i)paths<<items->item(i)->data(Qt::UserRole).toString();
+        const auto format=type->currentText();const int resolution=dpi->value();const bool preserve=keep->isChecked(),allow=approximate->isChecked();
+        QProgressDialog progress("Converting…","Stop after current item",0,paths.size(),this);progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(0);progress.setValue(0);
+        QStringList report;int i=0;
+        for(const auto &p:paths){if(progress.wasCanceled())break;try{
+            const auto a=Artwork::load(p);if(a.isRaster()&&!a.sizeFromMetadata)throw std::runtime_error("Unverified input density; open individually and confirm size");
+            ArtworkExport o;o.sizeMm=a.scene.paperSizeMm;o.dpi=resolution;o.keepPixels=preserve;o.allowApproximate=allow;
+            const auto target=out.absoluteFilePath(QFileInfo(p).completeBaseName()+"-export."+format);
+            if(QFileInfo::exists(target))throw std::runtime_error("Destination exists; skipped");
+            if(format!="pdf"&&format!="svg"&&!approveMemory(this,exportPixelSize(a,o)))throw std::runtime_error("Large export not approved");
+            exportArtwork(target,a,o);report<<QString("OK: %1 (%2 MiB)").arg(target).arg(QFileInfo(target).size()/1048576.0,0,'f',2);
+        }catch(const std::exception &e){report<<QString("Skipped: %1 — %2").arg(p,QString::fromUtf8(e.what()));}progress.setValue(++i);}
+        if(i<paths.size())report<<"Remaining files not processed.";progress.close();
+        QDialog d(this);d.setWindowTitle("Batch results");auto *l=new QVBoxLayout(&d);auto *text=new QPlainTextEdit(report.join("\n"),&d);text->setReadOnly(true);l->addWidget(text);auto *close=new QPushButton("Close",&d);l->addWidget(close);connect(close,&QPushButton::clicked,&d,&QDialog::accept);d.resize(750,400);d.exec();
+    }
+    QLineEdit *source,*destination;QComboBox *type;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;
+};
+}

@@ -32,9 +32,9 @@ public:
         status->addPermanentWidget(m_notice);
         m_notice->hide();
         connect(m_notice, &QPushButton::clicked, this, [this] {
-            QMessageBox::information(m_window, tr("Printshop update available"),
-                tr("A different revision of Printshop is available on the remote branch.\n\n"
-                   "When you're ready, close Printshop and double-click Update Printshop on your desktop.\n\n"
+            QMessageBox::information(m_window, tr("Avryj Printshop update available"),
+                tr("A different revision of Avryj Printshop is available on the remote branch.\n\n"
+                   "When you're ready, close Avryj Printshop and double-click Update Printshop on your desktop.\n\n"
                    "You can keep using this version until then."));
         });
         m_timeout.setSingleShot(true);
@@ -142,11 +142,11 @@ private:
             m_notice->click();
         } else if (result == "current" || result == "ahead") {
             QMessageBox::information(m_window, tr("Check for updates"),
-                result == "current" ? tr("Printshop is up to date.")
+                result == "current" ? tr("Avryj Printshop is up to date.")
                                     : tr("This build is newer than the tracked remote revision."));
         } else {
             QMessageBox::information(m_window, tr("Check for updates"),
-                tr("Couldn't check for updates. You can keep using Printshop normally and try again later."));
+                tr("Couldn't check for updates. You can keep using Avryj Printshop normally and try again later."));
         }
     }
 

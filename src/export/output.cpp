@@ -18,10 +18,16 @@ void require(bool condition, const char *message)
 {
     if (!condition) throw std::runtime_error(message);
 }
+QSizeF targetSize(const PmwScene &scene, const OutputOptions &options)
+{
+    return options.targetSizeMm.isValid() ? options.targetSizeMm : Output::sizeMm(scene,options.area);
+}
 void check(const PmwScene &scene, const OutputOptions &options)
 {
     require(options.dpi >= 1 && options.dpi <= 9600, "DPI must be between 1 and 9600");
-    const auto size = Output::sizeMm(scene, options.area);
+    const auto source = Output::sizeMm(scene,options.area);
+    require(source.isValid() && !source.isEmpty() && std::isfinite(source.width()) && std::isfinite(source.height()), "Invalid source size");
+    const auto size = targetSize(scene,options);
     require(size.isValid() && std::isfinite(size.width()) && std::isfinite(size.height()) &&
             size.width() <= 5000 && size.height() <= 5000 && !size.isEmpty(), "Invalid physical output size");
     if (!options.allowApproximate) {
@@ -95,7 +101,7 @@ QSizeF Output::sizeMm(const PmwScene &scene, OutputArea area)
 }
 QSize Output::rasterSize(const PmwScene &scene, const OutputOptions &options)
 {
-    const auto size = sizeMm(scene, options.area);
+    const auto size = targetSize(scene,options);
     require(options.dpi >= 1 && options.dpi <= 9600, "Invalid DPI");
     const double w = std::round(size.width() * options.dpi / 25.4);
     const double h = std::round(size.height() * options.dpi / 25.4);
@@ -154,7 +160,9 @@ QImage Output::raster(const PmwScene &scene, const OutputOptions &options)
     image.setDotsPerMeterX(qRound(options.dpi / 0.0254));
     image.setDotsPerMeterY(qRound(options.dpi / 0.0254));
     QPainter p(&image);
-    paint(p, scene, options.area, options.dpi / 25.4, options.dpi / 25.4);
+    const auto source=sizeMm(scene,options.area);
+    const auto target=targetSize(scene,options);
+    paint(p, scene, options.area, options.dpi / 25.4 * (target.width()/source.width()), options.dpi / 25.4 * (target.height()/source.height()));
     require(p.end(), "Cannot finalize raster painter");
     return image;
 }
@@ -171,26 +179,29 @@ void Output::save(const QString &path, const PmwScene &scene, const OutputOption
     } else if (ext == "pdf") {
         QPdfWriter writer(&file);
         writer.setResolution(options.dpi);
-        auto mm = sizeMm(scene, options.area);
+        const auto target=targetSize(scene,options);
+        const auto source=sizeMm(scene,options.area);
+        auto mm = target;
         const auto orientation = mm.width() > mm.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
         if (orientation == QPageLayout::Landscape) mm.transpose();
         const auto size = QPageSize(mm, QPageSize::Millimeter, "avryj-printshop", QPageSize::ExactMatch);
         require(writer.setPageLayout(QPageLayout(size, orientation, QMarginsF(), QPageLayout::Millimeter)),
                 "Cannot set PDF page layout");
         QPainter p(&writer);
-        paint(p, scene, options.area, options.dpi / 25.4, options.dpi / 25.4);
+        paint(p, scene, options.area, options.dpi / 25.4 * (target.width()/source.width()), options.dpi / 25.4 * (target.height()/source.height()));
         require(p.end(), "Cannot finalize PDF painter");
     } else {
         QSvgGenerator writer;
         writer.setOutputDevice(&file);
         // Use 254 DPI: ten logical pixels per mm, integral for letter/A4.
         constexpr int svgDpi = 254;
-        const auto mm = sizeMm(scene, options.area);
+        const auto mm = targetSize(scene,options);
+        const auto source=sizeMm(scene,options.area);
         writer.setResolution(svgDpi);
         writer.setSize(QSize(qRound(mm.width()*10), qRound(mm.height()*10)));
         writer.setViewBox(QRectF(0, 0, mm.width()*10, mm.height()*10));
         QPainter p(&writer);
-        paint(p, scene, options.area, 10, 10);
+        paint(p, scene, options.area, 10*(mm.width()/source.width()), 10*(mm.height()/source.height()));
         require(p.end(), "Cannot finalize SVG painter");
     }
     if (!file.commit()) throw std::runtime_error(file.errorString().toStdString());

@@ -81,6 +81,8 @@ target_link_libraries(avryj_printshop_core
 add_library(avryj_printshop_export STATIC
     include/avryj-printshop/output.h
     src/export/output.cpp
+    include/avryj-printshop/artwork.h
+    src/export/artwork.cpp
 )
 
 target_link_libraries(avryj_printshop_export PUBLIC
@@ -93,6 +95,8 @@ target_link_libraries(avryj_printshop_export PUBLIC
 add_library(avryj_printshop_print STATIC
     src/printing/printer.cpp
     src/printing/printlayout.cpp
+    src/printing/sheet.cpp
+    include/avryj-printshop/sheet.h
     include/avryj-printshop/printlayout.h
 )
 
@@ -108,6 +112,9 @@ qt_add_executable(avryj-printshop
     apps/desktop/previewwidget.h
     apps/desktop/updatecheck.h
     apps/desktop/precisionprint.h
+    apps/desktop/workflowdialogs.h
+    apps/desktop/sheetdialog.h
+    apps/desktop/diagnosticlog.h
 )
 
 set_target_properties(avryj-printshop PROPERTIES WIN32_EXECUTABLE TRUE)
@@ -135,6 +142,10 @@ include(CTest)
 if(BUILD_TESTING)
     add_executable(avryj-printshop-output-test tests/unit/outputtest.cpp)
     target_link_libraries(avryj-printshop-output-test PRIVATE avryj_printshop_print)
+    add_executable(avryj-printshop-workflow-test tests/unit/workflowtest.cpp)
+    target_link_libraries(avryj-printshop-workflow-test PRIVATE avryj_printshop_print)
+    add_test(NAME artwork-workflow COMMAND avryj-printshop-workflow-test)
+    set_tests_properties(artwork-workflow PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_test(NAME output-geometry COMMAND avryj-printshop-output-test)
     add_test(NAME pmw-corpus COMMAND avryj-printshop-output-test ${PROJECT_SOURCE_DIR}/tests/fixtures)
     set_tests_properties(output-geometry pmw-corpus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

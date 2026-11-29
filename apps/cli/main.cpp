@@ -2,6 +2,8 @@
 #include <QGuiApplication>
 #include <memory>
 #include <avryj-printshop/output.h>
+#include <avryj-printshop/artwork.h>
+#include <QFileInfo>
 #include <QTextStream>
 #include <QStringDecoder>
 #include <avryj-printshop/pmwarrayreader.h>
@@ -473,7 +475,8 @@ static void inspectLayout(
 int main(int argc, char *argv[])
 {
     const bool calibration = argc >= 2 && QByteArray(argv[1]) == "--calibration";
-    const bool needsGui = calibration || (argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings"));
+    const bool convert = argc >= 3 && QByteArray(argv[2]) == "--convert";
+    const bool needsGui = calibration || convert || (argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings"));
     std::unique_ptr<QCoreApplication> app;
     if (needsGui) {
         if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM","offscreen");
@@ -492,6 +495,7 @@ int main(int argc, char *argv[])
         err << "usage: avryj-printshop-cli <file.sig> "
             "[record-id|--arrays|--text|--scene|--layout|--warnings|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
         err << "       avryj-printshop-cli --calibration output.{pdf,svg,png} [--dpi N]\n";
+        err << "       avryj-printshop-cli <artwork> --convert output [--dpi N] [--size-mm WIDTH HEIGHT] [--allow-approximate]\n";
         return 1;
     }
     try
@@ -507,6 +511,21 @@ int main(int argc, char *argv[])
             }
             avryj_printshop::Output::save(args[2],avryj_printshop::Output::calibrationScene(),options);
             return 0;
+        }
+        if (convert) {
+            using namespace avryj_printshop;
+            if(args.size()<4)throw std::runtime_error("Expected conversion destination");
+            auto a=Artwork::load(args[1]);ArtworkExport options;options.sizeMm=a.scene.paperSizeMm;options.keepPixels=a.isRaster();bool explicitSize=false;
+            for(qsizetype i=4;i<args.size();++i){
+                if(args[i]=="--dpi"&&i+1<args.size()){bool ok=false;options.dpi=args[++i].toInt(&ok);if(!ok)throw std::runtime_error("Invalid DPI");options.keepPixels=false;}
+                else if(args[i]=="--size-mm"&&i+2<args.size()){bool x=false,y=false;const auto w=args[++i].toDouble(&x),h=args[++i].toDouble(&y);if(!x||!y)throw std::runtime_error("Invalid physical size");options.sizeMm={w,h};explicitSize=true;}
+                else if(args[i]=="--allow-approximate")options.allowApproximate=true;
+                else throw std::runtime_error("Unknown conversion option");
+            }
+            if(a.isRaster()&&!a.sizeFromMetadata&&!explicitSize)throw std::runtime_error("Unverified input density; pass --size-mm WIDTH HEIGHT");
+            if(QFileInfo::exists(args[3]))throw std::runtime_error("Conversion destination exists");
+            for(const auto &n:a.conversionNotes(QFileInfo(args[3]).suffix().toLower()))err<<"Note: "<<n<<'\n';
+            exportArtwork(args[3],a,options);return 0;
         }
         const auto document =
             avryj_printshop::PmwReader::read(args[1]);

@@ -1,6 +1,18 @@
 #include "previewwidget.h"
 #include "updatecheck.h"
 #include "precisionprint.h"
+#include "workflowdialogs.h"
+#include "sheetdialog.h"
+#include <QDockWidget>
+#include <QFileSystemModel>
+#include <QTreeView>
+#include <QScrollArea>
+#include <QToolButton>
+#include <QDateTime>
+#include <QDir>
+#include <QSettings>
+#include <QTextBrowser>
+#include <QSignalBlocker>
 
 #include <avryj-printshop/pmwreader.h>
 #include <avryj-printshop/pmwscenereader.h>
@@ -37,9 +49,18 @@ public:
     {
         m_preview = new PreviewWidget(this);
 
-        setCentralWidget(m_preview);
+        auto *viewer=new QWidget(this); auto *v=new QVBoxLayout(viewer);
+        v->setContentsMargins(0,0,0,0);
+        auto *toolbar=new QHBoxLayout; auto *minus=new QPushButton("−",viewer); auto *plus=new QPushButton("+",viewer); auto *fit=new QPushButton("Fit",viewer);
+        toolbar->addStretch();toolbar->addWidget(minus);toolbar->addWidget(plus);toolbar->addWidget(fit);v->addLayout(toolbar);
+        auto *scroll=new QScrollArea(viewer);scroll->setWidgetResizable(true);scroll->setWidget(m_preview);v->addWidget(scroll,1);
+        connect(minus,&QPushButton::clicked,m_preview,[this]{m_preview->zoomBy(1/1.25);});
+        connect(plus,&QPushButton::clicked,m_preview,[this]{m_preview->zoomBy(1.25);});
+        connect(fit,&QPushButton::clicked,m_preview,[this]{m_preview->resetZoom();});
+        setCentralWidget(viewer);
+        createPanels();
 
-        setWindowTitle("avryj-printshop");
+        setWindowTitle("Avryj Printshop");
 
         setAcceptDrops(true);
 
@@ -56,31 +77,14 @@ public:
     {
         try
         {
-            const auto document =
-                avryj_printshop::PmwReader::read(path);
-
-            auto scene =
-                avryj_printshop::PmwSceneReader::read(
-                    document
-                );
-
-            const auto status = QString(
-                "%1 x %2 mm paper | %3 objects | %4 warnings"
-            )
-                .arg(scene.paperSizeMm.width(),0,'f',2)
-                .arg(scene.paperSizeMm.height(),0,'f',2)
-                .arg(scene.objects.size())
-                .arg(avryj_printshop::Output::warnings(scene).size());
-
-            m_preview->setScene(
-                std::move(scene));
-
-            setWindowTitle(
-                QString("avryj-printshop - %1")
-                    .arg(QFileInfo(path).fileName())
-            );
-
-            statusBar()->showMessage(status);
+            auto art=avryj_printshop::Artwork::load(path);
+            if (!desktop::confirmSize(art,this)) return;
+            m_artwork=std::move(art);
+            m_preview->setScene(m_artwork.scene);
+            setWindowTitle("Avryj Printshop — "+QFileInfo(path).fileName());
+            setDirectory(QFileInfo(path).absolutePath());
+            refreshInfo();
+            statusBar()->showMessage("Ready — "+QFileInfo(path).fileName());
         }
         catch (const std::exception &error)
         {
@@ -125,6 +129,32 @@ protected:
     }
 
 private:
+    void createPanels() {
+        auto *files=new QDockWidget("Folder",this);files->setObjectName("folderDock");auto *panel=new QWidget(files);auto *l=new QVBoxLayout(panel);
+        auto *nav=new QHBoxLayout;auto *up=new QPushButton("Up",panel);auto *browse=new QPushButton("Browse…",panel);nav->addWidget(up);nav->addWidget(browse);l->addLayout(nav);
+        m_folderLabel=new QLabel(panel);m_folderLabel->setWordWrap(true);l->addWidget(m_folderLabel);
+        m_model=new QFileSystemModel(this);m_model->setFilter(QDir::AllDirs|QDir::Files|QDir::NoDotAndDotDot);m_model->setNameFilters({"*.sig","*.png","*.jpg","*.jpeg","*.tif","*.tiff"});m_model->setNameFilterDisables(false);
+        m_tree=new QTreeView(panel);m_tree->setModel(m_model);m_tree->setRootIsDecorated(false);m_tree->setItemsExpandable(false);for(int i=1;i<4;++i)m_tree->hideColumn(i);m_tree->setHeaderHidden(true);l->addWidget(m_tree);
+        connect(up,&QPushButton::clicked,this,[this]{QDir dir(m_directory);if(dir.cdUp())setDirectory(dir.absolutePath());});
+        connect(browse,&QPushButton::clicked,this,[this]{auto dir=QFileDialog::getExistingDirectory(this,"Choose artwork directory",m_directory);if(!dir.isEmpty())setDirectory(dir);});
+        connect(m_tree,&QTreeView::doubleClicked,this,[this](const QModelIndex &i){auto p=m_model->fileInfo(i);if(p.isDir())setDirectory(p.absoluteFilePath());else openDocument(p.absoluteFilePath());});
+        files->setWidget(panel);addDockWidget(Qt::LeftDockWidgetArea,files);m_folderAction=files->toggleViewAction();setDirectory(QDir::homePath());
+        auto *info=new QDockWidget("Document information",this);info->setObjectName("documentDock");auto *right=new QWidget(info);auto *r=new QVBoxLayout(right);m_units=new QComboBox(right);m_units->addItems(desktop::availableUnits());m_units->setCurrentText(desktop::unitPreference());r->addWidget(new QLabel("Physical units",right));r->addWidget(m_units);
+        m_info=new QPlainTextEdit(right);m_info->setReadOnly(true);m_info->setMinimumWidth(240);r->addWidget(m_info);info->setWidget(right);addDockWidget(Qt::RightDockWidgetArea,info);m_infoAction=info->toggleViewAction();
+        connect(m_units,&QComboBox::currentTextChanged,this,[this](const QString &unit){QSettings().setValue("display/unit",unit);refreshInfo();});refreshInfo();
+    }
+    void setDirectory(const QString &path) {m_directory=path;m_folderLabel->setText(path);m_tree->setRootIndex(m_model->setRootPath(path));}
+    void refreshInfo() {
+        const auto *scene=m_preview->scene();if(!scene){m_info->setPlainText("Open an artwork to inspect its format and properties.");return;}
+        const auto unit=m_units->currentText();QStringList lines;
+        lines<< (m_artwork.path.isEmpty()?QString("Generated calibration document"):QFileInfo(m_artwork.path).fileName()) <<m_artwork.explanation
+             <<"Paper: "+desktop::sizeText(scene->paperSizeMm,unit)<<"Canvas: "+desktop::sizeText(scene->canvasSizeMm(),unit);
+        if(m_artwork.isRaster()) {const auto &p=m_artwork.pixels;lines<<QString("Pixels: %1 × %2\nEffective DPI: %3 × %4\nDecoded depth: %5 bits/pixel\nAlpha: %6\nProfile: %7")
+            .arg(p.width()).arg(p.height()).arg(p.width()*25.4/scene->paperSizeMm.width(),0,'f',2).arg(p.height()*25.4/scene->paperSizeMm.height(),0,'f',2).arg(p.depth()).arg(p.hasAlphaChannel()?"present":"none").arg(p.colorSpace().isValid()?QString("valid decoded profile (no conversion applied)"):QString("not available"));
+            lines<<(m_artwork.sizeFromMetadata?"Physical size: explicit PNG density":"Physical size: manually confirmed");}
+        const auto warnings=avryj_printshop::Output::warnings(*scene);lines<< (warnings.isEmpty()?QString("No known rendering warnings"):QString("Rendering warnings:\n")+warnings.join("\n"));m_info->setPlainText(lines.join("\n\n"));
+    }
+    void generated(avryj_printshop::PmwScene scene) {m_artwork={};m_artwork.scene=std::move(scene);m_artwork.explanation="Generated vector calibration target. No SIG decoding involved.";m_preview->setScene(m_artwork.scene);refreshInfo();}
     bool approveOutput(const avryj_printshop::PmwScene &scene, avryj_printshop::OutputOptions &options)
     {
         const auto issues = avryj_printshop::Output::warnings(scene);
@@ -140,24 +170,8 @@ private:
         using namespace avryj_printshop;
         const auto *scene = m_preview->scene();
         if (!scene) return;
-        OutputOptions options;
-        bool ok = false;
-        const auto area = QInputDialog::getItem(this,"Export area","Area",{"Full paper","Artwork canvas"},0,false,&ok);
-        if (!ok) return;
-        options.area = area == "Full paper" ? OutputArea::Paper : OutputArea::Canvas;
-        options.dpi = QInputDialog::getInt(this,"Export DPI","DPI (SVG remains vector)",300,1,9600,1,&ok);
-        if (!ok || !approveOutput(*scene,options)) return;
-        QString filter;
-        auto path = QFileDialog::getSaveFileName(this,"Export document",QString(),"PDF (*.pdf);;PNG (*.png);;SVG (*.svg)",&filter);
-        if (path.isEmpty()) return;
-        if (QFileInfo(path).suffix().isEmpty())
-            path += filter.startsWith("PNG") ? ".png" : filter.startsWith("SVG") ? ".svg" : ".pdf";
-        try {
-            Output::save(path,*scene,options);
-            statusBar()->showMessage("Exported: " + path);
-        } catch (const std::exception &e) {
-            QMessageBox::critical(this,"Export failed",QString::fromUtf8(e.what()));
-        }
+        desktop::ExportDialog dialog(m_artwork,this);
+        if(dialog.exec()==QDialog::Accepted)statusBar()->showMessage("Exported: "+dialog.exportedPath());
     }
 
     void printDocument(bool precision = false)
@@ -186,8 +200,10 @@ private:
             } else {
                 Output::print(printer,*scene,options);
             }
+            logPrintEvent("Submitted print job: "+printer.printerName());
             statusBar()->showMessage("Print job submitted");
         } catch (const std::exception &e) {
+            logPrintEvent("Print failed: "+QString::fromUtf8(e.what()));
             QMessageBox::critical(this,"Printing failed",QString::fromUtf8(e.what()));
         }
     }
@@ -213,9 +229,8 @@ private:
                     QFileDialog::getOpenFileName(
                         this,
                         "Open document",
-                        QString(),
-                        "Print Shop documents (*.sig);;"
-                        "All files (*)"
+                        m_directory,
+                        avryj_printshop::Artwork::openFilter()
                     );
 
                 if (!path.isEmpty())
@@ -225,26 +240,30 @@ private:
 
         auto *exportAction = fileMenu->addAction("&Export...");
         connect(exportAction,&QAction::triggered,this,[this]{ exportDocument(); });
+        auto *batchAction=fileMenu->addAction("Batch conversion…");
+        connect(batchAction,&QAction::triggered,this,[this]{desktop::BatchDialog d(m_directory,this);d.exec();});
         auto *printAction = fileMenu->addAction("&Print...");
         printAction->setShortcut(QKeySequence::Print);
         connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
+        auto *sheetAction=fileMenu->addAction("Multi-item precision sheet…");
+        connect(sheetAction,&QAction::triggered,this,[this]{QPrinter printer(QPrinter::HighResolution);QPrintDialog driver(&printer,this);if(driver.exec()!=QDialog::Accepted)return;desktop::SheetDialog d(m_artwork,printer,m_directory,this);if(d.exec()==QDialog::Accepted)statusBar()->showMessage("Sheet print submitted");});
         auto *precisionAction = fileMenu->addAction("Precision print (actual size)...");
         connect(precisionAction,&QAction::triggered,this,[this]{ printDocument(true); });
         auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
         connect(calibrationAction,&QAction::triggered,this,[this]{
-            m_preview->setScene(avryj_printshop::Output::calibrationScene());
+            generated(avryj_printshop::Output::calibrationScene());
             setWindowTitle("avryj-printshop - One-inch calibration");
             statusBar()->showMessage("US Letter | Stroke-free 25.4 x 25.4 mm square | Print at actual size");
         });
         auto *compactAction = fileMenu->addAction("Open movable one-inch calibration target");
         connect(compactAction,&QAction::triggered,this,[this]{
-            m_preview->setScene(avryj_printshop::Output::compactCalibrationScene());
+            generated(avryj_printshop::Output::compactCalibrationScene());
             setWindowTitle("avryj-printshop - Movable one-inch target");
             statusBar()->showMessage("25.4 mm square | Use File > Precision print and choose actual paper in driver");
         });
         auto *registrationAction = fileMenu->addAction("Open Letter registration sheet (6 x 8 inches)");
         connect(registrationAction,&QAction::triggered,this,[this]{
-            m_preview->setScene(avryj_printshop::Output::registrationScene());
+            generated(avryj_printshop::Output::registrationScene());
             setWindowTitle("avryj-printshop - Letter registration");
             statusBar()->showMessage("Measure crosshair centers: 6 in horizontally, 8 in vertically; center square 1 in");
         });
@@ -266,6 +285,9 @@ private:
         auto *viewMenu =
             menuBar()->addMenu("&View");
 
+        viewMenu->addAction(m_folderAction);viewMenu->addAction(m_infoAction);
+        auto *preferences=viewMenu->addAction("Preferences…");
+        connect(preferences,&QAction::triggered,this,[this]{desktop::showPreferences(this);{QSignalBlocker b(m_units);m_units->clear();m_units->addItems(desktop::availableUnits());m_units->setCurrentText(desktop::unitPreference());}refreshInfo();});
         auto *boundsAction =
             viewMenu->addAction(
                 "Show object bounds"
@@ -306,6 +328,9 @@ private:
         connect(updateAction, &QAction::triggered, this, [this] { m_updates->check(true); });
     }
 
+    avryj_printshop::Artwork m_artwork;
+    QString m_directory; QLabel *m_folderLabel=nullptr; QFileSystemModel *m_model=nullptr; QTreeView *m_tree=nullptr;
+    QComboBox *m_units=nullptr;QPlainTextEdit *m_info=nullptr;QAction *m_folderAction=nullptr,*m_infoAction=nullptr;
     UpdateCheck *m_updates = nullptr;
     PreviewWidget *m_preview = nullptr;
 };
@@ -317,6 +342,7 @@ int main(int argc, char *argv[])
     QApplication::setApplicationName(
         "avryj-printshop");
 
+    QApplication::setOrganizationName("avryj");
     MainWindow window;
 
     window.show();
