@@ -141,24 +141,20 @@ static void applyTextAttribute(
         );
         break;
 
-    case PmwAttribute::TextOutlineColor:
-        // All-ones occurs in both outlined cigarette titles. Treat it
-        // as an unresolved/default color, rather than decoding it as white.
-        // The reference render shows a dark outline; black is provisional.
-        if (entry.value == 0xffffffffu) {
-            style.outlineColor = Qt::black;
-            break;
-        }
-        style.outlineColor = QColor(
-            255 - ((entry.value >> 16) & 0xff),
-            255 - ((entry.value >> 8) & 0xff),
-            255 - (entry.value & 0xff));
+    case PmwAttribute::TextOutlineMode:
+        // Controlled specimens: 1 = hairline; all-ones = width-bearing.
+        // Neither is an RGB value. Color semantics remain provisional.
+        style.outlineMode = entry.value;
+        style.outline = entry.value == 1 || entry.value == 0xffffffffu;
+        style.outlineColor = Qt::black;
+        style.outlineRelative = false;
+        style.outlineWidthRaw = 0;
         break;
-    case PmwAttribute::TextOutlineEnabled:
-        style.outline = entry.value != 0;
+    case PmwAttribute::TextOutlineRelative:
+        style.outlineRelative = entry.value == 1;
         break;
     case PmwAttribute::TextOutlineWidth:
-        style.outlineWidth = entry.value * PmwUnitsPerInch / 65536.0;
+        style.outlineWidthRaw = entry.value;
         break;
     default:
         // Paragraph geometry is handled by

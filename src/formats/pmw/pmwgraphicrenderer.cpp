@@ -84,6 +84,21 @@ QRectF headlineFaceBounds(const PmwSceneObject &object)
                                   -qMax(0.0,delta.x()),-qMax(0.0,delta.y()));
 }
 
+// XP kind 2 controls preserve the combined rectangle and retain the
+// face instead of consuming it. A mask fit against the plain 4 x 2 in
+// specimen yields ~1.75 and 8 px radial border widths at 291 px height.
+// Only the two measured presets use this candidate model.
+double headlineOutlineInset(const PmwSceneObject &object)
+{
+    if (object.headlineStrokeKind!=2 || !object.headlineStrokeColor.isValid()) return 0;
+    double fraction=0;
+    if (object.headlineStrokeWidthRaw==1) fraction=1.75/291.0;
+    if (object.headlineStrokeWidthRaw==3) fraction=8.0/291.0;
+    const auto face=headlineFaceBounds(object);
+    const double inset=object.bounds.height()*fraction;
+    return inset>0 && inset<qMin(face.width(),face.height())/2 ? inset : 0;
+}
+
 QLinearGradient headlineRenderGradient(const PmwSceneObject &object)
 {
     // Headline fill angle is in local Y-down coordinates, unlike the
@@ -182,7 +197,9 @@ void paintGraphic(
         if (!bounds.isEmpty()) {
             painter.save();
             QTransform fit;
-            const QRectF face=headlineFaceBounds(object);
+            const double outlineInset=headlineOutlineInset(object);
+            const QRectF face=headlineFaceBounds(object).adjusted(
+                outlineInset,outlineInset,-outlineInset,-outlineInset);
             double sx=face.width()/bounds.width(), sy=face.height()/bounds.height();
             if (!object.headlineWarpEnabled && object.headlineWarpKind==0 && object.headlineWarpPreset==1) {
                 sx=sy=qMin(sx,sy); // unwarped straight path: preserve font aspect
@@ -210,6 +227,11 @@ void paintGraphic(
                     painter.fillPath(offset.map(glyphs),sampleStops(object.headlineEffectStops,t));
                 }
             }
+            if (outlineInset>0) {
+                QPen pen(object.headlineStrokeColor,2*outlineInset);
+                pen.setJoinStyle(Qt::RoundJoin);
+                painter.strokePath(glyphs,pen);
+            }
             if (object.headlineGradientStops.isEmpty()) {
                 painter.fillPath(glyphs,object.headlineColor);
             } else {
@@ -218,7 +240,7 @@ void paintGraphic(
             }
             // Candidate outline modes: plain=1, outlined=4, SO COOL=2,
             // CONSUME=17. Approximate widths in object coordinates only.
-            if (object.headlineStrokeColor.isValid() &&
+            if (outlineInset==0 && object.headlineStrokeColor.isValid() &&
                 (object.headlineStrokeKind == 2 || object.headlineStrokeKind == 4 ||
                  object.headlineStrokeKind == 17)) {
                 const double fraction = object.headlineStrokeKind == 17 ? 0.008 :

@@ -6,6 +6,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QPen>
+#include <QPainterPath>
 #include <QTextLayout>
 #include <QTextCharFormat>
 #include <QTextOption>
@@ -52,6 +53,34 @@ QFont textRenderFont(const PmwTextStyle &style, double scaleY)
     return font;
 }
 
+// The XP controls preserve the unoutlined silhouette and consume the
+// interior. At 150 dpi, hairline erodes ~1.25 px and Medium ~3 px
+// at 72 pt. The relative-width multiplier is an empirical candidate,
+// not a decoded physical unit. Preserve the prior sqrt scale heuristic
+// for stretched named presets until more than one size is validated.
+double textOutlineInset(const PmwTextStyle &style, double scaleY)
+{
+    if (!style.outline) return 0;
+    if (style.outlineMode == 1) return 15.0; // ~0.6 pt candidate
+    if (style.outlineMode != 0xffffffffu) return 0;
+    const double raw = style.outlineWidthRaw / 65536.0;
+    const double inset = style.outlineRelative
+        ? raw * style.pointSize * 25.0 * (5.0/3.0) * std::sqrt(scaleY)
+        : raw * 25.0; // explicit 16.16 point width
+    return std::isfinite(inset) && inset>0 && inset<=1800 ? inset : 0;
+}
+
+void paintInsetTextOutline(QPainter &painter, const QPainterPath &glyphs, const QPen &pen)
+{
+    if (pen.style()==Qt::NoPen || pen.widthF()<=0) return;
+    QPainterPathStroker stroker;
+    stroker.setWidth(2*pen.widthF());
+    stroker.setJoinStyle(Qt::RoundJoin);
+    // Boolean intersection retains vector output and cannot paint outside
+    // the glyph silhouette, including its counter holes.
+    painter.fillPath(stroker.createStroke(glyphs).intersected(glyphs),pen.brush());
+}
+
 static QTextCharFormat makeTextFormat(const PmwTextStyle &style, double scaleY)
 {
     const QFont font = textRenderFont(style, scaleY);
@@ -65,9 +94,9 @@ static QTextCharFormat makeTextFormat(const PmwTextStyle &style, double scaleY)
     );
 
     format.setForeground(style.color);
-    if (style.outline && style.outlineWidth > 0 &&
-        style.outlineWidth <= 1800) {
-        QPen outline(style.outlineColor, style.outlineWidth);
+    const double inset=textOutlineInset(style,scaleY);
+    if (inset>0) {
+        QPen outline(style.outlineColor, inset);
         outline.setJoinStyle(Qt::RoundJoin);
         format.setTextOutline(outline);
     }
@@ -186,7 +215,10 @@ void paintText(
             const bool archDown = object.textWarpName == QStringLiteral("Arch Down");
             // In the observed warped titles each drawable fragment has a
             // single uniform format. Mixed-format warps still use flat text.
-            if ((archUp || archDown) && formats.size() == 1 && kind == 0 &&
+            const bool uniformOutline = formats.size()==1 &&
+                formats.first().format.hasProperty(QTextFormat::TextOutline);
+            if ((archUp || archDown || (uniformOutline && !object.textWarpId)) &&
+                formats.size() == 1 && kind == 0 &&
                 !formats.first().format.fontUnderline()) {
                 const double actual = shapedLine.horizontalAdvance();
                 const double candidate = actual > 0 ? fragment.advance / actual : 1.0;
@@ -213,17 +245,13 @@ void paintText(
                     place.translate(object.bounds.left()+fragment.x,
                                     object.bounds.top()+line.baseline);
                     place.scale(fit,1.0);
-                    glyphs = recordedArchPath(place.map(glyphs),object.bounds,
-                                              object.textWarpData,archUp);
+                    glyphs = place.map(glyphs);
+                    if (archUp || archDown)
+                        glyphs = recordedArchPath(glyphs,object.bounds,object.textWarpData,archUp);
                     const auto format = formats.first().format;
                     painter.fillPath(glyphs,format.foreground());
-                    auto pen = format.textOutline();
-                    if (format.hasProperty(QTextFormat::TextOutline) &&
-                        pen.style() != Qt::NoPen && pen.widthF() > 0) {
-                        // Provisional: full vertical font scaling made outlines too thick.
-                        pen.setWidthF(pen.widthF()*std::sqrt(object.textScaleY));
-                        painter.strokePath(glyphs,pen);
-                    }
+                    if (format.hasProperty(QTextFormat::TextOutline))
+                        paintInsetTextOutline(painter,glyphs,format.textOutline());
                     continue;
                 }
             }

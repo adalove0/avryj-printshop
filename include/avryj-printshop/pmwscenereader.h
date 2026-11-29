@@ -60,9 +60,9 @@ enum class PmwAttribute : quint16
     Underline        = 0x000a,
 
     TextColor        = 0x000f,
-    TextOutlineColor = 0x0010, // provisional
-    TextOutlineEnabled = 0x0011,
-    TextOutlineWidth = 0x0012, // candidate 16.16 inches
+    TextOutlineMode = 0x0010, // 1 hairline, all-ones width-bearing
+    TextOutlineRelative = 0x0011, // observed named presets
+    TextOutlineWidth = 0x0012, // 16.16 points or relative quantity
 
     Alignment        = 0x1000,
     LineSpacing      = 0x1002,
@@ -96,7 +96,9 @@ struct PmwTextStyle
     bool underline = false;
     bool outline = false;
     QColor outlineColor = Qt::black;
-    double outlineWidth = 0.0; // native units; provisional
+    quint32 outlineMode = 0;
+    bool outlineRelative = false;
+    quint32 outlineWidthRaw = 0;
 };
 
 struct PmwTextSpan

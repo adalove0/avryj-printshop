@@ -90,7 +90,7 @@ void syntheticRecordedArch() {
     put16(0,140); put16(2,1); put16(0x4a,2);
     put32(0x12,1000); put32(0x16,0x6c610000);
     const int bottomPoints[]={1000,1000,700,300,300,300,0,1000};
-    for (int i=0;i<8;++i) put32(0x4e+i*4,bottomPoints[i]);
+    for (int i=0;i<8;++i) put32(0x4e + i * 4,bottomPoints[i]);
     check(pmw_detail::readArchEnvelope(raw,true,top,bottom),"New Arch Up selector and straight Y low word");
     check(std::abs(top.yAt(0.5))<1e-5 && std::abs(bottom.yAt(0.5)-0.475)<1e-5,
           "New arch retains recorded active coordinates");
@@ -117,6 +117,34 @@ void syntheticHeadlineDepth() {
     object.headlineWeightRaw=1; object.headlineSlantRaw=2;
     const auto font=pmw_detail::headlineRenderFont(object);
     check(font.weight()==QFont::Bold && font.italic(),"Headline bold and italic controls");
+}
+void syntheticOutlineGeometry() {
+    PmwSceneObject object;
+    object.bounds=QRectF(0,0,7200,3600);
+    object.headlineStrokeColor=Qt::black;
+    object.headlineStrokeKind=2; object.headlineStrokeWidthRaw=3;
+    check(std::abs(pmw_detail::headlineOutlineInset(object)-3600.0*8/291)<1e-8,
+          "Measured headline preset 2/3 border inset");
+    object.headlineStrokeWidthRaw=1;
+    check(pmw_detail::headlineOutlineInset(object)<25,"Thin headline outline");
+    object.headlineStrokeKind=17;
+    check(pmw_detail::headlineOutlineInset(object)==0,"Edge preset not treated as conventional inset");
+    PmwTextStyle style; style.outline=true; style.outlineMode=1;
+    check(pmw_detail::textOutlineInset(style,1)==15,"Hairline attribute enables stroke");
+    style.outlineMode=0xffffffffu; style.outlineWidthRaw=8*65536;
+    check(pmw_detail::textOutlineInset(style,1)==200,"Explicit 8pt is 200 native units");
+    style.outlineRelative=true; style.pointSize=72; style.outlineWidthRaw=786;
+    check(std::abs(pmw_detail::textOutlineInset(style,1)-36)<0.1,"Medium relative candidate at 72pt");
+    QImage image(100,100,QImage::Format_RGB32); image.fill(Qt::white);
+    QPainter painter(&image); QPainterPath glyph;
+    glyph.setFillRule(Qt::OddEvenFill); glyph.addRect(20,20,60,60); glyph.addRect(40,40,20,20);
+    painter.fillPath(glyph,Qt::blue);
+    pmw_detail::paintInsetTextOutline(painter,glyph,QPen(Qt::black,4)); painter.end();
+    check(image.pixelColor(21,30)==QColor(Qt::black),"Outline inside outer edge");
+    check(image.pixelColor(25,30)==QColor(Qt::blue),"Interior beyond inset retained");
+    check(image.pixelColor(19,30)==QColor(Qt::white),"No expansion beyond glyph");
+    check(image.pixelColor(40,50)==QColor(Qt::white),"Counter stays open");
+    check(image.pixelColor(39,50)==QColor(Qt::black),"Outline inside counter edge");
 }
 void syntheticHeadlineGradient() {
     PmwSceneObject object;
@@ -334,6 +362,7 @@ int main(int argc,char **argv) {
         syntheticComposition();
         syntheticHeadlineGradient();
         syntheticHeadlineDepth();
+        syntheticOutlineGeometry();
         syntheticArch();
         syntheticRecordedArch();
         syntheticCalibration();

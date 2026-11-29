@@ -142,3 +142,7 @@ controls and paired original exports.
 ### 2026-11-29 controlled XP lab
 
 47 new matched controls preserved; see `headline-lab-results.md`. First implementation reserves mode 1/5 depth bounds, uses candidate absolute displacement, requests Bold, adds centered presets 32/33 and straight unwarped fitting, accepts new Arch Up record. Native acceptance pending. Next priorities: compare all native lab renders, calibrate depth vertical/magnitude, outline mode 2/3 and 17/0, ordinary 8pt versus preset-relative stroke, object-level shadows, radial gradient. No further XP collection required for now.
+
+### Native lab follow-up (2026-11-29)
+
+See `headline-lab-native-review.md` for measured native baseline evidence and the next outline patch. All 47 native exports succeeded. Headline kind 2/1 and 2/3 exterior-inset model and uniform ordinary text interior-outline model implemented, pending native comparison; bold remains ineffective in the supplied native headline controls despite the correct semantic font request. Do not mark either outline model or font synthesis as visually verified yet.
