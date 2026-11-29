@@ -100,3 +100,7 @@ explicitly identified. Current C++ sources are authoritative for implementation.
 ## Follow-up raw VIEW evidence
 
 See [graphic-view-research.md](graphic-view-research.md). Two existing shadow controls agree on VIEW+0xb0 and scene bit 16 at +0x60; 46/46 referenced Path/Headline records show consistent flag agreement and 1.25× VIEW dimensions. CONSUME and both SO COOL records have the shadow flag off. No effect rendering was changed; do not equate the separate Head extrusion or candidate stroke modes with the shared shadow.
+
+## Native evidence follow-up
+
+See [native-fidelity-evidence.md](native-fidelity-evidence.md). CONSUME is pixel-identical to v3; cigarettes differs by 2.0009%, visually in the corrected strokes. CIG-07/08 are visually confirmed in the new render (exact join/cap still provisional). Diagnostic registration establishes that most composition landmarks correspond under independent-axis scaling; it does not validate physical dimensions. The lower title warp/placement is visibly still wrong, not just its outline. The new `--fonts` diagnostic needs native validation before further font/warp changes.

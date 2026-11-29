@@ -49,6 +49,17 @@ static QColor sampleStops(const QGradientStops &stops, double t)
     return stops.last().second;
 }
 
+QFont headlineRenderFont(const PmwSceneObject &object)
+{
+    QFont font(object.headlineFont);
+    // Observed (1,2) on both styled headlines; this interpretation
+    // is provisional, based on the reference artwork. Qt may synthesize.
+    if (object.headlineWeightRaw == 1) font.setWeight(QFont::DemiBold);
+    if (object.headlineSlantRaw == 2) font.setItalic(true);
+    font.setPixelSize(1000);
+    return font;
+}
+
 void paintGraphic(
     QPainter &painter,
     const PmwSceneObject &object)
@@ -118,12 +129,7 @@ void paintGraphic(
     if (!object.headlineText.isEmpty()) {
         // Approximation: fit an ordinary shaped glyph outline to the box.
         // Original headline warp and effects remain unresolved.
-        QFont font(object.headlineFont);
-        // Observed (1,2) on both styled headlines; this interpretation
-        // is provisional, based on the reference artwork. Qt may synthesize.
-        if (object.headlineWeightRaw == 1) font.setWeight(QFont::DemiBold);
-        if (object.headlineSlantRaw == 2) font.setItalic(true);
-        font.setPixelSize(1000);
+        const QFont font = headlineRenderFont(object);
         QPainterPath glyphs;
         glyphs.addText(QPointF(),font,object.headlineText);
         const auto bounds = glyphs.boundingRect();

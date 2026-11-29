@@ -15,8 +15,7 @@
 
 namespace avryj_printshop::pmw_detail {
 
-static QTextCharFormat makeTextFormat(
-    const PmwTextStyle &style, double scaleY)
+QFont textRenderFont(const PmwTextStyle &style, double scaleY)
 {
     QFont font(style.fontFamily);
     // Some legacy records encode a face name as the family. Qt may
@@ -50,13 +49,19 @@ static QTextCharFormat makeTextFormat(
     font.setItalic(style.italic);
     font.setUnderline(style.underline);
 
+    return font;
+}
+
+static QTextCharFormat makeTextFormat(const PmwTextStyle &style, double scaleY)
+{
+    const QFont font = textRenderFont(style, scaleY);
     QTextCharFormat format;
 
     format.setFont(font);
 
     format.setProperty(
         QTextFormat::FontPixelSize,
-        pixelSize
+        font.pixelSize()
     );
 
     format.setForeground(style.color);

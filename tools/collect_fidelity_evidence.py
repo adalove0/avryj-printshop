@@ -60,7 +60,7 @@ def main():
         folder=out/f'{i:02d}-{source.stem}'
         folder.mkdir()
         entry={'source':relative,'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'directory':folder.name,'commands':{}}
-        for mode in ['scene','layout','warnings','export']:
+        for mode in ['scene','layout','warnings','fonts','export']:
             cmd=[str(cli),str(source),'--'+mode]
             if mode=='export':
                 cmd += [str(folder/'current.png'),'--canvas','--dpi',str(args.dpi),'--allow-approximate']

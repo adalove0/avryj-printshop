@@ -1,0 +1,42 @@
+{
+  "status": "diagnostic-registration-only",
+  "warning": "Affine resampling conceals physical size and transform differences. Not a fidelity score.",
+  "reference": {
+    "path": "tests/reference/original/cigarettes.png",
+    "size": [
+      1203,
+      1578
+    ],
+    "dpi": null
+  },
+  "candidate": {
+    "path": "avryj-fidelity-evidence.zip:build/visual-regression/cigarettes/current.png",
+    "size": [
+      1350,
+      1800
+    ],
+    "dpi": [
+      180.00979999999998,
+      180.00979999999998
+    ]
+  },
+  "reference_sha256": "38f898a05e50a44b3337c58a9ba3565497a0f84169437c6591c98ccb5b55750e",
+  "candidate_sha256": "69c2695d6ec9b1e7f6cf2b23f1d237bf8fcf2b8fee15e89a29c272be0cd78fd7",
+  "candidate_to_reference": [
+    [
+      0.8912251763403977,
+      -0.0002979678787587963,
+      0.19082635038869378
+    ],
+    [
+      -0.0005527299428025893,
+      0.8767724348606044,
+      0.4930823779432927
+    ]
+  ],
+  "ratio_matches": 1029,
+  "inliers": 614,
+  "median_residual_px": 0.9096196889877319,
+  "p90_residual_px": 2.011059522628784,
+  "coverage_fraction": 0.9999536435632507
+}

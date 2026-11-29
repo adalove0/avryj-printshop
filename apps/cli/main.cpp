@@ -1,5 +1,8 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QFontInfo>
+#include <QRawFont>
+#include "../../src/formats/pmw/pmwrender_p.h"
 #include <memory>
 #include <avryj-printshop/output.h>
 #include <avryj-printshop/artwork.h>
@@ -472,11 +475,44 @@ static void inspectLayout(
     }
 }
 
+// Report the same font requests used by the painter. QRawFont reports the
+// primary matched face, not every per-character fallback used in shaping.
+static void inspectFonts(QTextStream &out, const avryj_printshop::PmwScene &scene)
+{
+    using namespace avryj_printshop::pmw_detail;
+    auto report = [&](const QFont &font) {
+        const QFontInfo info(font);
+        const auto raw = QRawFont::fromFont(font);
+        out << " request=\"" << font.family() << "\""
+            << " weight=" << int(font.weight()) << " italic=" << font.italic()
+            << " pixelSize=" << font.pixelSize()
+            << " matched=\"" << info.family() << "\" style=\"" << info.styleName()
+            << "\" matchedWeight=" << int(info.weight()) << " matchedItalic=" << info.italic()
+            << " exactMatch=" << info.exactMatch()
+            << " rawFamily=\"" << (raw.isValid() ? raw.familyName() : QString())
+            << "\" rawStyle=\"" << (raw.isValid() ? raw.styleName() : QString())
+            << "\" rawValid=" << raw.isValid() << '\n';
+    };
+    for (const auto &object : scene.objects) {
+        for (const auto &span : object.textSpans) {
+            out << "record=0x" << QString::number(object.recordId, 16)
+                << " span=" << span.textOffset << "+" << span.characterCount
+                << " stored=\"" << span.style.fontFamily << "\"";
+            report(textRenderFont(span.style, object.textScaleY));
+        }
+        if (!object.headlineText.isEmpty()) {
+            out << "record=0x" << QString::number(object.recordId,16)
+                << " headline stored=\"" << object.headlineFont << "\"";
+            report(headlineRenderFont(object));
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     const bool calibration = argc >= 2 && QByteArray(argv[1]) == "--calibration";
     const bool convert = argc >= 3 && QByteArray(argv[2]) == "--convert";
-    const bool needsGui = calibration || convert || (argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings"));
+    const bool needsGui = calibration || convert || (argc >= 3 && (QByteArray(argv[2]) == "--export" || QByteArray(argv[2]) == "--warnings" || QByteArray(argv[2]) == "--fonts"));
     std::unique_ptr<QCoreApplication> app;
     if (needsGui) {
         if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM","offscreen");
@@ -493,7 +529,7 @@ int main(int argc, char *argv[])
     if (args.size() < 2 || (!needsGui && args.size() > 3))
     {
         err << "usage: avryj-printshop-cli <file.sig> "
-            "[record-id|--arrays|--text|--scene|--layout|--warnings|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
+            "[record-id|--arrays|--text|--scene|--layout|--warnings|--fonts|--export output.{pdf,svg,png} [--dpi N] [--canvas] [--allow-approximate]]\n";
         err << "       avryj-printshop-cli --calibration output.{pdf,svg,png} [--dpi N]\n";
         err << "       avryj-printshop-cli <artwork> --convert output [--dpi N] [--size-mm WIDTH HEIGHT] [--allow-approximate]\n";
         return 1;
@@ -533,6 +569,10 @@ int main(int argc, char *argv[])
         if (needsGui) {
             using namespace avryj_printshop;
             const auto scene = PmwSceneReader::read(document);
+            if (args[2] == "--fonts" && args.size() == 3) {
+                inspectFonts(out, scene);
+                return 0;
+            }
             if (args[2] == "--warnings" && args.size() == 3) {
                 for (const auto &warning : Output::warnings(scene)) out << warning << '\n';
                 return 0;
