@@ -52,7 +52,7 @@ Qt page-size request, subject to Qt's page-unit rounding. SVG uses 10 logical
 pixels per millimeter, with integer viewport rounding. SVG/PDF can still embed
 raster images and may depend on the font backend. Ordinary Print requires matching paper
 and a printable area containing the artwork. Precision print permits placing the
-unchanged source on a different driver-supported page. Neither mode fits to page.
+source on a different driver-supported page. Precision mode defaults to 100%; explicit scale or Fit within printable area can change the printed size. Neither mode silently fits to page.
 The native driver may still have settings outside avryj-printshop's control.
 
 The workspace has collapsible folder and document-information docks, viewer-local zoom,
@@ -61,10 +61,12 @@ and the large raster buffer warning. File > Export lets you set physical dimensi
 DPI, destination, resampling, JPEG quality and raster profile assignment/conversion. A persistent artwork preview reflects the selected source area and aspect ratio; it is not a full-resolution encoder proof.
 The default keeps original raster pixel dimensions (no resampling); JPEG and explicit
 color conversions can still change samples. Source files remain untouched. PNG density
-is read from pHYs; JPEG/TIFF and untagged inputs require size confirmation. Batch conversion
-uses shared settings, skips unverified densities and existing destinations, and reports
-actual output sizes. File > Multi-item precision sheet opens the layout preview first and lets
-you place/duplicate/resize items, drag or snap, arrange or explicitly shrink/clip, and fill
+is read from pHYs; JPEG JFIF/EXIF and baseline TIFF IFD0 absolute density are also read.
+Missing, conflicting or unsupported density requires confirmation rather than assuming screen DPI.
+Batch conversion defaults to asking for missing physical sizes, with explicit suggested-size
+or skip policies; existing destinations are never overwritten. Rendering warnings can be
+reviewed once for the batch, and actual encoded output sizes are reported. File > Multi-item precision sheet opens the layout preview first and lets
+you place/duplicate/resize items, drag or snap (with independent visible gridlines), arrange or explicitly shrink/clip, and fill
 with copies. Driver capabilities are not bypassed. Full details and limitations in
 [design review implementation](docs/design-review-implementation.md).
 
@@ -264,7 +266,10 @@ will be replaced on successful packaging. Test the two desktop shortcuts before
 retiring the earlier PATH-based launcher. Logs are in `build/update-logs/`.
 The updater does not run pacman or change the toolchain automatically; Ada can
 maintain MSYS2 separately if dependencies change. The shortcuts point into this
-checkout, so reinstall them if it moves. Only pull from a trusted upstream:
+checkout, so reinstall them if it moves. Existing .lnk shortcuts can be refreshed; a directory
+with the same name is never deleted automatically. If packaging fails, capture the log
+from the last printed deployment stage. The smoke test deliberately removes MSYS2 from PATH,
+so all cygpath conversions are performed before entering that test. Only pull from a trusted upstream:
 updates execute the repository's build scripts and compiled code.
 
 ### Update reminders

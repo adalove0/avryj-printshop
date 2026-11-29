@@ -146,12 +146,12 @@ private:
         connect(up,&QPushButton::clicked,this,[this]{QDir dir(m_directory);if(dir.cdUp())setDirectory(dir.absolutePath());});
         connect(browse,&QPushButton::clicked,this,[this]{auto dir=QFileDialog::getExistingDirectory(this,"Choose artwork directory",m_directory);if(!dir.isEmpty())setDirectory(dir);});
         connect(m_tree,&QTreeView::doubleClicked,this,[this](const QModelIndex &i){auto p=m_model->fileInfo(i);if(p.isDir())setDirectory(p.absoluteFilePath());else openDocument(p.absoluteFilePath());});
-        files->setWidget(panel);addDockWidget(Qt::LeftDockWidgetArea,files);m_folderAction=files->toggleViewAction();setDirectory(QDir::homePath());
+        files->setWidget(panel);addDockWidget(Qt::LeftDockWidgetArea,files);m_folderAction=files->toggleViewAction();setDirectory(QSettings().value("workspace/lastDirectory",QDir::homePath()).toString());
         auto *info=new QDockWidget("Document information",this);info->setObjectName("documentDock");auto *right=new QWidget(info);auto *r=new QVBoxLayout(right);m_units=new QComboBox(right);m_units->addItems(desktop::availableUnits());m_units->setCurrentText(desktop::unitPreference());r->addWidget(new QLabel("Physical units",right));r->addWidget(m_units);
         m_info=new QPlainTextEdit(right);m_info->setReadOnly(true);m_info->setMinimumWidth(240);r->addWidget(m_info);info->setWidget(right);addDockWidget(Qt::RightDockWidgetArea,info);m_infoAction=info->toggleViewAction();
         connect(m_units,&QComboBox::currentTextChanged,this,[this](const QString &unit){QSettings().setValue("display/unit",unit);refreshInfo();});refreshInfo();
     }
-    void setDirectory(const QString &path) {m_directory=path;m_folderLabel->setText(path);m_tree->setRootIndex(m_model->setRootPath(path));}
+    void setDirectory(const QString &path) {m_directory=QDir(path).exists()?QDir(path).absolutePath():QDir::homePath();QSettings().setValue("workspace/lastDirectory",m_directory);m_folderLabel->setText(m_directory);m_tree->setRootIndex(m_model->setRootPath(m_directory));}
     void refreshInfo() {
         const auto *scene=m_preview->scene();if(!scene){m_info->setPlainText("Open an artwork to inspect its format and properties.");return;}
         const auto unit=m_units->currentText();QStringList lines;
@@ -159,7 +159,7 @@ private:
              <<"Paper: "+desktop::sizeText(scene->paperSizeMm,unit)<<"Canvas: "+desktop::sizeText(scene->canvasSizeMm(),unit);
         if(m_artwork.isRaster()) {const auto &p=m_artwork.pixels;lines<<QString("Pixels: %1 × %2\nEffective DPI: %3 × %4\nDecoded depth: %5 bits/pixel\nAlpha: %6\nProfile: %7")
             .arg(p.width()).arg(p.height()).arg(p.width()*25.4/scene->paperSizeMm.width(),0,'f',2).arg(p.height()*25.4/scene->paperSizeMm.height(),0,'f',2).arg(p.depth()).arg(p.hasAlphaChannel()?"present":"none").arg(p.colorSpace().isValid()?QString("valid decoded profile (no conversion applied)"):QString("not available"));
-            lines<<(m_artwork.sizeFromMetadata?"Physical size: explicit PNG density":"Physical size: manually confirmed");}
+            lines<<(m_artwork.sizeFromMetadata?"Physical size: explicit file density":"Physical size: manually confirmed");}
         const auto warnings=avryj_printshop::Output::warnings(*scene);lines<< (warnings.isEmpty()?QString("No known rendering warnings"):QString("Rendering warnings:\n")+warnings.join("\n"));m_info->setPlainText(lines.join("\n\n"));
     }
     void generated(avryj_printshop::PmwScene scene) {m_artwork={};m_artwork.scene=std::move(scene);m_artwork.explanation="Generated vector calibration target. No SIG decoding involved.";m_preview->setScene(m_artwork.scene);refreshInfo();}

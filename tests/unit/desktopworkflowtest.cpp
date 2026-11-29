@@ -38,17 +38,30 @@ void exercise(const QString &directory){
     sx->setValue(50);near(w->value(),orig.width()/2,"Percent changes width");near(h->value(),orig.height()/2,"Aspect lock changes height");near(sy->value(),50,"Linked percentage");
     control<QCheckBox>(sheet,"sheetAspectLock")->setChecked(false);h->setValue(orig.height()*0.75);near(sy->value(),75,"Height changes percentage");near(sx->value(),50,"Unlocked x unchanged");
     auto *grid=control<QDoubleSpinBox>(sheet,"sheetGridSpacing");check(!grid->isEnabled(),"Grid disabled when snap off");control<QCheckBox>(sheet,"sheetSnap")->setChecked(true);check(grid->isEnabled(),"Grid enabled when snap on");grid->setValue(4);
+    control<QCheckBox>(sheet,"sheetShowGrid")->setChecked(true);control<QCheckBox>(sheet,"sheetSnap")->setChecked(false);check(grid->isEnabled(),"Visible grid works without snapping");
     control<QPushButton>(sheet,"sheetReset")->click();near(sx->value(),100,"Sheet reset x");near(sy->value(),100,"Sheet reset y");near(grid->value(),1,"Sheet reset grid");check(!grid->isEnabled(),"Sheet reset snap");
     PrecisionPrintDialog precision(a.scene,printer,nullptr);
     auto *precisionPreview=control<QWidget>(precision,"precisionArtworkPreview");
     precisionPreview->resize(400,400);const auto printImage=precisionPreview->grab().toImage();
     check(!printImage.isNull()&&printImage.pixelColor(printImage.width()/2,printImage.height()/2)==QColor(Qt::black),"Precision preview paints centered artwork before destination selection");
     control<QComboBox>(precision,"precisionAnchor")->setCurrentIndex(2);control<QDoubleSpinBox>(precision,"precisionOffsetX")->setValue(10);near(precision.placement().offsetMm.x(),10,"Millimeter offset");
-    control<QPushButton>(precision,"precisionReset")->click();check(precision.placement().anchor==PrintAnchor::CenterPrintable,"Precision reset anchor");
+    control<QDoubleSpinBox>(precision,"precisionScale")->setValue(50);near(precision.placement().scale,0.5,"Explicit scale");
+    control<QPushButton>(precision,"precisionReset")->click();near(precision.placement().scale,1,"Scale reset");check(precision.placement().anchor==PrintAnchor::CenterPrintable,"Precision reset anchor");
     settings.setValue("display/unit","in");PrecisionPrintDialog inches(a.scene,printer,nullptr);control<QComboBox>(inches,"precisionAnchor")->setCurrentIndex(2);control<QDoubleSpinBox>(inches,"precisionOffsetX")->setValue(1);near(inches.placement().offsetMm.x(),25.4,"Inch offset mapped to mm");
     ProfileDialog profile({"",OutputArea::Canvas,{PrintAnchor::Custom,{8,9}},""},printer,nullptr);
-    control<QLineEdit>(profile,"profileName")->setText("Plain Letter");control<QPlainTextEdit>(profile,"profileNotes")->setPlainText("Plain paper, no fit to page");control<QPushButton>(profile,"profileSave")->click();
-    const auto profiles=readPrinterProfiles(settings);check(profiles.size()==1&&profiles.first().name=="Plain Letter","GUI saved profile");near(profiles.first().placement.offsetMm.x(),8,"Profile unit conversion");
+    control<QDoubleSpinBox>(profile,"profileScale")->setValue(65);control<QLineEdit>(profile,"profileName")->setText("Plain Letter");control<QPlainTextEdit>(profile,"profileNotes")->setPlainText("Plain paper, no fit to page");control<QPushButton>(profile,"profileSave")->click();
+    const auto profiles=readPrinterProfiles(settings);check(profiles.size()==1&&profiles.first().name=="Plain Letter","GUI saved profile");near(profiles.first().placement.offsetMm.x(),8,"Profile unit conversion");near(profiles.first().placement.scale,0.65,"Profile scale via GUI");
+    // A real, ready PDF destination allows an accidental dispatch to be detected
+    // without sending anything to a physical printer.
+    const auto destination=directory+"/must-not-print.pdf";printer.setOutputFileName(destination);
+    SheetDialog guarded(a,printer,directory,nullptr);guarded.show();QApplication::processEvents();
+    auto *guardGrid=control<QDoubleSpinBox>(guarded,"sheetGridSpacing");control<QCheckBox>(guarded,"sheetShowGrid")->setChecked(true);guardGrid->setFocus();
+    auto pressReturn=[](QWidget *widget){QKeyEvent down(QEvent::KeyPress,Qt::Key_Return,Qt::NoModifier);QApplication::sendEvent(widget,&down);QKeyEvent up(QEvent::KeyRelease,Qt::Key_Return,Qt::NoModifier);QApplication::sendEvent(widget,&up);QApplication::processEvents();};
+    pressReturn(guardGrid);pressReturn(control<QPushButton>(guarded,"sheetPrint"));pressReturn(&guarded);
+    check(guarded.result()!=QDialog::Accepted&&!QFileInfo::exists(destination),"Enter never submits sheet print");guarded.close();
+    PrecisionPrintDialog guardedPrecision(a.scene,printer,nullptr);guardedPrecision.show();QApplication::processEvents();
+    pressReturn(control<QDoubleSpinBox>(guardedPrecision,"precisionScale"));pressReturn(control<QPushButton>(guardedPrecision,"precisionPrint"));pressReturn(&guardedPrecision);
+    check(guardedPrecision.result()!=QDialog::Accepted,"Enter never accepts precision print");guardedPrecision.close();
 }
 }
 int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}

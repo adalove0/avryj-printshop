@@ -1,6 +1,9 @@
 #include <avryj-printshop/artwork.h>
 #include <avryj-printshop/pmwreader.h>
 #include <QFile>
+#include <QBuffer>
+#include <QImageIOHandler>
+#include <algorithm>
 #include <QFileInfo>
 #include <QImageReader>
 #include <QImageWriter>
@@ -35,6 +38,52 @@ QSize pngDensity(const QString &path) {
         if (!f.seek(f.pos()+qint64(n)+4)) break;
     }
     return {};
+}
+// Baseline TIFF IFD0 is also used in JPEG EXIF. Only absolute resolution
+// with both rational values and an explicit physical unit is accepted.
+QSize tiffDensity(QIODevice &device) {
+    auto read=[&](qint64 offset,qint64 length)->QByteArray {
+        if(offset<0||length<0||offset>device.size()||length>device.size()-offset||!device.seek(offset))return {};
+        return device.read(length);
+    };
+    const auto header=read(0,8);if(header.size()!=8)return {};
+    const bool le=header.left(2)=="II";if(!le&&header.left(2)!="MM")return {};
+    auto u16=[le](const char *p){return le?qFromLittleEndian<quint16>(p):qFromBigEndian<quint16>(p);};
+    auto u32=[le](const char *p){return le?qFromLittleEndian<quint32>(p):qFromBigEndian<quint32>(p);};
+    if(u16(header.constData()+2)!=42)return {}; // BigTIFF not handled here.
+    const auto offset=u32(header.constData()+4);const auto countBytes=read(offset,2);if(countBytes.size()!=2)return {};
+    const auto count=u16(countBytes.constData());if(count>4096)return {};
+    const auto entries=read(qint64(offset)+2,qint64(count)*12);if(entries.size()!=qint64(count)*12)return {};
+    double x=0,y=0;int unit=0;bool seenX=false,seenY=false,seenUnit=false;
+    for(int i=0;i<count;++i){const auto *p=entries.constData()+i*12;const auto tag=u16(p),type=u16(p+2);const auto n=u32(p+4);
+        if(tag==282||tag==283){bool &seen=tag==282?seenX:seenY;if(seen||type!=5||n!=1)return {};seen=true;
+            const auto ratio=read(u32(p+8),8);if(ratio.size()!=8||!u32(ratio.constData()+4))return {};
+            (tag==282?x:y)=double(u32(ratio.constData()))/u32(ratio.constData()+4);
+        }else if(tag==296){if(seenUnit||type!=3||n!=1)return {};seenUnit=true;unit=u16(p+8);}
+    }
+    const double factor=unit==2?1000.0/25.4:unit==3?100.0:0;
+    x*=factor;y*=factor;
+    if(x<1||y<1||x>10000000||y>10000000)return {};
+    return {qRound(x),qRound(y)};
+}
+QSize jpegDensity(const QString &path) {
+    QFile f(path);if(!f.open(QIODevice::ReadOnly)||f.read(2)!=QByteArray::fromHex("ffd8"))return {};
+    QSize density;bool conflict=false;
+    auto accept=[&](QSize d){if(d.isEmpty())return;if(!density.isEmpty()&&(std::abs(d.width()-density.width())>std::max(2.0,density.width()*0.01)||std::abs(d.height()-density.height())>std::max(2.0,density.height()*0.01)))conflict=true;else if(density.isEmpty())density=d;};
+    for(int i=0;i<4096&&!f.atEnd();++i){
+        if(f.read(1)!=QByteArray(1,char(0xff)))break;
+        QByteArray marker=f.read(1);while(marker==QByteArray(1,char(0xff)))marker=f.read(1);
+        if(marker.size()!=1)break;const auto m=quint8(marker.at(0));if(m==0xda||m==0xd9)break;
+        if(m==0x01||(m>=0xd0&&m<=0xd7))continue;
+        const auto length=f.read(2);if(length.size()!=2)break;const auto n=qFromBigEndian<quint16>(length.constData());if(n<2||n-2>f.size()-f.pos())break;
+        if(m==0xe0||m==0xe1){const auto data=f.read(n-2);if(data.size()!=n-2)break;
+            if(m==0xe0&&data.size()>=12&&data.startsWith(QByteArray("JFIF\0",5))){const auto unit=quint8(data.at(7));const double factor=unit==1?1000.0/25.4:unit==2?100.0:0;
+                const double x=qFromBigEndian<quint16>(data.constData()+8)*factor,y=qFromBigEndian<quint16>(data.constData()+10)*factor;
+                if(x>=1&&y>=1&&x<=10000000&&y<=10000000)accept({qRound(x),qRound(y)});
+            }else if(m==0xe1&&data.startsWith(QByteArray("Exif\0\0",6))){QBuffer exif;exif.setData(data.mid(6));exif.open(QIODevice::ReadOnly);accept(tiffDensity(exif));}
+        }else if(!f.seek(f.pos()+n-2))break;
+    }
+    return conflict?QSize():density;
 }
 QString label(const QString &ext) {
     if (ext=="png") return "PNG: lossless raster pixels; may store alpha, physical resolution and ICC profiles. No editable layers or vector geometry.";
@@ -73,11 +122,17 @@ Artwork Artwork::load(const QString &path) {
     require((codec=="tiff" || codec=="tif") ? reader.imageCount()==1 : !reader.supportsAnimation(), "Multipage/animated input is not supported yet");
     const auto sz=reader.size();
     require(sz.isValid() && !sz.isEmpty() && qint64(sz.width())*sz.height()<=64LL*1024*1024,"Raster input exceeds 64 megapixel limit or has unknown dimensions");
+    const auto transformation=reader.transformation();
     a.pixels=reader.read();
     if (a.pixels.isNull()) throw std::runtime_error(reader.errorString().toStdString());
     require(a.pixels.sizeInBytes()<=512LL*1024*1024,"Decoded image exceeds 512 MiB limit");
     a.format=QString::fromLatin1(codec); a.explanation=label(a.format);
-    const auto density=codec=="png" ? pngDensity(path) : QSize();
+    QSize density;
+    if(codec=="png")density=pngDensity(path);
+    else if(codec=="jpeg"||codec=="jpg")density=jpegDensity(path);
+    else {QFile file(path);if(file.open(QIODevice::ReadOnly))density=tiffDensity(file);}
+    // Qt autoTransform rotates/mirrors the pixel array; quarter turns swap axes.
+    if(transformation.testFlag(QImageIOHandler::TransformationRotate90))density.transpose();
     if (density.isValid() && !density.isEmpty()) {
         const QSizeF mm(a.pixels.width()*1000.0/density.width(),a.pixels.height()*1000.0/density.height());
         if (validSize(mm)) { a.setPhysicalSize(mm); a.sizeFromMetadata=true; }

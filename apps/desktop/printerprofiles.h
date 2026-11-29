@@ -20,7 +20,7 @@ inline bool validProfile(const PrinterProfile &p) {
     return !p.name.trimmed().isEmpty() && p.name.size()<=120 && p.driverNotes.size()<=4096 &&
         (p.area==OutputArea::Canvas || p.area==OutputArea::Paper) &&
         (p.placement.anchor==PrintAnchor::CenterPrintable || p.placement.anchor==PrintAnchor::TopLeftPrintable || p.placement.anchor==PrintAnchor::Custom) &&
-        std::isfinite(x)&&std::isfinite(y)&&std::abs(x)<=5000&&std::abs(y)<=5000;
+        std::isfinite(x)&&std::isfinite(y)&&std::abs(x)<=5000&&std::abs(y)<=5000 && std::isfinite(p.placement.scale) && p.placement.scale>0 && p.placement.scale<=100;
 }
 inline QList<PrinterProfile> readPrinterProfiles(QSettings &settings) {
     using namespace avryj_printshop;
@@ -31,9 +31,11 @@ inline QList<PrinterProfile> readPrinterProfiles(QSettings &settings) {
         const auto m=entry.toMap();bool aok=false,bok=false,xok=false,yok=false;
         const int area=m.value("area").toInt(&aok),anchor=m.value("anchor").toInt(&bok);
         const double x=m.value("xMm").toDouble(&xok),y=m.value("yMm").toDouble(&yok);
+        bool scaleOk=false;const double scale=m.value("scale",1.0).toDouble(&scaleOk);
+        if(!scaleOk)continue;
         if(!aok||!bok||!xok||!yok||area<0||area>1||anchor<0||anchor>2)continue;
         PrinterProfile p{m.value("name").toString().trimmed(),area==0?OutputArea::Canvas:OutputArea::Paper,
-            {anchor==0?PrintAnchor::CenterPrintable:anchor==1?PrintAnchor::TopLeftPrintable:PrintAnchor::Custom,{x,y}},m.value("driverNotes").toString()};
+            {anchor==0?PrintAnchor::CenterPrintable:anchor==1?PrintAnchor::TopLeftPrintable:PrintAnchor::Custom,{x,y},scale},m.value("driverNotes").toString()};
         if(!validProfile(p))continue;
         bool duplicate=false;for(const auto &existing:profiles)if(existing.name==p.name)duplicate=true;
         if(!duplicate)profiles.append(p);
@@ -49,7 +51,7 @@ inline bool writePrinterProfiles(QSettings &settings,const QList<PrinterProfile>
         names<<p.name;
         entries.append(QVariantMap{{"name",p.name},{"area",p.area==OutputArea::Canvas?0:1},
             {"anchor",p.placement.anchor==PrintAnchor::CenterPrintable?0:p.placement.anchor==PrintAnchor::TopLeftPrintable?1:2},
-            {"xMm",p.placement.offsetMm.x()},{"yMm",p.placement.offsetMm.y()},{"driverNotes",p.driverNotes}});
+            {"xMm",p.placement.offsetMm.x()},{"yMm",p.placement.offsetMm.y()},{"driverNotes",p.driverNotes},{"scale",p.placement.scale}});
     }
     settings.setValue("printing/profilesV1",entries);settings.sync();return settings.status()==QSettings::NoError;
 }

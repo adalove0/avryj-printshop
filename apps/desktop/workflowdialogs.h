@@ -1,6 +1,10 @@
 #pragma once
 #include <avryj-printshop/artwork.h>
 #include <QCheckBox>
+#include <QKeyEvent>
+#include <QGridLayout>
+#include <QHash>
+#include <QDateTime>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -31,9 +35,23 @@
 
 namespace desktop {
 using namespace avryj_printshop;
+// Enter in a numeric field may commit an edit, but must never dispatch a job.
+class NoReturnOnButton : public QObject {
+public:
+    using QObject::QObject;
+protected:
+    bool eventFilter(QObject *obj,QEvent *event) override {
+        if(event->type()==QEvent::KeyPress){const auto *key=static_cast<QKeyEvent *>(event);if(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter){event->accept();return true;}}
+        return QObject::eventFilter(obj,event);
+    }
+};
+inline void disableDialogDefaults(QDialog *dialog) {
+    auto *filter=new NoReturnOnButton(dialog);
+    for(auto *button:dialog->findChildren<QPushButton *>()){button->setAutoDefault(false);button->setDefault(false);button->installEventFilter(filter);}
+}
 inline QString pathRow(QLineEdit *field,QWidget *parent,QFormLayout *form,const QString &label) {
     auto *row=new QWidget(parent); auto *h=new QHBoxLayout(row); h->setContentsMargins(0,0,0,0);
-    h->addWidget(field); auto *browse=new QPushButton("Browse…",row); h->addWidget(browse);
+    field->setMinimumWidth(0); h->addWidget(field,1); auto *browse=new QPushButton("Browse…",row); h->addWidget(browse);
     QObject::connect(browse,&QPushButton::clicked,row,[field,row]{const auto p=QFileDialog::getExistingDirectory(row,"Choose directory",field->text()); if(!p.isEmpty()) field->setText(p);});
     form->addRow(label,row); return field->text();
 }
@@ -50,9 +68,14 @@ inline QDoubleSpinBox *dimension(QWidget *parent,const QString &unit) {
 }
 inline bool confirmSize(Artwork &a,QWidget *parent) {
     if (!a.isRaster() || a.sizeFromMetadata) return true;
+    // Reuse explicitly confirmed dimensions within this session for unchanged files.
+    static QHash<QString,QSizeF> confirmed;
+    const QFileInfo info(a.path);
+    const auto key=info.absoluteFilePath()+"|"+QString::number(info.size())+"|"+QString::number(info.lastModified().toMSecsSinceEpoch());
+    if(!a.path.isEmpty()&&confirmed.contains(key)){a.setPhysicalSize(confirmed.value(key));return true;}
     QDialog d(parent); d.setWindowTitle("Confirm artwork size"); auto *l=new QVBoxLayout(&d);
-    auto *msg=new QLabel("This image has no independently verified physical resolution. Confirm its intended size before printing or exporting. The initial values are suggestions from the decoder, not measured dimensions.",&d);
-    msg->setWordWrap(true); l->addWidget(msg);
+    auto *msg=new QLabel("This image has missing, ambiguous or unsupported physical resolution metadata. Confirm its intended size before printing or exporting. The initial values are suggestions from the decoder, not measured dimensions.",&d);
+    msg->setText(QFileInfo(a.path).fileName()+"\n\n"+msg->text());msg->setTextFormat(Qt::PlainText);msg->setWordWrap(true); l->addWidget(msg);
     const auto unit=unitPreference(); const auto u=mmPerUnit(unit);
     auto *f=new QFormLayout; auto *w=dimension(&d,unit); auto *h=dimension(&d,unit);
     w->setValue(a.scene.paperSizeMm.width()/u); h->setValue(a.scene.paperSizeMm.height()/u);
@@ -60,7 +83,8 @@ inline bool confirmSize(Artwork &a,QWidget *parent) {
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&d); l->addWidget(buttons);
     QObject::connect(buttons,&QDialogButtonBox::accepted,&d,&QDialog::accept); QObject::connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);
     if(d.exec()!=QDialog::Accepted) return false;
-    a.setPhysicalSize(QSizeF(w->value()*u,h->value()*u)); return true;
+    a.setPhysicalSize(QSizeF(w->value()*u,h->value()*u));
+    if(!a.path.isEmpty()){if(confirmed.size()>=256)confirmed.clear();confirmed.insert(key,a.scene.paperSizeMm);}return true;
 }
 inline int memoryWarning() {return QSettings().value("export/warnMiB",128).toInt();}
 inline bool approveMemory(QWidget *parent,QSize sz) {
@@ -127,7 +151,7 @@ class ExportDialog : public QDialog {
 public:
     ExportDialog(const Artwork &art,QWidget *parent):QDialog(parent),a(art),unit(unitPreference()),u(mmPerUnit(unit)) {
         setWindowTitle("Export artwork"); auto *layout=new QVBoxLayout(this);
-        auto *scroll=new QScrollArea(this);scroll->setWidgetResizable(true);auto *fields=new QWidget(scroll);auto *f=new QFormLayout(fields);scroll->setWidget(fields);
+        auto *scroll=new QScrollArea(this);scroll->setWidgetResizable(true);auto *fields=new QWidget(scroll);auto *f=new QFormLayout(fields);f->setRowWrapPolicy(QFormLayout::WrapAllRows);f->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);scroll->setWidget(fields);scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);scroll->setMinimumWidth(385);
         type=new QComboBox(this); type->addItems(Artwork::exportFormats()); f->addRow("Format",type);
         area=new QComboBox(this); area->addItems({"Full paper","Artwork canvas"}); f->addRow("Source area",area); area->setEnabled(!a.isRaster());
         name=new QLineEdit(this);name->setObjectName("exportName"); f->addRow("File name (without extension)",name);
@@ -138,14 +162,16 @@ public:
         w=dimension(this,unit); h=dimension(this,unit); f->addRow("Physical width",w); f->addRow("Physical height",h);
         locked=new QCheckBox("Lock aspect ratio",this); f->addRow(locked);
         keep=new QCheckBox("Keep source pixel dimensions (no resampling)",this); f->addRow(keep); keep->setVisible(a.isRaster());
-        dpi=new QSpinBox(this); dpi->setObjectName("exportDpi");dpi->setRange(1,9600); auto *dpiRow=new QWidget(this); auto *dr=new QHBoxLayout(dpiRow); dr->setContentsMargins(0,0,0,0); dr->addWidget(dpi);
-        for(int value:{72,96,150,300,600,1200}) {auto *b=new QPushButton(QString::number(value),dpiRow); dr->addWidget(b); connect(b,&QPushButton::clicked,this,[this,value]{keep->setChecked(false);dpi->setValue(value);});}
+        dpi=new QSpinBox(this); dpi->setObjectName("exportDpi");dpi->setRange(1,9600); auto *dpiRow=new QWidget(this); auto *dr=new QGridLayout(dpiRow); dr->setContentsMargins(0,0,0,0); dr->addWidget(dpi,0,0,1,3);
+        int preset=0;for(int value:{72,96,150,300,600,1200}) {auto *b=new QPushButton(QString::number(value),dpiRow);b->setMinimumWidth(0);dr->addWidget(b,1+preset/3,preset%3);++preset; connect(b,&QPushButton::clicked,this,[this,value]{keep->setChecked(false);dpi->setValue(value);});}
         f->addRow("Raster DPI / PDF rendering resolution",dpiRow);
         algorithm=new QComboBox(this); algorithm->addItems({"Smooth (Qt interpolation)","Fast (nearest neighbor)"}); f->addRow("Raster resampling",algorithm);
         quality=new QSpinBox(this); quality->setRange(0,100); f->addRow("JPEG quality",quality);
         sourceProfile=new QComboBox(this);sourceProfile->addItems({"Use embedded profile / leave untagged","Assign sRGB","Assign Adobe RGB (1998)","Assign ProPhoto RGB"});f->addRow("Source color interpretation",sourceProfile);
         targetProfile=new QComboBox(this);targetProfile->addItems({"Preserve source interpretation","Convert to sRGB","Convert to Adobe RGB (1998)","Convert to ProPhoto RGB"});f->addRow("Output color space",targetProfile);
         profilePreview=new QPushButton("Preview color conversion…",this);f->addRow(profilePreview);connect(profilePreview,&QPushButton::clicked,this,[this]{showColorPreview();});
+        for(auto *combo:fields->findChildren<QComboBox *>()){combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);combo->setMinimumContentsLength(14);}
+        for(auto *label:fields->findChildren<QLabel *>())label->setWordWrap(true);
         auto *body=new QHBoxLayout;layout->addLayout(body,1);
         body->addWidget(scroll,1);
         auto *previewPanel=new QVBoxLayout;body->addLayout(previewPanel,1);
@@ -215,7 +241,11 @@ private:
         QDialog d(this);d.setWindowTitle("Color conversion preview");auto *layout=new QVBoxLayout(&d);auto *row=new QHBoxLayout;layout->addLayout(row);
         auto panel=[&](const QString &title,const QImage &image){auto *col=new QVBoxLayout;auto *heading=new QLabel(title,&d);heading->setWordWrap(true);col->addWidget(heading);auto *picture=new QLabel(&d);picture->setPixmap(QPixmap::fromImage(image));picture->setAlignment(Qt::AlignCenter);col->addWidget(picture);row->addLayout(col);};
         panel("Interpreted source (sRGB view)",before);panel("After output conversion (sRGB view)",after);
-        auto *note=new QLabel("Both thumbnails are rendered into sRGB for comparison. This demonstrates a working-space conversion, not a calibrated display or printer soft proof. Colors outside sRGB may look identical here. The original file is unchanged.",&d);note->setWordWrap(true);layout->addWidget(note);
+        const auto left=before.convertToFormat(QImage::Format_RGBA8888),right=after.convertToFormat(QImage::Format_RGBA8888);
+        QImage delta(left.size(),QImage::Format_RGB32);qsizetype changed=0,visible=0;
+        for(int y=0;y<left.height();++y){const auto *a=left.constScanLine(y),*b=right.constScanLine(y);for(int x=0;x<left.width();++x){const int i=x*4;const int diff=std::max({std::abs(int(a[i])-int(b[i])),std::abs(int(a[i+1])-int(b[i+1])),std::abs(int(a[i+2])-int(b[i+2]))});if(a[i+3]){++visible;if(diff>2)++changed;}const int v=a[i+3]?std::min(255,diff*8):0;delta.setPixel(x,y,qRgb(v,v,v));}}
+        panel("Amplified visible difference (8×)",delta);
+        auto *note=new QLabel(QString("%1. Both views are displayed in sRGB so they can be compared in the same space. %2% of non-transparent thumbnail pixels differ by more than 2 RGB levels. A smaller gamut can change colors, but changes outside sRGB may be invisible here. This is not an out-of-gamut measurement, calibrated monitor view or printer soft proof. The original file is unchanged.").arg(o.convertTo.isValid()?QString("Output conversion: ")+targetProfile->currentText():QString("No output conversion selected")).arg(visible?100.0*changed/visible:0,0,'f',2),&d);note->setWordWrap(true);layout->addWidget(note);
         auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,&d);layout->addWidget(buttons);connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);d.exec();
     }
     void runExport() {
@@ -245,8 +275,9 @@ public:
         dpi=new QSpinBox(this);dpi->setObjectName("batchDpi");dpi->setRange(1,9600);dpi->setValue(resolution);f->addRow("DPI for SIG rendering / raster resampling",dpi);
         keep=new QCheckBox("Keep original raster pixels",this);keep->setChecked(preserve);f->addRow(keep);
         approximate=new QCheckBox("Include SIG documents with rendering warnings",this);f->addRow(approximate);
-        auto *info=new QLabel("Actual source dimensions are preserved. Raster files without independently verified density are skipped. Existing files are never overwritten. Encoded output sizes cannot be predicted reliably.",this);info->setWordWrap(true);l->addLayout(f);l->addWidget(info);
-        items=new QListWidget(this);items->setObjectName("batchQueue");items->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        densityPolicy=new QComboBox(this);densityPolicy->addItems({"Ask for size","Use suggested size (explicitly accepted)","Skip files without explicit density"});f->addRow("Missing or conflicting density",densityPolicy);
+        auto *info=new QLabel("Actual source dimensions are preserved. Files with missing or ambiguous density prompt for physical size (or use the selected policy below). Existing files are never overwritten. Encoded output sizes cannot be predicted reliably.",this);info->setWordWrap(true);l->addLayout(f);l->addWidget(info);
+        items=new QListWidget(this);items->setObjectName("batchQueue");items->setSelectionMode(QAbstractItemView::ExtendedSelection);items->setTextElideMode(Qt::ElideMiddle);
         auto *queueBody=new QHBoxLayout;l->addLayout(queueBody,1);queueBody->addWidget(items,2);
         auto *previewColumn=new QVBoxLayout;queueBody->addLayout(previewColumn,1);
         auto *title=new QLabel("Selected artwork",this);previewColumn->addWidget(title);
@@ -270,23 +301,32 @@ private:
             if(mm.isEmpty())throw std::runtime_error("No preview dimensions");
             const double s=std::min(300.0/mm.width(),300.0/mm.height());
             QImage image(QSize(std::max(1,qRound(mm.width()*s)),std::max(1,qRound(mm.height()*s))),QImage::Format_RGB32);
-            image.fill(Qt::white);QPainter painter(&image);Output::paint(painter,art.scene,OutputArea::Paper,s,s);painter.end();
+            image.fill(Qt::white);QPainter painter(&image);painter.setRenderHint(QPainter::SmoothPixmapTransform,true);Output::paint(painter,art.scene,OutputArea::Paper,s,s);painter.end();
             batchPreview->setPixmap(QPixmap::fromImage(image));
-            batchInfo->setText(sizeText(mm,unitPreference())+(art.isRaster()&&!art.sizeFromMetadata?" (unverified; batch skips this file)":"")+"\nSource preview only");
+            batchInfo->setText(sizeText(mm,unitPreference())+(art.isRaster()&&!art.sizeFromMetadata?" (suggested size; confirmation may be needed)":"")+"\nSource preview only");
         }catch(const std::exception &e){batchPreview->setText("Preview unavailable");batchInfo->setText(QString::fromUtf8(e.what()));}
     }
-    void addPath(const QString &p) {const auto absolute=QFileInfo(p).absoluteFilePath();for(int i=0;i<items->count();++i)if(items->item(i)->data(Qt::UserRole).toString()==absolute)return;auto *item=new QListWidgetItem(QString("%1 — %2 MiB input").arg(absolute).arg(QFileInfo(absolute).size()/1048576.0,0,'f',2),items);item->setData(Qt::UserRole,absolute);}
+    void addPath(const QString &p) {const auto absolute=QFileInfo(p).absoluteFilePath();for(int i=0;i<items->count();++i)if(items->item(i)->data(Qt::UserRole).toString()==absolute)return;auto *item=new QListWidgetItem(QString("%1 — %2 MiB input").arg(QFileInfo(absolute).fileName()).arg(QFileInfo(absolute).size()/1048576.0,0,'f',2),items);item->setData(Qt::UserRole,absolute);item->setToolTip(absolute);}
     void convert() {
         if(items->count()==0)return;
         const QDir out(destination->text());if(destination->text().trimmed().isEmpty()||!out.exists()){QMessageBox::warning(this,"Batch conversion","Choose an existing output directory.");return;}
         // Snapshot queue/settings: progress dialog processes events.
         QStringList paths;for(int i=0;i<items->count();++i)paths<<items->item(i)->data(Qt::UserRole).toString();
-        const auto format=type->currentText();const int resolution=dpi->value();const bool preserve=keep->isChecked(),allow=approximate->isChecked();
+        const auto format=type->currentText();const int resolution=dpi->value();const bool preserve=keep->isChecked(),allow=approximate->isChecked();const int policy=densityPolicy->currentIndex();
         QProgressDialog progress("Converting…","Stop after current item",0,paths.size(),this);progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(0);progress.setValue(0);
-        QStringList report;int i=0;
+        QStringList report;int i=0;bool allowWarned=allow,skipWarned=false;
         for(const auto &p:paths){if(progress.wasCanceled())break;try{
-            const auto a=Artwork::load(p);if(a.isRaster()&&!a.sizeFromMetadata)throw std::runtime_error("Unverified input density; open individually and confirm size");
-            ArtworkExport o;o.sizeMm=a.scene.paperSizeMm;o.dpi=resolution;o.keepPixels=preserve;o.allowApproximate=allow;
+            auto a=Artwork::load(p);if(a.isRaster()&&!a.sizeFromMetadata){
+                if(policy==2)throw std::runtime_error("No explicit density; skipped by selected policy");
+                if(policy==0){progress.hide();const bool accepted=confirmSize(a,this);progress.show();if(!accepted)throw std::runtime_error("Size confirmation cancelled");}
+            }
+            const auto warnings=Output::warnings(a.scene);
+            if(!warnings.isEmpty()&&!allowWarned&&!skipWarned){
+                progress.hide();const auto choice=QMessageBox::warning(this,"Batch rendering warnings",QString("%1 has rendering warnings:\n%2\n\nInclude documents with rendering warnings in this batch? Choose No to skip warned documents, or Cancel to stop.").arg(QFileInfo(p).fileName(),warnings.join("\n")),QMessageBox::Yes|QMessageBox::No|QMessageBox::Cancel,QMessageBox::No);progress.show();
+                if(choice==QMessageBox::Cancel){report<<"Stopped at rendering-warning review.";break;}
+                allowWarned=choice==QMessageBox::Yes;skipWarned=!allowWarned;
+            }
+            ArtworkExport o;o.sizeMm=a.scene.paperSizeMm;o.dpi=resolution;o.keepPixels=preserve;o.allowApproximate=allowWarned;
             const auto target=out.absoluteFilePath(QFileInfo(p).completeBaseName()+"-export."+format);
             if(QFileInfo::exists(target))throw std::runtime_error("Destination exists; skipped");
             if(format!="pdf"&&format!="svg"&&!approveMemory(this,exportPixelSize(a,o)))throw std::runtime_error("Large export not approved");
@@ -295,7 +335,7 @@ private:
         if(i<paths.size())report<<"Remaining files not processed.";progress.close();
         QDialog d(this);d.setWindowTitle("Batch results");auto *l=new QVBoxLayout(&d);auto *text=new QPlainTextEdit(report.join("\n"),&d);text->setReadOnly(true);l->addWidget(text);auto *close=new QPushButton("Close",&d);l->addWidget(close);connect(close,&QPushButton::clicked,&d,&QDialog::accept);d.resize(750,400);d.exec();
     }
-    QLineEdit *source,*destination;QComboBox *type;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;QLabel *batchPreview,*batchInfo;
+    QLineEdit *source,*destination;QComboBox *type,*densityPolicy;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;QLabel *batchPreview,*batchInfo;
 };
 inline void showBatchDialog(const QString &source,const QString &destination,const QString &initialFile,const QString &format,int dpi,bool keep,QWidget *parent){BatchDialog dialog(source,parent,destination,initialFile,format,dpi,keep);dialog.exec();}
 }

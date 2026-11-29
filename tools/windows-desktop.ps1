@@ -11,11 +11,12 @@ $repo = Split-Path -Parent $PSScriptRoot
 $bundle = Join-Path $repo 'build\windows-release\portable\avryj-printshop'
 $app = Join-Path $bundle 'avryj-printshop.exe'
 $bash = Join-Path $MsysRoot 'usr\bin\bash.exe'
-$title = 'avryj-printshop'
+$title = 'Avryj Printshop'
 function Show-Message([string]$message, [string]$icon = 'Information') {
     [void][System.Windows.Forms.MessageBox]::Show($message, $title, 'OK', $icon)
 }
 function New-Shortcut($path, $target, $arguments, $working, $icon) {
+    if (Test-Path -LiteralPath $path -PathType Container) { throw "Shortcut path is a directory: $path. Move or rename it manually, then retry." }
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
     $link.TargetPath = $target
     $link.Arguments = $arguments
@@ -32,7 +33,7 @@ if ($InstallShortcuts) {
         $shortcutArgs = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -MsysRoot "' + $MsysRoot + '"'
         New-Shortcut (Join-Path $desktop 'avryj-printshop.lnk') $app '' $bundle $app
         New-Shortcut (Join-Path $desktop 'Update Printshop.lnk') $powershell $shortcutArgs $repo ''
-        Show-Message 'Your Printshop and Update Printshop shortcuts are ready.'
+        Show-Message 'Your Avryj Printshop and Update Printshop shortcuts are ready.'
     } catch { Show-Message $_.Exception.Message 'Error'; exit 1 }
     exit 0
 }

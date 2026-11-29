@@ -16,6 +16,7 @@ bool finiteRect(const QRectF &r)
 }
 QString dimensions(const QSizeF &s)
 {
+    if(!s.isValid()||s.isEmpty())return "not reported";
     return QString("%1 x %2 mm (%3 x %4 in)")
         .arg(s.width(),0,'f',2).arg(s.height(),0,'f',2)
         .arg(s.width()/25.4,0,'f',3).arg(s.height()/25.4,0,'f',3);
@@ -38,9 +39,12 @@ PrintPlan planPrint(const PmwScene &scene, OutputArea area, const QPageLayout &l
         std::max(m.left(),minimum.left()), std::max(m.top(),minimum.top()),
         std::max(m.right(),minimum.right()), std::max(m.bottom(),minimum.bottom())));
     result.printableMm = result.printableMm.intersected(result.pageMm);
-    const QRectF source(QPointF(), Output::sizeMm(scene,area));
-    const QRectF canvas(area == OutputArea::Paper ? QPointF(scene.marginsMm.left(),scene.marginsMm.top()) : QPointF(),
-                        scene.canvasSizeMm());
+    if (!std::isfinite(placement.scale) || placement.scale <= 0 || placement.scale > 100) {
+        result.error = "Invalid application scale."; return result;
+    }
+    const QRectF source(QPointF(), Output::sizeMm(scene,area)*placement.scale);
+    const QRectF canvas((area == OutputArea::Paper ? QPointF(scene.marginsMm.left(),scene.marginsMm.top()) : QPointF())*placement.scale,
+                        scene.canvasSizeMm()*placement.scale);
     if (!layout.isValid() || !finiteRect(result.pageMm) || !finiteRect(result.printableMm) ||
         !finiteRect(source) || !finiteRect(canvas)) {
         result.error = "Invalid page, artwork or printable dimensions.";
@@ -65,9 +69,9 @@ PrintPlan planPrint(const PmwScene &scene, OutputArea area, const QPageLayout &l
     else if (!source.adjusted(-eps,-eps,eps,eps).contains(canvas))
         result.error = "The source canvas extends beyond its document paper. Select Artwork canvas instead.";
     else if (!result.pageMm.adjusted(-eps,-eps,eps,eps).contains(result.sourceMm))
-        result.error = "The selected source extends beyond the driver page. Select Artwork canvas or a larger supported paper size.";
+        result.error = "The selected source extends beyond the driver page. Reduce the explicit scale, select Artwork canvas or choose a larger supported paper size.";
     else if (!result.printableMm.adjusted(-eps,-eps,eps,eps).contains(result.artworkMm))
-        result.error = "The artwork canvas does not fit inside the printable area at this placement. No scaling or clipping will be applied.";
+        result.error = "The artwork canvas does not fit inside the printable area at this placement. Reduce the explicit scale or choose a different placement. No automatic scaling or clipping will be applied.";
     return result;
 }
 
@@ -80,7 +84,8 @@ void paintPlaced(QPainter &p, const PmwScene &scene, OutputArea area,
     p.setClipRect(QRectF(plan.printableMm.x()*sx,plan.printableMm.y()*sy,
                          plan.printableMm.width()*sx,plan.printableMm.height()*sy), Qt::IntersectClip);
     p.translate(plan.sourceMm.x()*sx,plan.sourceMm.y()*sy);
-    Output::paint(p,scene,area,sx,sy);
+    const auto original=Output::sizeMm(scene,area);
+    Output::paint(p,scene,area,sx*plan.sourceMm.width()/original.width(),sy*plan.sourceMm.height()/original.height());
     p.restore();
 }
 
@@ -109,7 +114,7 @@ QString printerDiagnostics(const QPrinter &printer)
     layout.setMode(QPageLayout::StandardMode);
     const auto min = layout.minimumMargins();
     QStringList lines;
-    lines << "Printshop printer diagnostics (Qt-reported; not a hardware measurement)"
+    lines << "Avryj Printshop printer diagnostics (Qt-reported; not a hardware measurement)"
           << "Printer: " + printer.printerName()
           << "Description: " + info.description()
           << "Model: " + info.makeAndModel()

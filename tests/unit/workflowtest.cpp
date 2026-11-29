@@ -39,19 +39,25 @@ void rasterRoundtrip() {
     QFile f(source);check(f.open(QIODevice::ReadOnly),"Read PNG bytes");const auto raw=f.readAll();QByteArray stripped=raw.left(8);qsizetype p=8;
     while(p+12<=raw.size()){const auto n=qFromBigEndian<quint32>(raw.constData()+p);const qsizetype total=qsizetype(n)+12;if(total>raw.size()-p)break;if(raw.mid(p+4,4)!="pHYs")stripped+=raw.mid(p,total);p+=total;}
     QFile untagged(d.filePath("untagged.png"));check(untagged.open(QIODevice::WriteOnly)&&untagged.write(stripped)==stripped.size(),"Write PNG without pHYs");untagged.close();check(!Artwork::load(untagged.fileName()).sizeFromMetadata,"Missing density never treated as explicit");
-    if(QImageWriter::supportedImageFormats().contains("jpeg")) {o.sizeMm=a.scene.paperSizeMm;o.keepPixels=true;o.dpi=300;exportArtwork(d.filePath("out.jpg"),a,o);const auto jpeg=QImage(d.filePath("out.jpg"));check(!jpeg.isNull()&&!jpeg.hasAlphaChannel(),"JPEG flattens alpha");}
+    if(QImageWriter::supportedImageFormats().contains("jpeg")) {o.sizeMm=a.scene.paperSizeMm;o.keepPixels=true;o.dpi=300;exportArtwork(d.filePath("out.jpg"),a,o);const auto jpeg=QImage(d.filePath("out.jpg"));check(!jpeg.isNull()&&!jpeg.hasAlphaChannel(),"JPEG flattens alpha");
+        const auto imported=Artwork::load(d.filePath("out.jpg"));check(imported.sizeFromMetadata,"Read explicit JPEG density");
+        closeTo(imported.scene.paperSizeMm.width(),a.scene.paperSizeMm.width(),0.03,"JPEG physical width");
+        closeTo(imported.scene.paperSizeMm.height(),a.scene.paperSizeMm.height(),0.03,"JPEG physical height");
+        QFile jpg(d.filePath("out.jpg"));check(jpg.open(QIODevice::ReadOnly),"Read JPEG bytes");auto data=jpg.readAll();const auto marker=data.indexOf(QByteArray("JFIF\0",5));check(marker>=0,"JPEG contains JFIF");data[marker+7]=char(0);
+        QFile aspect(d.filePath("aspect-only.jpg"));check(aspect.open(QIODevice::WriteOnly)&&aspect.write(data)==data.size(),"Write aspect-only JPEG");aspect.close();check(!Artwork::load(aspect.fileName()).sizeFromMetadata,"Aspect ratio is not absolute density");}
 }
 void profileRoundtrip(){
     using namespace desktop;
     QTemporaryDir dir;check(dir.isValid(),"Profile test directory");
     const auto path=dir.filePath("profiles.ini");
-    PrinterProfile p{"Glossy / Letter",OutputArea::Canvas,{PrintAnchor::Custom,{12.345,-4.567}},"Driver settings are advisory"};
+    PrinterProfile p{"Glossy / Letter",OutputArea::Canvas,{PrintAnchor::Custom,{12.345,-4.567},0.75},"Driver settings are advisory"};
     {QSettings settings(path,QSettings::IniFormat);check(writePrinterProfiles(settings,{p}),"Save profile");}
     QSettings settings(path,QSettings::IniFormat);auto saved=readPrinterProfiles(settings);
     check(saved.size()==1&&saved.first().name==p.name&&saved.first().driverNotes==p.driverNotes,"Profile reload");
     check(saved.first().placement.anchor==PrintAnchor::Custom&&saved.first().area==OutputArea::Canvas,"Profile enums");
     closeTo(saved.first().placement.offsetMm.x(),12.345,1e-9,"Profile x in mm");
     closeTo(saved.first().placement.offsetMm.y(),-4.567,1e-9,"Profile y in mm");
+    closeTo(saved.first().placement.scale,0.75,1e-9,"Profile scale persisted");
     check(!writePrinterProfiles(settings,{p,p}),"Reject duplicate profile names");
     auto invalid=p;invalid.placement.offsetMm.setX(std::numeric_limits<double>::infinity());
     check(!writePrinterProfiles(settings,{invalid}),"Reject invalid offsets");

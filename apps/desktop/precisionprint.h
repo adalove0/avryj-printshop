@@ -19,6 +19,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <cmath>
 
 inline void showPrinterDiagnostics(QWidget *parent, const QPrinter &printer)
 {
@@ -60,7 +61,8 @@ protected:
         else if (!m_plan.sourceMm.isEmpty()) {
             p.save(); p.setClipRect(QRectF(0,0,page.width()*s,page.height()*s));
             p.translate(m_plan.sourceMm.topLeft()*s);
-            avryj_printshop::Output::paint(p,m_scene,m_area,s,s); p.restore();
+            const auto original=avryj_printshop::Output::sizeMm(m_scene,m_area);
+            avryj_printshop::Output::paint(p,m_scene,m_area,s*m_plan.sourceMm.width()/original.width(),s*m_plan.sourceMm.height()/original.height()); p.restore();
         }
         auto scaled=[s](const QRectF &r){return QRectF(r.x()*s,r.y()*s,r.width()*s,r.height()*s);};
         p.setPen(QPen(QColor(30,130,180),1,Qt::DashLine));
@@ -82,10 +84,10 @@ public:
     PrecisionPrintDialog(const avryj_printshop::PmwScene &scene, QPrinter &printer, QWidget *parent)
         : QDialog(parent), m_scene(scene), m_printer(printer)
     {
-        setWindowTitle("Precision print — actual size");
+        setWindowTitle("Precision print — size and placement");
         auto *layout=new QVBoxLayout(this);
         auto *intro=new QLabel("Review the artwork first. Use Printer settings to select paper, media and printer. "
-                               "Avryj Printshop never fits or stretches the artwork. Turn off any scaling or borderless expansion in the driver.",this);
+                               "Artwork stays at 100% unless you change the scale explicitly. Turn off any scaling or borderless expansion in the driver.",this);
         intro->setWordWrap(true); layout->addWidget(intro);
         auto *body=new QHBoxLayout;layout->addLayout(body,1);
         auto *controls=new QVBoxLayout;body->addLayout(controls,1);
@@ -98,6 +100,9 @@ public:
         m_x->setObjectName("precisionOffsetX");m_y->setObjectName("precisionOffsetY");m_anchor->setObjectName("precisionAnchor");
         for (auto *spin : {m_x,m_y}) { spin->setRange(-5000/m_u,5000/m_u); spin->setSingleStep(1/m_u); }
         form->addRow("Source left",m_x); form->addRow("Source top",m_y);
+        m_scale=new QDoubleSpinBox(this);m_scale->setObjectName("precisionScale");m_scale->setDecimals(3);m_scale->setRange(0.001,10000);m_scale->setSuffix(" %");m_scale->setValue(100);form->addRow("Artwork scale",m_scale);
+        auto *fit=new QPushButton("Fit within printable area",this);fit->setObjectName("precisionFit");form->addRow(fit);
+        connect(fit,&QPushButton::clicked,this,[this]{fitToPage();});
         m_profileNotes=new QLabel(this);m_profileNotes->setWordWrap(true);m_profileNotes->hide();form->addRow(m_profileNotes);
         m_driverDpi=new QLabel(this);form->addRow("Driver logical DPI (X / Y)",m_driverDpi);
         controls->addLayout(form);controls->addStretch();
@@ -107,9 +112,10 @@ public:
         m_destination=new QLabel(this);m_destination->setTextFormat(Qt::PlainText);m_destination->setWordWrap(true);layout->addWidget(m_destination);
         m_summary=new QLabel(this); m_summary->setWordWrap(true); layout->addWidget(m_summary);
         m_buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
-        m_buttons->button(QDialogButtonBox::Ok)->setText("Print at actual size");
+        m_buttons->button(QDialogButtonBox::Ok)->setText("Print");m_buttons->button(QDialogButtonBox::Ok)->setObjectName("precisionPrint");
+        layout->addWidget(m_buttons);
         auto *reset=m_buttons->addButton("Reset all",QDialogButtonBox::ResetRole);reset->setObjectName("precisionReset");
-        connect(reset,&QPushButton::clicked,this,[this]{m_area->setCurrentIndex(0);m_anchor->setCurrentIndex(0);m_x->setValue(0);m_y->setValue(0);m_profileName.clear();m_driverNotes.clear();m_profileNotes->hide();refresh();});
+        connect(reset,&QPushButton::clicked,this,[this]{m_area->setCurrentIndex(0);m_anchor->setCurrentIndex(0);m_x->setValue(0);m_y->setValue(0);m_scale->setValue(100);m_profileName.clear();m_driverNotes.clear();m_profileNotes->hide();refresh();});
         auto *actions=new QVBoxLayout;controls->insertLayout(0,actions);
         auto *profiles=new QPushButton("Printer profiles…",this);actions->addWidget(profiles);
         connect(profiles,&QPushButton::clicked,this,[this]{
@@ -119,7 +125,7 @@ public:
             using namespace avryj_printshop;
             m_area->setCurrentIndex(p.area==OutputArea::Canvas?0:1);
             m_anchor->setCurrentIndex(p.placement.anchor==PrintAnchor::CenterPrintable?0:p.placement.anchor==PrintAnchor::TopLeftPrintable?1:2);
-            m_x->setValue(p.placement.offsetMm.x()/m_u);m_y->setValue(p.placement.offsetMm.y()/m_u);
+            m_x->setValue(p.placement.offsetMm.x()/m_u);m_y->setValue(p.placement.offsetMm.y()/m_u);m_scale->setValue(p.placement.scale*100);
             m_profileNotes->setText("Last applied profile: "+m_profileName+" (placement remains editable)\nDriver reminder: "+m_driverNotes.left(240)+(m_driverNotes.size()>240?"…":""));m_profileNotes->setToolTip(m_driverNotes);m_profileNotes->setTextFormat(Qt::PlainText);m_profileNotes->show();refresh();
         });
         auto *settings=new QPushButton("Printer settings…",this);actions->insertWidget(0,settings);
@@ -132,6 +138,8 @@ public:
         connect(m_anchor,&QComboBox::currentIndexChanged,this,[this]{refresh();});
         connect(m_x,&QDoubleSpinBox::valueChanged,this,[this]{refresh();});
         connect(m_y,&QDoubleSpinBox::valueChanged,this,[this]{refresh();});
+        connect(m_scale,&QDoubleSpinBox::valueChanged,this,[this]{refresh();});
+        desktop::disableDialogDefaults(this);
         resize(1000,650); refresh();
     }
     avryj_printshop::OutputArea area() const {
@@ -141,9 +149,24 @@ public:
         using namespace avryj_printshop;
         return {m_anchor->currentIndex()==0 ? PrintAnchor::CenterPrintable :
                 m_anchor->currentIndex()==1 ? PrintAnchor::TopLeftPrintable : PrintAnchor::Custom,
-                QPointF(m_x->value()*m_u,m_y->value()*m_u)};
+                QPointF(m_x->value()*m_u,m_y->value()*m_u),m_scale->value()/100};
     }
+protected:
+    void keyPressEvent(QKeyEvent *event) override { if(event->key()==Qt::Key_Return||event->key()==Qt::Key_Enter){event->accept();return;}QDialog::keyPressEvent(event); }
 private:
+    void fitToPage() {
+        using namespace avryj_printshop;
+        const auto original=Output::sizeMm(m_scene,area()),canvas=m_scene.canvasSizeMm();
+        const auto plan=planPrint(m_scene,area(),m_printer.pageLayout(),{});
+        if(original.isEmpty()||canvas.isEmpty()||plan.printableMm.isEmpty())return;
+        // Center the actual canvas. For full paper also account for asymmetric
+        // margins when checking its outer extent. Binary search a fitting scale.
+        if(plan.valid()){m_anchor->setCurrentIndex(0);m_scale->setValue(100);return;}
+        double lo=0,hi=1;
+        for(int i=0;i<40;++i){const double mid=(lo+hi)/2;if(planPrint(m_scene,area(),m_printer.pageLayout(),{PrintAnchor::CenterPrintable,{},mid}).valid())lo=mid;else hi=mid;}
+        if(lo<0.00001)return;
+        m_anchor->setCurrentIndex(0);m_scale->setValue(std::floor(lo*100000.0+1e-8)/1000.0);refresh();
+    }
     void refresh() {
         using namespace avryj_printshop;
         const bool custom=placement().anchor==PrintAnchor::Custom;
@@ -151,11 +174,11 @@ private:
         m_driverDpi->setText(QString("%1 / %2 (driver-selected)").arg(m_printer.logicalDpiX()).arg(m_printer.logicalDpiY()));
         const auto plan=planPrint(m_scene,area(),m_printer.pageLayout(),placement());
         m_preview->setPlan(plan,area());
-        const auto canvas=m_scene.canvasSizeMm();
-        const auto source=Output::sizeMm(m_scene,area());
-        m_summary->setText(QString("Driver page: %1\nPrintable: %2\nSource: %3\nCanvas: %4 (100% application scale)\n%5")
+        const auto canvas=m_scene.canvasSizeMm()*placement().scale;
+        const auto source=Output::sizeMm(m_scene,area())*placement().scale;
+        m_summary->setText(QString("Driver page: %1\nPrintable: %2\nSource: %3\nCanvas: %4 (%5% application scale)\n%6")
             .arg(desktop::sizeText(plan.pageMm.size(),m_unit),desktop::sizeText(plan.printableMm.size(),m_unit),
-                 desktop::sizeText(source,m_unit),desktop::sizeText(canvas,m_unit),
+                 desktop::sizeText(source,m_unit),desktop::sizeText(canvas,m_unit),QString::number(placement().scale*100,'f',3),
                  plan.valid() ? QString("Canvas origin: %1, %2 %3").arg(plan.artworkMm.x()/m_u,0,'f',3).arg(plan.artworkMm.y()/m_u,0,'f',3).arg(m_unit) : plan.error));
         m_destination->setText(desktop::destinationText(m_printer));
         m_buttons->button(QDialogButtonBox::Ok)->setEnabled(plan.valid() && desktop::printerReady(m_printer));
@@ -167,7 +190,7 @@ private:
     QString m_profileName,m_driverNotes;
     QLabel *m_profileNotes,*m_driverDpi;
     QComboBox *m_area, *m_anchor;
-    QDoubleSpinBox *m_x, *m_y;
+    QDoubleSpinBox *m_x, *m_y, *m_scale;
     PrecisionPreview *m_preview;
     QLabel *m_summary,*m_destination;
     QDialogButtonBox *m_buttons;

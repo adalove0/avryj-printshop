@@ -184,6 +184,11 @@ void precisionGeometry() {
     check(image.pixelColor(373,453)==QColor(Qt::black),"Placed square last pixel");
     check(image.pixelColor(374,330)==QColor(Qt::white),"Placed square exterior X");
     check(image.pixelColor(247,454)==QColor(Qt::white),"Placed square exterior Y");
+    const auto half=planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{12,20},0.5});
+    check(half.valid()&&std::abs(half.artworkMm.width()-12.7)<1e-8,"Explicit half scale");
+    image.fill(Qt::white);QPainter scaled(&image);paintPlaced(scaled,scene,OutputArea::Canvas,half,10,10);scaled.end();
+    check(image.pixelColor(120,200)==QColor(Qt::black)&&image.pixelColor(246,326)==QColor(Qt::black)&&image.pixelColor(247,250)==QColor(Qt::white),"Half scale changes actual painted dimensions");
+    check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{12,20},0}).valid(),"Reject zero scale");
     check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{0,0}}).valid(),"Margins reject bad offset");
     check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{90,140}}).valid(),"Overflow rejects no auto-fit");
     check(!planPrint(scene,OutputArea::Canvas,layout,{PrintAnchor::Custom,{std::numeric_limits<double>::quiet_NaN(),0}}).valid(),"Reject nonfinite offset");

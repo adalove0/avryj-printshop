@@ -114,3 +114,7 @@ previews. Native settings are still needed for media and hardware resolution.
 The original strict native print command remains available. See
 `preview-first-workflows.md` for limitations and native acceptance checks.
 Native Qt compilation and actual GUI inspection still pending for this commit.
+
+## 2026-11-29 native UI acceptance feedback
+
+See [native UI fixes](native-ui-fixes.md). Preserve the default 100% physical print behavior and explicit-only print dispatch. The renderer is unchanged in this update.

@@ -6,11 +6,12 @@
 namespace avryj_printshop {
 
 // Placement is in physical millimeters from the selected driver's page origin.
-// Neither the source nor the selected paper is resized.
+// The source may be explicitly scaled; the driver paper is never resized.
 enum class PrintAnchor { CenterPrintable, TopLeftPrintable, Custom };
 struct PrintPlacement {
     PrintAnchor anchor = PrintAnchor::CenterPrintable;
     QPointF offsetMm;
+    double scale = 1.0; // Uniform, explicit application scale; never auto-fit.
 };
 struct PrintPlan {
     QRectF pageMm;
