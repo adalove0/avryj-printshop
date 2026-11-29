@@ -450,7 +450,7 @@ static void inspectLayout(
                 << " italic=" << style.italic
                 << " underline=" << style.underline
                 << " outline=" << style.outline
-                << " outlineWidth=" << style.outlineWidth
+                << " outlineWidth=" << style.outlineWidthRaw
                 << " scaleY=" << object.textScaleY
                 << '\n';
         }

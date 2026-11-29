@@ -136,3 +136,7 @@ Ada provided all 47 controlled SIGs with matched original images; no further XP 
 ### Latest native lab follow-up
 
 `headline-lab-native-review.md` records the supplied 47 native exports (all successful), XP-only stroke geometry fits, and the new candidate outline implementation. Reproduce with `tools/compare_headline_lab_native.py` against the extracted native archive; the checked-in JSON is pre-patch evidence. User has a local whitespace correction to outputtest.cpp at 95e0133, now included in this patch. Native build and next cigarette/CONSUME renders needed; no new XP files requested. Bold/regular native headline controls are pixel-identical; font synthesis remains open.
+
+## Native outline follow-up
+
+Read `headline-lab-outline-followup.md`. Latest user evidence is `headline-lab-native(1).zip` and `current(4).png`. Includes the local CLI member rename and removes accidental resets of independent text-outline fields. New fixture-level tests are part of pmw-corpus. User may have a separate equivalent CLI fix commit; rebase if necessary. Native verification pending.

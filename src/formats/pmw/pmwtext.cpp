@@ -147,8 +147,10 @@ static void applyTextAttribute(
         style.outlineMode = entry.value;
         style.outline = entry.value == 1 || entry.value == 0xffffffffu;
         style.outlineColor = Qt::black;
-        style.outlineRelative = false;
-        style.outlineWidthRaw = 0;
+        // Width and relative mode are independent formatting attributes.
+        // Initial chains in the XP controls and cigarette titles visit
+        // width -> relative -> mode, so resetting either here erases the
+        // decoded stroke. A disabled mode gates painting in textOutlineInset.
         break;
     case PmwAttribute::TextOutlineRelative:
         style.outlineRelative = entry.value == 1;

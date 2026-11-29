@@ -326,6 +326,58 @@ void synthetic() {
     try { PmwReader::parse(QByteArray("invalid")); } catch (const std::exception &) { rejected=true; }
     check(rejected,"Malformed input must fail");
 }
+// Exercise the real decoder, not just synthetic PmwTextStyle values.
+// The fixture chains visit the independent stroke fields before the mode.
+void checkRecordedOutline(const QString &path, const PmwScene &scene) {
+    const auto name=QFileInfo(path).fileName();
+    quint32 mode=0, width=0;
+    bool relative=false;
+    if (name=="to00_base.sig") {}
+    else if (name=="to01_thin.sig") mode=1;
+    else if (name=="to02_medium.sig" || name=="to04_arch.sig") {
+        mode=0xffffffffu; width=786; relative=true;
+    } else if (name=="to03_thick.sig") {
+        mode=0xffffffffu; width=8*65536;
+    } else if (name=="if cigs r so bad why do they look so cool.sig") {
+        int titles=0;
+        for (const auto &object : scene.objects) {
+            if (!object.text.startsWith("If Cigs") && !object.text.startsWith("Why do they look")) continue;
+            const quint32 expected=object.text.startsWith("If Cigs") ? 786 : 491;
+            check(!object.textSpans.isEmpty(),"Artist title has decoded text spans");
+            for (const auto &span : object.textSpans) {
+                const auto &style=span.style;
+                check(style.outline && style.outlineMode==0xffffffffu && style.outlineRelative &&
+                    style.outlineWidthRaw==expected,"Artist title retains relative stroke fields");
+                check(pmw_detail::textOutlineInset(style,object.textScaleY)>0,"Artist title has nonzero outline inset");
+            }
+            ++titles;
+        }
+        check(titles==2,"Both artist titles tested");
+        return;
+    } else return;
+    int spans=0;
+    for (const auto &object : scene.objects) {
+        for (const auto &span : object.textSpans) {
+            const auto &style=span.style;
+            check(style.outline==(mode!=0) && style.outlineMode==mode &&
+                style.outlineRelative==relative && style.outlineWidthRaw==width,
+                "Controlled ordinary text outline fields survive decoding");
+            check((pmw_detail::textOutlineInset(style,object.textScaleY)>0)==(mode!=0),
+                "Controlled outline mode yields expected inset");
+            ++spans;
+        }
+    }
+    check(spans>0,"Controlled text specimen has decoded spans");
+    // An actual high-enough-resolution render catches a missing black stroke.
+    OutputOptions options; options.dpi=150; options.allowApproximate=true;
+    const auto image=Output::raster(scene,options);
+    int black=0;
+    for (int y=0;y<image.height();++y) for (int x=0;x<image.width();++x) {
+        const auto c=image.pixelColor(x,y);
+        if (c.red()<80 && c.green()<80 && c.blue()<80) ++black;
+    }
+    check(mode==0 ? black==0 : black>100,"Controlled outline is actually painted");
+}
 int corpus(const QString &root) {
     QTextStream out(stdout),err(stderr);
     QDirIterator it(root,{"*.sig","*.SIG"},QDir::Files,QDirIterator::Subdirectories);
@@ -334,6 +386,7 @@ int corpus(const QString &root) {
         const auto path=it.next(); ++count;
         try {
             const auto scene=PmwSceneReader::read(PmwReader::read(path));
+            checkRecordedOutline(path,scene);
             for (const auto &object : scene.objects) {
                 if (!object.vectorPath.isEmpty() &&
                     (object.vectorStrokeKind==1 || object.vectorStrokeKind==6)) {

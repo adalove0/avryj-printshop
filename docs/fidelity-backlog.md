@@ -146,3 +146,7 @@ controls and paired original exports.
 ### Native lab follow-up (2026-11-29)
 
 See `headline-lab-native-review.md` for measured native baseline evidence and the next outline patch. All 47 native exports succeeded. Headline kind 2/1 and 2/3 exterior-inset model and uniform ordinary text interior-outline model implemented, pending native comparison; bold remains ineffective in the supplied native headline controls despite the correct semantic font request. Do not mark either outline model or font synthesis as visually verified yet.
+
+## Native outline follow-up
+
+See `headline-lab-outline-followup.md`: all 47 native outputs succeeded; kind 2/3 headline area closely matches XP. Ordinary outline widths were accidentally reset by the later mode entry; fix preserves independent fields and adds real-fixture decoding/render assertions. Bold remains ineffective. Native confirmation pending.
