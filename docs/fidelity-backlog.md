@@ -150,3 +150,7 @@ See `headline-lab-native-review.md` for measured native baseline evidence and th
 ## Native outline follow-up
 
 See `headline-lab-outline-followup.md`: all 47 native outputs succeeded; kind 2/3 headline area closely matches XP. Ordinary outline widths were accidentally reset by the later mode entry; fix preserves independent fields and adds real-fixture decoding/render assertions. Bold remains ineffective. Native confirmation pending.
+
+### Latest controlled lab checkpoint
+
+Ordinary text outlines restored in supplied native render; compare `headline-lab-outline-restored.json` and `headline-bold-checkpoint.md`. Exterior headline 2/3 coverage remains close. Native bold still identical to regular; candidate conditional vector fallback written, not compiled or rendered by assistant. Prioritize validation, then 17/0 edge, depth, preset 59 and shadows. Preserve earlier empirical gradient and arch results. All 47 lab references available; no more XP required for next sprint.

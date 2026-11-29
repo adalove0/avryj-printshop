@@ -22,7 +22,7 @@ def main():
     for sig in sorted((ROOT/'tests/fixtures/headline-lab').glob('*.sig')):
         name=sig.stem; image=out/(name+'.png'); image.unlink(missing_ok=True)
         row={'name':name,'commands':{}}
-        for mode in ('scene','warnings','export'):
+        for mode in ('scene','warnings','fonts','export'):
             cmd=[str(cli),str(sig),'--'+mode]
             if mode=='export': cmd += [str(image),'--canvas','--dpi','150','--allow-approximate']
             result=subprocess.run(cmd,env=env,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=60)

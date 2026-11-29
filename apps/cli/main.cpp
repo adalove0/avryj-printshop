@@ -505,6 +505,9 @@ static void inspectFonts(QTextStream &out, const avryj_printshop::PmwScene &scen
             out << "record=0x" << QString::number(object.recordId,16)
                 << " headline stored=\"" << object.headlineFont << "\"";
             report(headlineRenderFont(object));
+            bool syntheticBold=false;
+            headlineGlyphPath(object,&syntheticBold);
+            out << "  vectorBoldFallback=" << syntheticBold << '\n';
         }
     }
 }

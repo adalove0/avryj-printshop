@@ -140,3 +140,7 @@ Ada provided all 47 controlled SIGs with matched original images; no further XP 
 ## Native outline follow-up
 
 Read `headline-lab-outline-followup.md`. Latest user evidence is `headline-lab-native(1).zip` and `current(4).png`. Includes the local CLI member rename and removes accidental resets of independent text-outline fields. New fixture-level tests are part of pmw-corpus. User may have a separate equivalent CLI fix commit; rebase if necessary. Native verification pending.
+
+## Major checkpoint: restored outlines and candidate bold fallback
+
+Read `headline-bold-checkpoint.md` first for the latest evidence boundary and priorities. `headline-lab-native(2).zip` and `current(5).png` show restored ordinary outlines; 47/47 native exports successful, CTest log not supplied. `headline-lab-outline-restored.json` records measurements. Latest candidate fallback compares actual normal and requested-bold vector paths, applies pre-fit expansion only if identical, and logs the decision through `--fonts`. Native validation pending. All source, private reference archives, screenshots and prior history retained in the major continuation package. Next action is native build, five CTest suites, lab and two artwork renders, then edge/depth/shadow research. No additional XP requests. User's checkout may be rebased; reconcile source trees before integration.

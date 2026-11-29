@@ -2,6 +2,7 @@
 #include "pmwwarp_p.h"
 #include <QFont>
 #include <QPainterPath>
+#include <QPainterPathStroker>
 #include <QPen>
 #include <QTransform>
 #include <QLinearGradient>
@@ -58,6 +59,44 @@ QFont headlineRenderFont(const PmwSceneObject &object)
     if (object.headlineSlantRaw == 2) font.setItalic(true);
     font.setPixelSize(1000);
     return font;
+}
+
+// Some font engines expose the regular vector path even when Bold is
+// requested (native HOOH controls are pixel-identical). Only synthesize
+// weight when the actual paths agree; do not embolden a distinct bold face.
+QPainterPath headlineBoldFallback(const QPainterPath &requested,
+                                   const QPainterPath &regular,
+                                   bool *applied)
+{
+    if (applied) *applied=false;
+    if (requested.isEmpty() || requested!=regular) return requested;
+    const double height=requested.boundingRect().height();
+    if (!std::isfinite(height) || height<=0) return requested;
+    // XP-to-XP mask fits in unstretched glyph space suggest a radial
+    // expansion of 0.019–0.024 of ink height. Use a shared candidate
+    // 0.022, before fitting to the stored bounds or applying the warp.
+    QPainterPathStroker stroker;
+    stroker.setWidth(2*0.022*height);
+    stroker.setJoinStyle(Qt::RoundJoin);
+    stroker.setCapStyle(Qt::RoundCap);
+    const auto bold=requested.united(stroker.createStroke(requested));
+    if (bold.isEmpty()) return requested;
+    if (applied) *applied=true;
+    return bold;
+}
+
+QPainterPath headlineGlyphPath(const PmwSceneObject &object, bool *applied)
+{
+    if (applied) *applied=false;
+    const auto font=headlineRenderFont(object);
+    QPainterPath requested;
+    requested.addText(QPointF(),font,object.headlineText);
+    if (object.headlineWeightRaw!=1 || requested.isEmpty()) return requested;
+    QFont regularFont=font;
+    regularFont.setWeight(QFont::Normal);
+    QPainterPath regular;
+    regular.addText(QPointF(),regularFont,object.headlineText);
+    return headlineBoldFallback(requested,regular,applied);
 }
 
 // Mode 1/5 controls keep their combined rectangle fixed. The horizontal
@@ -190,9 +229,7 @@ void paintGraphic(
     if (!object.headlineText.isEmpty()) {
         // Approximation: fit an ordinary shaped glyph outline to the box.
         // Original headline warp and effects remain unresolved.
-        const QFont font = headlineRenderFont(object);
-        QPainterPath glyphs;
-        glyphs.addText(QPointF(),font,object.headlineText);
+        QPainterPath glyphs = headlineGlyphPath(object);
         const auto bounds = glyphs.boundingRect();
         if (!bounds.isEmpty()) {
             painter.save();

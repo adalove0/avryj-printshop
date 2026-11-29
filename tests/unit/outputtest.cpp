@@ -118,6 +118,34 @@ void syntheticHeadlineDepth() {
     const auto font=pmw_detail::headlineRenderFont(object);
     check(font.weight()==QFont::Bold && font.italic(),"Headline bold and italic controls");
 }
+void syntheticHeadlineBold() {
+    QPainterPath regular;
+    regular.setFillRule(Qt::OddEvenFill);
+    regular.addRect(0,0,1000,1000);
+    regular.addRect(300,300,400,400);
+    bool applied=false;
+    const auto synthetic=pmw_detail::headlineBoldFallback(regular,regular,&applied);
+    check(applied,"Identical vector paths trigger headline bold fallback");
+    check(synthetic.boundingRect().width()>regular.boundingRect().width(),"Bold expands outer contour");
+    check(synthetic.contains(QPointF(310,500)),"Bold expands into counter edge");
+    check(!synthetic.contains(QPointF(500,500)),"Bold retains counter interior");
+    QPainterPath distinct;
+    distinct.addRect(0,0,1050,1000);
+    check(pmw_detail::headlineBoldFallback(distinct,regular,&applied)==distinct && !applied,
+          "Distinct native bold path is not emboldened again");
+    PmwSceneObject object;
+    object.headlineFont=QStringLiteral("Comic Sans MS");
+    object.headlineText=QStringLiteral("HOOH");
+    for (const int slant : {0,2}) {
+        object.headlineSlantRaw=slant;
+        object.headlineWeightRaw=0;
+        const auto normal=pmw_detail::headlineGlyphPath(object,&applied);
+        check(!normal.isEmpty() && !applied,"Regular headline uses native path");
+        object.headlineWeightRaw=1;
+        const auto bold=pmw_detail::headlineGlyphPath(object);
+        check(!bold.isEmpty() && bold!=normal,"Bold request produces different vector geometry");
+    }
+}
 void syntheticOutlineGeometry() {
     PmwSceneObject object;
     object.bounds=QRectF(0,0,7200,3600);
@@ -415,6 +443,7 @@ int main(int argc,char **argv) {
         syntheticComposition();
         syntheticHeadlineGradient();
         syntheticHeadlineDepth();
+        syntheticHeadlineBold();
         syntheticOutlineGeometry();
         syntheticArch();
         syntheticRecordedArch();

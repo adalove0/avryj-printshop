@@ -1,0 +1,22 @@
+[
+  {
+    "normal": "hg00_base",
+    "bold": "hf01_bold",
+    "mask_iou": 0.9173802809613743,
+    "radius_px": 7.0,
+    "radius_over_ink_height": 0.024054982817869417,
+    "model_blue_pixels": 73822,
+    "target_blue_pixels": 74403,
+    "assumed_aspect_correction": 1.85
+  },
+  {
+    "normal": "hf02_italic",
+    "bold": "hf03_bold_italic",
+    "mask_iou": 0.9170904673108436,
+    "radius_px": 5.5,
+    "radius_over_ink_height": 0.018900343642611683,
+    "model_blue_pixels": 66774,
+    "target_blue_pixels": 68933,
+    "assumed_aspect_correction": 1.85
+  }
+]
