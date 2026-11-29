@@ -104,6 +104,19 @@ void syntheticHeadlineGradient() {
     object.headlineGradientAngle=-std::acos(-1.0)/4.0;
     gradient=pmw_detail::headlineRenderGradient(object);
     check(gradient.finalStop().y()<gradient.start().y(),"Negative fill angle slopes up-right");
+    object.headlineGradientAngle=0;
+    object.headlineGradientSpanRaw=240;
+    gradient=pmw_detail::headlineRenderGradient(object);
+    check(gradient.start()==QPointF(60,120) && gradient.finalStop()==QPointF(360,120),
+          "Recorded span converted from VIEW units and centered");
+    object.headlineGradientSpanRaw=-1;
+    gradient=pmw_detail::headlineRenderGradient(object);
+    check(gradient.start()==QPointF(10,120) && gradient.finalStop()==QPointF(410,120),
+          "Invalid recorded span falls back to box projection");
+    object.headlineGradientSpanRaw=1e20;
+    gradient=pmw_detail::headlineRenderGradient(object);
+    check(gradient.start()==QPointF(10,120) && gradient.finalStop()==QPointF(410,120),
+          "Implausible recorded span falls back to box projection");
 }
 void syntheticComposition() {
     PmwScene scene;

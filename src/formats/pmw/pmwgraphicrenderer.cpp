@@ -65,12 +65,18 @@ QLinearGradient headlineRenderGradient(const PmwSceneObject &object)
     // Headline fill angle is in local Y-down coordinates, unlike the
     // recorded extrusion angle. Artist JPEG color-ramp fits support +sin
     // for the stored 45-degree fill, after applying scene rotation.
-    // The projection extent is still provisional.
+    // Prefer the candidate serialized span in VIEW units. Its semantics
+    // remain provisional; fall back to the box projection if implausible.
     const QPointF direction(std::cos(object.headlineGradientAngle),
                             std::sin(object.headlineGradientAngle));
     const auto center = object.bounds.center();
-    const double half = (std::abs(direction.x())*object.bounds.width() +
-                         std::abs(direction.y())*object.bounds.height())/2.0;
+    const double projected = std::abs(direction.x())*object.bounds.width() +
+                             std::abs(direction.y())*object.bounds.height();
+    const double recorded = 1.25*object.headlineGradientSpanRaw;
+    const double span = std::isfinite(recorded) && projected>0 &&
+                        recorded >= projected/16.0 && recorded <= projected*16.0
+                        ? recorded : projected;
+    const double half = span/2.0;
     QLinearGradient gradient(center-half*direction, center+half*direction);
     gradient.setStops(object.headlineGradientStops);
     return gradient;

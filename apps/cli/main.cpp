@@ -255,6 +255,7 @@ static void inspectScene(
                 << "  Font style fields: " << object.headlineWeightRaw << "/" << object.headlineSlantRaw << '\n'
                 << "  Stroke fields: " << object.headlineStrokeKind << "/" << object.headlineStrokeWidthRaw << '\n'
                 << "  Gradient angle (candidate radians): " << object.headlineGradientAngle << '\n'
+                << "  Gradient span (candidate VIEW units): " << object.headlineGradientSpanRaw << '\n'
                 << "  Secondary effect: " << object.headlineEffectKind << "/" << object.headlineEffectMode
                 << " displacement=" << object.headlineEffectXRaw << "," << object.headlineEffectYRaw
                 << " stops=" << object.headlineEffectStops.size() << '\n';

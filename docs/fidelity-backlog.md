@@ -126,3 +126,8 @@ renderer defect. See `headline-gradient-research.md` and
 Preset 59 now uses a provisional centered taper, based on the unrotated
 artist reference. Verify native rendering; exact height ramp, gradient
 extent, face weight, outline and extrusion remain unresolved.
+
+Centered taper visually validated for SO COOL; see `headline-span-research.md`.
+Candidate stored primary gradient extent now decoded, with defensive fallback.
+Native render validation pending for both SO COOL and CONSUME; do not infer
+that the effect bounds or remaining glyph weights have been solved.

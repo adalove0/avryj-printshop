@@ -1,0 +1,86 @@
+[
+  {
+    "file": "tests/fixtures/art/if cigs r so bad why do they look so coo skull!l.sig",
+    "record": "0x8d",
+    "text": "SO COOL",
+    "angle": 0.7853981852531433,
+    "span_view": 3995.864501953125,
+    "width_view": 4839.2001953125,
+    "height_view": 1317.6005859375,
+    "span_scene_candidate": 4994.830627441406,
+    "projected_scene": 5441.894410515769,
+    "span_projection_ratio": 0.9178477659892723
+  },
+  {
+    "file": "tests/fixtures/art/if cigs r so bad why do they look so coo skull!l.sig",
+    "record": "0x90",
+    "text": "SO COOL",
+    "angle": 0.7853981852531433,
+    "span_view": 3688.975830078125,
+    "width_view": 3636.80029296875,
+    "height_view": 2180.00048828125,
+    "span_scene_candidate": 4611.219787597656,
+    "projected_scene": 5141.374068399056,
+    "span_projection_ratio": 0.8968847094670779
+  },
+  {
+    "file": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+    "record": "0x8d",
+    "text": "SO COOL",
+    "angle": 0.7853981852531433,
+    "span_view": 3995.864501953125,
+    "width_view": 4839.2001953125,
+    "height_view": 1317.6005859375,
+    "span_scene_candidate": 4994.830627441406,
+    "projected_scene": 5441.894410515769,
+    "span_projection_ratio": 0.9178477659892723
+  },
+  {
+    "file": "tests/fixtures/art/if cigs r so bad why do they look so cool.sig",
+    "record": "0x90",
+    "text": "SO COOL",
+    "angle": 0.7853981852531433,
+    "span_view": 3688.975830078125,
+    "width_view": 3636.80029296875,
+    "height_view": 2180.00048828125,
+    "span_scene_candidate": 4611.219787597656,
+    "projected_scene": 5141.374068399056,
+    "span_projection_ratio": 0.8968847094670779
+  },
+  {
+    "file": "tests/fixtures/batch_2/plain_abc.sig",
+    "record": "0x3a",
+    "text": "abc",
+    "angle": 0.7853981852531433,
+    "span_view": 8949.8388671875,
+    "width_view": 11085.6005859375,
+    "height_view": 2216.80029296875,
+    "span_scene_candidate": 11187.298583984375,
+    "projected_scene": 11757.772163094132,
+    "span_projection_ratio": 0.9514811504087154
+  },
+  {
+    "file": "tests/fixtures/batch_2/plain_abc_accidentally_added_wordart.sig",
+    "record": "0x3a",
+    "text": "abc",
+    "angle": 0.7853981852531433,
+    "span_view": 8949.8388671875,
+    "width_view": 11085.6005859375,
+    "height_view": 2216.80029296875,
+    "span_scene_candidate": 11187.298583984375,
+    "projected_scene": 11757.772163094132,
+    "span_projection_ratio": 0.9514811504087154
+  },
+  {
+    "file": "tests/fixtures/pmw/CONSUME.sig",
+    "record": "0x6f",
+    "text": "CONSUME",
+    "angle": -0.0,
+    "span_view": 10196.0,
+    "width_view": 10366.400390625,
+    "height_view": 2072.80029296875,
+    "span_scene_candidate": 12745.0,
+    "projected_scene": 12958.00048828125,
+    "span_projection_ratio": 0.9835622410669085
+  }
+]

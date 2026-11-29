@@ -181,7 +181,8 @@ struct PmwSceneObject
     quint16 headlineStrokeKind = 0;
     quint16 headlineStrokeWidthRaw = 0;
     QColor headlineStrokeColor;
-    double headlineGradientAngle = 0.0; // candidate radians, Y-up
+    double headlineGradientAngle = 0.0; // radians, local Y-down
+    double headlineGradientSpanRaw = 0.0; // candidate extent in VIEW units
     QGradientStops headlineEffectStops;
     QColor headlineEffectColor;
     quint16 headlineEffectKind = 0;

@@ -78,3 +78,14 @@ against artist reference; 7,653 changed pixels, confined to SO COOL region.
 See headline-centered-taper.md for measurements and isolated centerline
 correction. Native build and tests for centered taper pending. Do not change
 ordinary arches, rotation, extrusion depth or face weight without evidence.
+
+## Centered taper and serialized fill span
+
+Ada supplied current(1).png after e82cc8a: centered taper substantially
+improves left glyph vertical position; diff confined to SO COOL. See
+headline-span-research.md and headline-span-inventory.json. New candidate
+float immediately after primary angle predicts 524.7 px in artist reference
+versus measured 521.5 px; decode and use 1.25 VIEW conversion, fallback for
+invalid spans. CONSUME's span also changes slightly; validate both. Face
+bounds including extrusion, font weight/stroke, taper magnitude and effect
+remain unresolved. Do not claim native build/CTest until Ada reports it.

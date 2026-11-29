@@ -62,6 +62,11 @@ static void decodeHeadline(const QByteArray &payload, PmwSceneObject &object)
             const double angle = std::bit_cast<float>(head.u32(end+0x4e));
             if (std::isfinite(angle) && std::abs(angle) <= 100.0)
                 object.headlineGradientAngle = angle;
+            // Adjacent unaligned float predicts the measured artist fill
+            // extent after the observed 1.25 VIEW-to-scene unit conversion.
+            const double span = std::bit_cast<float>(head.u32(end+0x52));
+            if (std::isfinite(span) && span > 0.0)
+                object.headlineGradientSpanRaw = span;
             const auto count = head.u32(end+0x90);
             if (count > 0 && count <= 256 &&
                 qsizetype(count)*14 <= textStart-end-0x94) {
