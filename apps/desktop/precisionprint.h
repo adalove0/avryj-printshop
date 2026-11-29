@@ -2,6 +2,7 @@
 
 #include <avryj-printshop/printlayout.h>
 #include "diagnosticlog.h"
+#include "printersetup.h"
 #include "profiledialog.h"
 #include <QClipboard>
 #include <QApplication>
@@ -39,7 +40,7 @@ inline void showPrinterDiagnostics(QWidget *parent, const QPrinter &printer)
 class PrecisionPreview : public QWidget {
 public:
     explicit PrecisionPreview(const avryj_printshop::PmwScene &scene, QWidget *parent)
-        : QWidget(parent), m_scene(scene) { setMinimumSize(250,300); }
+        : QWidget(parent), m_scene(scene) { setMinimumSize(320,340); }
     void setPlan(const avryj_printshop::PrintPlan &plan, avryj_printshop::OutputArea area) {
         m_plan=plan; m_area=area; update();
     }
@@ -53,7 +54,14 @@ protected:
         if (s<=0) return;
         p.translate((width()-page.width()*s)/2,(height()-page.height()*s)/2);
         p.fillRect(QRectF(0,0,page.width()*s,page.height()*s),Qt::white);
+        // Show the requested placement even when it cannot be printed. The red
+        // outline identifies the rejected geometry; this is only a preview.
         if (m_plan.valid()) avryj_printshop::paintPlaced(p,m_scene,m_area,m_plan,s,s);
+        else if (!m_plan.sourceMm.isEmpty()) {
+            p.save(); p.setClipRect(QRectF(0,0,page.width()*s,page.height()*s));
+            p.translate(m_plan.sourceMm.topLeft()*s);
+            avryj_printshop::Output::paint(p,m_scene,m_area,s,s); p.restore();
+        }
         auto scaled=[s](const QRectF &r){return QRectF(r.x()*s,r.y()*s,r.width()*s,r.height()*s);};
         p.setPen(QPen(QColor(30,130,180),1,Qt::DashLine));
         p.drawRect(scaled(m_plan.printableMm));
@@ -76,9 +84,11 @@ public:
     {
         setWindowTitle("Precision print — actual size");
         auto *layout=new QVBoxLayout(this);
-        auto *intro=new QLabel("Use the paper and media settings selected in the printer dialog. "
+        auto *intro=new QLabel("Review the artwork first. Use Printer settings to select paper, media and printer. "
                                "Avryj Printshop never fits or stretches the artwork. Turn off any scaling or borderless expansion in the driver.",this);
         intro->setWordWrap(true); layout->addWidget(intro);
+        auto *body=new QHBoxLayout;layout->addLayout(body,1);
+        auto *controls=new QVBoxLayout;body->addLayout(controls,1);
         auto *form=new QFormLayout;
         m_area=new QComboBox(this); m_area->addItems({"Artwork canvas (no document margins)","Full document paper"});
         form->addRow("Source",m_area);
@@ -90,16 +100,17 @@ public:
         form->addRow("Source left",m_x); form->addRow("Source top",m_y);
         m_profileNotes=new QLabel(this);m_profileNotes->setWordWrap(true);m_profileNotes->hide();form->addRow(m_profileNotes);
         m_driverDpi=new QLabel(this);form->addRow("Driver logical DPI (X / Y)",m_driverDpi);
-        layout->addLayout(form);
-        m_preview=new PrecisionPreview(scene,this); layout->addWidget(m_preview,1);
+        controls->addLayout(form);controls->addStretch();
+        m_preview=new PrecisionPreview(scene,this);m_preview->setObjectName("precisionArtworkPreview");body->addWidget(m_preview,2);
         auto *legend=new QLabel("Dashed blue: reported printable area. Red: rejected artwork placement. Preview is not a hardware proof.",this);
         legend->setWordWrap(true); layout->addWidget(legend);
+        m_destination=new QLabel(this);m_destination->setTextFormat(Qt::PlainText);m_destination->setWordWrap(true);layout->addWidget(m_destination);
         m_summary=new QLabel(this); m_summary->setWordWrap(true); layout->addWidget(m_summary);
         m_buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,this);
         m_buttons->button(QDialogButtonBox::Ok)->setText("Print at actual size");
         auto *reset=m_buttons->addButton("Reset all",QDialogButtonBox::ResetRole);reset->setObjectName("precisionReset");
         connect(reset,&QPushButton::clicked,this,[this]{m_area->setCurrentIndex(0);m_anchor->setCurrentIndex(0);m_x->setValue(0);m_y->setValue(0);m_profileName.clear();m_driverNotes.clear();m_profileNotes->hide();refresh();});
-        auto *actions=new QHBoxLayout;layout->addLayout(actions);
+        auto *actions=new QVBoxLayout;controls->insertLayout(0,actions);
         auto *profiles=new QPushButton("Printer profiles…",this);actions->addWidget(profiles);
         connect(profiles,&QPushButton::clicked,this,[this]{
             desktop::ProfileDialog d({m_profileName,area(),placement(),m_driverNotes},m_printer,this);
@@ -111,8 +122,8 @@ public:
             m_x->setValue(p.placement.offsetMm.x()/m_u);m_y->setValue(p.placement.offsetMm.y()/m_u);
             m_profileNotes->setText("Last applied profile: "+m_profileName+" (placement remains editable)\nDriver reminder: "+m_driverNotes.left(240)+(m_driverNotes.size()>240?"…":""));m_profileNotes->setToolTip(m_driverNotes);m_profileNotes->setTextFormat(Qt::PlainText);m_profileNotes->show();refresh();
         });
-        auto *settings=new QPushButton("Printer settings…",this);actions->addWidget(settings);
-        connect(settings,&QPushButton::clicked,this,[this]{QPrintDialog dialog(&m_printer,this);dialog.exec();refresh();});
+        auto *settings=new QPushButton("Printer settings…",this);actions->insertWidget(0,settings);
+        connect(settings,&QPushButton::clicked,this,[this]{desktop::choosePrintDestination(m_printer,this);refresh();});
         auto *diagnostics=new QPushButton("Printer diagnostics",this);actions->addWidget(diagnostics);
         connect(diagnostics,&QPushButton::clicked,this,[this]{showPrinterDiagnostics(this,m_printer);});
         connect(m_buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);
@@ -121,7 +132,7 @@ public:
         connect(m_anchor,&QComboBox::currentIndexChanged,this,[this]{refresh();});
         connect(m_x,&QDoubleSpinBox::valueChanged,this,[this]{refresh();});
         connect(m_y,&QDoubleSpinBox::valueChanged,this,[this]{refresh();});
-        resize(680,720); refresh();
+        resize(1000,650); refresh();
     }
     avryj_printshop::OutputArea area() const {
         return m_area->currentIndex()==0 ? avryj_printshop::OutputArea::Canvas : avryj_printshop::OutputArea::Paper;
@@ -146,7 +157,8 @@ private:
             .arg(desktop::sizeText(plan.pageMm.size(),m_unit),desktop::sizeText(plan.printableMm.size(),m_unit),
                  desktop::sizeText(source,m_unit),desktop::sizeText(canvas,m_unit),
                  plan.valid() ? QString("Canvas origin: %1, %2 %3").arg(plan.artworkMm.x()/m_u,0,'f',3).arg(plan.artworkMm.y()/m_u,0,'f',3).arg(m_unit) : plan.error));
-        m_buttons->button(QDialogButtonBox::Ok)->setEnabled(plan.valid());
+        m_destination->setText(desktop::destinationText(m_printer));
+        m_buttons->button(QDialogButtonBox::Ok)->setEnabled(plan.valid() && desktop::printerReady(m_printer));
     }
     const avryj_printshop::PmwScene &m_scene;
     QPrinter &m_printer;
@@ -157,6 +169,6 @@ private:
     QComboBox *m_area, *m_anchor;
     QDoubleSpinBox *m_x, *m_y;
     PrecisionPreview *m_preview;
-    QLabel *m_summary;
+    QLabel *m_summary,*m_destination;
     QDialogButtonBox *m_buttons;
 };

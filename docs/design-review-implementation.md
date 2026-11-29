@@ -50,3 +50,12 @@ UX-03/10 have an editable app-side profile manager, shared units and direct
 access to native driver settings; UX-04 has bidirectional percent/size controls,
 adjustable snapping and copy-count preview; UX-05 has a working-space thumbnail
 comparison. These changes are code written, pending native build and GUI tests.
+
+## Preview-first interaction correction
+
+User feedback identified a gap between the design prototypes and the native
+interaction. The next development commit prioritizes visible preview-led
+navigation instead of additional features. See [preview-first workflows](preview-first-workflows.md)
+for exact changes and acceptance checks. Native print settings are secondary,
+not the entry point for precision print or sheet layout. Native compilation
+and visual acceptance remain pending.

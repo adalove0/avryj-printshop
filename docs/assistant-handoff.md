@@ -102,3 +102,15 @@ checkpoint documented in `gui-workflow-polish.md`: profiles, units, direct
 batch, sheet scaling/grid and color preview, with fourth offscreen CTest
 `desktop-workflow`. No rendering changes. Current native Qt tests not yet run
 by assistant; local configure fails at missing Qt6 development installation.
+
+### Preview-first interaction correction
+
+Ada reported that the native app did not resemble the approved previews and
+printing opened the OS dialog. Do not equate native controls written with a
+usable GUI. The next development commit makes Print preview (Ctrl+P), Export,
+and Sheet layout visible from the workspace, opens the application's print and
+sheet previews before printer settings, and adds live export and batch source
+previews. Native settings are still needed for media and hardware resolution.
+The original strict native print command remains available. See
+`preview-first-workflows.md` for limitations and native acceptance checks.
+Native Qt compilation and actual GUI inspection still pending for this commit.

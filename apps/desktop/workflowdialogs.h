@@ -17,6 +17,8 @@
 #include <QPlainTextEdit>
 #include <QProgressDialog>
 #include <QPixmap>
+#include <QPainter>
+#include <algorithm>
 #include <QScrollArea>
 #include <QPushButton>
 #include <QSettings>
@@ -78,6 +80,49 @@ inline void showPreferences(QWidget *parent) {
     if(d.exec()==QDialog::Accepted) { QSettings s; s.setValue("display/showCm",cm->isChecked()); s.setValue("display/unit",unit->currentText()); s.setValue("export/warnMiB",memory->value()); }
 }
 inline void showBatchDialog(const QString &source,const QString &destination,const QString &initialFile,const QString &format,int dpi,bool keep,QWidget *parent);
+// A bounded, live artwork preview. Geometry matches the selected export area
+// and physical size; it is not an encoded-file or full-resolution proof.
+class ExportArtworkPreview : public QWidget {
+public:
+    explicit ExportArtworkPreview(const Artwork &art,QWidget *parent):QWidget(parent),a(art) {
+        setMinimumSize(280,300);setObjectName("exportArtworkPreview");
+    }
+    void configure(const ArtworkExport &options,const QString &format) {
+        o=options;target=format;update();
+    }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);p.fillRect(rect(),QColor(65,65,70));
+        if(o.sizeMm.isEmpty())return;
+        const double scale=std::min((width()-36.0)/o.sizeMm.width(),(height()-36.0)/o.sizeMm.height());
+        if(scale<=0)return;
+        const QSizeF extent=o.sizeMm*scale;
+        const QRectF dest(QPointF((width()-extent.width())/2,(height()-extent.height())/2),extent);
+        const auto source=Output::sizeMm(a.scene,o.area);
+        if(source.isEmpty())return;
+        p.save();p.setClipRect(dest);p.translate(dest.topLeft());
+        if(a.isRaster()) {
+            const bool raster=target!="pdf"&&target!="svg";
+            const bool alpha=raster&&target!="jpg"&&a.pixels.hasAlphaChannel();
+            p.fillRect(QRectF(QPointF(),extent),Qt::white);
+            if(alpha){constexpr int cell=12;for(int y=0;y<extent.height();y+=cell)for(int x=0;x<extent.width();x+=cell)if((x/cell+y/cell)%2)p.fillRect(QRectF(x,y,cell,cell),QColor(210,210,210));}
+            // Sample a bounded thumbnail, never allocate a full-resolution export
+            // simply to show a preview. Color transforms use the chosen source and
+            // output space, then return to sRGB for display.
+            auto thumb=a.pixels.scaled(QSize(1000,1000),Qt::KeepAspectRatio,o.smooth?Qt::SmoothTransformation:Qt::FastTransformation);
+            if(o.assignSource.isValid())thumb.setColorSpace(o.assignSource);
+            if(o.convertTo.isValid()&&thumb.colorSpace().isValid())thumb=thumb.convertedToColorSpace(o.convertTo);
+            if(thumb.colorSpace().isValid())thumb=thumb.convertedToColorSpace(QColorSpace(QColorSpace::SRgb));
+            p.setRenderHint(QPainter::SmoothPixmapTransform,o.smooth);
+            p.drawImage(QRectF(QPointF(),extent),thumb);
+        } else {
+            Output::paint(p,a.scene,o.area,extent.width()/source.width(),extent.height()/source.height());
+        }
+        p.restore();p.setPen(QColor(170,170,175));p.setBrush(Qt::NoBrush);p.drawRect(dest);
+    }
+private:
+    const Artwork &a;ArtworkExport o;QString target;
+};
 class ExportDialog : public QDialog {
 public:
     ExportDialog(const Artwork &art,QWidget *parent):QDialog(parent),a(art),unit(unitPreference()),u(mmPerUnit(unit)) {
@@ -101,9 +146,14 @@ public:
         sourceProfile=new QComboBox(this);sourceProfile->addItems({"Use embedded profile / leave untagged","Assign sRGB","Assign Adobe RGB (1998)","Assign ProPhoto RGB"});f->addRow("Source color interpretation",sourceProfile);
         targetProfile=new QComboBox(this);targetProfile->addItems({"Preserve source interpretation","Convert to sRGB","Convert to Adobe RGB (1998)","Convert to ProPhoto RGB"});f->addRow("Output color space",targetProfile);
         profilePreview=new QPushButton("Preview color conversion…",this);f->addRow(profilePreview);connect(profilePreview,&QPushButton::clicked,this,[this]{showColorPreview();});
-        layout->addWidget(scroll,1);
-        summary=new QLabel(this); summary->setWordWrap(true); layout->addWidget(summary);
-        notes=new QPlainTextEdit(this); notes->setReadOnly(true); notes->setMaximumHeight(150); layout->addWidget(notes);
+        auto *body=new QHBoxLayout;layout->addLayout(body,1);
+        body->addWidget(scroll,1);
+        auto *previewPanel=new QVBoxLayout;body->addLayout(previewPanel,1);
+        auto *heading=new QLabel("Export preview",this);previewPanel->addWidget(heading);
+        artworkPreview=new ExportArtworkPreview(a,this);previewPanel->addWidget(artworkPreview,1);
+        auto *previewNote=new QLabel("Live size and aspect preview. Not a full-resolution, encoded-file or printer color proof.",this);previewNote->setWordWrap(true);previewPanel->addWidget(previewNote);
+        summary=new QLabel(this); summary->setWordWrap(true); previewPanel->addWidget(summary);
+        notes=new QPlainTextEdit(this); notes->setReadOnly(true); notes->setMaximumHeight(150); previewPanel->addWidget(notes);
         auto *buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this); auto *reset=buttons->addButton("Reset all",QDialogButtonBox::ResetRole); reset->setObjectName("exportReset");go=buttons->addButton("Export",QDialogButtonBox::AcceptRole); layout->addWidget(buttons);
         connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject); connect(go,&QPushButton::clicked,this,[this]{runExport();}); connect(reset,&QPushButton::clicked,this,[this]{defaults();});
         connect(area,&QComboBox::currentIndexChanged,this,[this]{resetDimensions();refresh();});
@@ -112,7 +162,8 @@ public:
         connect(locked,&QCheckBox::toggled,this,[this](bool on){if(on){QSignalBlocker b(h);h->setValue(w->value()*original().height()/original().width());}refresh();});
         connect(type,&QComboBox::currentIndexChanged,this,[this]{refresh();}); connect(dpi,&QSpinBox::valueChanged,this,[this]{refresh();}); connect(keep,&QCheckBox::toggled,this,[this]{refresh();});
         connect(sourceProfile,&QComboBox::currentIndexChanged,this,[this]{refresh();});connect(targetProfile,&QComboBox::currentIndexChanged,this,[this]{refresh();});
-        defaults(); resize(760,640);
+        connect(algorithm,&QComboBox::currentIndexChanged,this,[this]{refresh();});
+        defaults(); resize(1050,690);
     }
     QString exportedPath() const {return result;}
 private:
@@ -133,6 +184,7 @@ private:
         sourceProfile->setEnabled(raster&&a.isRaster());targetProfile->setEnabled(raster&&a.isRaster());profilePreview->setEnabled(raster&&a.isRaster());
         quality->setEnabled(type->currentText()=="jpg"); algorithm->setEnabled(raster&&a.isRaster()&&!keep->isChecked());
         auto n=a.conversionNotes(type->currentText()); const auto o=options();
+        artworkPreview->configure(o,type->currentText());
         if (std::abs(o.sizeMm.width()/original().width()-o.sizeMm.height()/original().height())>1e-5) n<<"Different horizontal and vertical scaling will distort the artwork.";
         if (raster && a.isRaster() && !o.keepPixels) n<<"Resampling changes pixel values; interlaced artwork may lose registration.";
         if(o.assignSource.isValid())n<<"Assigning a profile changes interpretation, not pixel values. Make sure it is the intended source color space.";
@@ -181,7 +233,7 @@ private:
         }catch(const std::exception &e){QMessageBox::critical(this,"Export failed",QString::fromUtf8(e.what()));}
     }
     const Artwork &a; QString unit; double u; QString result;
-    QComboBox *type,*area,*algorithm,*sourceProfile,*targetProfile;QLineEdit *name,*folder;QCheckBox *remember,*locked,*keep;QDoubleSpinBox *w,*h;QSpinBox *dpi,*quality;QLabel *summary;QPlainTextEdit *notes;QPushButton *go,*profilePreview;
+    QComboBox *type,*area,*algorithm,*sourceProfile,*targetProfile;QLineEdit *name,*folder;QCheckBox *remember,*locked,*keep;QDoubleSpinBox *w,*h;QSpinBox *dpi,*quality;QLabel *summary;QPlainTextEdit *notes;QPushButton *go,*profilePreview;ExportArtworkPreview *artworkPreview;
 };
 
 class BatchDialog : public QDialog {
@@ -194,15 +246,35 @@ public:
         keep=new QCheckBox("Keep original raster pixels",this);keep->setChecked(preserve);f->addRow(keep);
         approximate=new QCheckBox("Include SIG documents with rendering warnings",this);f->addRow(approximate);
         auto *info=new QLabel("Actual source dimensions are preserved. Raster files without independently verified density are skipped. Existing files are never overwritten. Encoded output sizes cannot be predicted reliably.",this);info->setWordWrap(true);l->addLayout(f);l->addWidget(info);
-        items=new QListWidget(this);items->setObjectName("batchQueue");items->setSelectionMode(QAbstractItemView::ExtendedSelection);l->addWidget(items);
+        items=new QListWidget(this);items->setObjectName("batchQueue");items->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        auto *queueBody=new QHBoxLayout;l->addLayout(queueBody,1);queueBody->addWidget(items,2);
+        auto *previewColumn=new QVBoxLayout;queueBody->addLayout(previewColumn,1);
+        auto *title=new QLabel("Selected artwork",this);previewColumn->addWidget(title);
+        batchPreview=new QLabel("Select a file to preview",this);batchPreview->setObjectName("batchArtworkPreview");batchPreview->setAlignment(Qt::AlignCenter);batchPreview->setWordWrap(true);batchPreview->setMinimumSize(220,230);previewColumn->addWidget(batchPreview,1);
+        batchInfo=new QLabel(this);batchInfo->setTextFormat(Qt::PlainText);batchInfo->setWordWrap(true);previewColumn->addWidget(batchInfo);
+        connect(items,&QListWidget::currentItemChanged,this,[this](QListWidgetItem *item){previewItem(item);});
         auto *row=new QHBoxLayout;auto *add=new QPushButton("Add files…",this);auto *scan=new QPushButton("Add directory files",this);auto *remove=new QPushButton("Remove selected",this);row->addWidget(add);row->addWidget(scan);row->addWidget(remove);l->addLayout(row);
         connect(add,&QPushButton::clicked,this,[this]{for(const auto &p:QFileDialog::getOpenFileNames(this,"Add artworks",source->text(),Artwork::openFilter()))addPath(p);});
         connect(scan,&QPushButton::clicked,this,[this]{for(const auto &p:QDir(source->text()).entryInfoList({"*.sig","*.png","*.jpg","*.jpeg","*.tif","*.tiff"},QDir::Files))addPath(p.absoluteFilePath());});
         connect(remove,&QPushButton::clicked,this,[this]{for(auto *i:items->selectedItems())delete i;});
         auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,this);auto *run=buttons->addButton("Convert",QDialogButtonBox::ActionRole);l->addWidget(buttons);
-        connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);connect(run,&QPushButton::clicked,this,[this]{convert();});if(!initialFile.isEmpty())addPath(initialFile);resize(730,480);
+        connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);connect(run,&QPushButton::clicked,this,[this]{convert();});if(!initialFile.isEmpty()){addPath(initialFile);items->setCurrentRow(0);}resize(1000,600);
     }
 private:
+    void previewItem(QListWidgetItem *item) {
+        batchPreview->clear();batchInfo->clear();
+        if(!item){batchPreview->setText("Select a file to preview");return;}
+        try {
+            const auto art=Artwork::load(item->data(Qt::UserRole).toString());
+            const auto mm=art.scene.paperSizeMm;
+            if(mm.isEmpty())throw std::runtime_error("No preview dimensions");
+            const double s=std::min(300.0/mm.width(),300.0/mm.height());
+            QImage image(QSize(std::max(1,qRound(mm.width()*s)),std::max(1,qRound(mm.height()*s))),QImage::Format_RGB32);
+            image.fill(Qt::white);QPainter painter(&image);Output::paint(painter,art.scene,OutputArea::Paper,s,s);painter.end();
+            batchPreview->setPixmap(QPixmap::fromImage(image));
+            batchInfo->setText(sizeText(mm,unitPreference())+(art.isRaster()&&!art.sizeFromMetadata?" (unverified; batch skips this file)":"")+"\nSource preview only");
+        }catch(const std::exception &e){batchPreview->setText("Preview unavailable");batchInfo->setText(QString::fromUtf8(e.what()));}
+    }
     void addPath(const QString &p) {const auto absolute=QFileInfo(p).absoluteFilePath();for(int i=0;i<items->count();++i)if(items->item(i)->data(Qt::UserRole).toString()==absolute)return;auto *item=new QListWidgetItem(QString("%1 — %2 MiB input").arg(absolute).arg(QFileInfo(absolute).size()/1048576.0,0,'f',2),items);item->setData(Qt::UserRole,absolute);}
     void convert() {
         if(items->count()==0)return;
@@ -223,7 +295,7 @@ private:
         if(i<paths.size())report<<"Remaining files not processed.";progress.close();
         QDialog d(this);d.setWindowTitle("Batch results");auto *l=new QVBoxLayout(&d);auto *text=new QPlainTextEdit(report.join("\n"),&d);text->setReadOnly(true);l->addWidget(text);auto *close=new QPushButton("Close",&d);l->addWidget(close);connect(close,&QPushButton::clicked,&d,&QDialog::accept);d.resize(750,400);d.exec();
     }
-    QLineEdit *source,*destination;QComboBox *type;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;
+    QLineEdit *source,*destination;QComboBox *type;QSpinBox *dpi;QCheckBox *keep,*approximate;QListWidget *items;QLabel *batchPreview,*batchInfo;
 };
 inline void showBatchDialog(const QString &source,const QString &destination,const QString &initialFile,const QString &format,int dpi,bool keep,QWidget *parent){BatchDialog dialog(source,parent,destination,initialFile,format,dpi,keep);dialog.exec();}
 }

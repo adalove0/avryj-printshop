@@ -1,6 +1,7 @@
 #pragma once
 #include "workflowdialogs.h"
 #include "diagnosticlog.h"
+#include "printersetup.h"
 #include <avryj-printshop/sheet.h>
 #include <QMouseEvent>
 #include <QPainter>
@@ -13,12 +14,17 @@ namespace desktop {
 class SheetPreview:public QWidget {
 public:
     SheetPreview(QList<SheetItem> &items,const QRectF &page,const QRectF &printable,QWidget *parent):QWidget(parent),m_items(items),m_page(page),m_printable(printable){setMinimumSize(360,380);}
+    void setPage(const QRectF &page,const QRectF &printable){m_page=page;m_printable=printable;update();}
     int selected=-1;double snapMm=0;std::function<void(int)> select;std::function<void()> moved;
 protected:
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);p.fillRect(rect(),QColor(65,65,70));if(m_page.isEmpty()||m_printable.isEmpty())return;const auto s=scale();if(s<=0)return;
         p.translate(origin());p.fillRect(QRectF(0,0,m_page.width()*s,m_page.height()*s),Qt::white);
         paintSheet(p,m_items,m_printable,s,s);p.setPen(QPen(QColor(30,130,180),1,Qt::DashLine));p.drawRect(scaled(m_printable));
+        // Clipped artwork remains visible as a red outline, so a completely
+        // off-sheet item is not mistaken for a missing file.
+        p.setBrush(Qt::NoBrush);p.setPen(QPen(QColor(190,45,50),2,Qt::DashLine));
+        for(const auto &item:m_items)if(!m_printable.contains(item.rectMm))p.drawRect(scaled(item.rectMm));
         if(selected>=0&&selected<m_items.size()){p.setPen(QPen(Qt::darkMagenta,2));p.setBrush(Qt::NoBrush);p.drawRect(scaled(m_items[selected].rectMm));}
     }
     void mousePressEvent(QMouseEvent *e) override {
@@ -53,8 +59,14 @@ public:
         gap=new QDoubleSpinBox(this);gap->setRange(0,100/u);gap->setDecimals(3);gap->setValue(3/u);gap->setSuffix(" "+unit);f->addRow("Gap",gap);
         snap=new QCheckBox("Snap drag to grid",this);f->addRow(snap);grid=new QDoubleSpinBox(this);grid->setDecimals(4);grid->setRange(0.01/u,100/u);grid->setValue(1/u);grid->setSuffix(" "+unit);grid->setEnabled(false);grid->setObjectName("sheetGridSpacing");snap->setObjectName("sheetSnap");f->addRow("Grid spacing",grid);clip=new QCheckBox("Allow clipping outside printable area",this);f->addRow(clip);side->addLayout(f);
         const auto page=printer.pageLayout().fullRect(QPageLayout::Millimeter);view=new SheetPreview(items,page,printable,this);middle->addWidget(view,2);
-        summary=new QLabel(this);summary->setWordWrap(true);root->addWidget(summary);
+        view->setObjectName("sheetArtworkPreview");
+        summary=new QLabel(this);summary->setTextFormat(Qt::PlainText);summary->setWordWrap(true);root->addWidget(summary);
         auto *buttons=new QDialogButtonBox(QDialogButtonBox::Cancel,this);go=buttons->addButton("Print sheet",QDialogButtonBox::AcceptRole);auto *reset=buttons->addButton("Reset all",QDialogButtonBox::ResetRole);reset->setObjectName("sheetReset");root->addWidget(buttons);
+        auto *printerSettings=button(top,"Printer settings…",[this]{
+            choosePrintDestination(m_printer,this);
+            printable=sheetPrintable(m_printer.pageLayout());
+            view->setPage(m_printer.pageLayout().fullRect(QPageLayout::Millimeter),printable);sync();
+        });printerSettings->setObjectName("sheetPrinterSettings");
         button(top,"Add item…",[this]{addFiles();});button(top,"Duplicate",[this]{const int i=list->currentRow();if(i>=0&&items.size()<SheetItemLimit){auto c=items[i];c.rectMm.translate(gap->value()*u,gap->value()*u);items.append(c);rebuild(int(items.size())-1);}});
         button(top,"Remove",[this]{const int i=list->currentRow();if(i>=0){items.removeAt(i);rebuild(std::min(i,int(items.size())-1));}});
         button(top,"Original sizes",[this]{for(auto &item:items)item.rectMm.setSize(item.scene.canvasSizeMm());sync();});
@@ -79,7 +91,7 @@ private:
         const auto err=validateSheet(items,printable,clip->isChecked());const auto strict=validateSheet(items,printable,false);QString text=QString("%1 item(s) | printable %2. Canvas only; white backgrounds; later items paint over earlier items.").arg(items.size()).arg(sizeText(printable.size(),unit));
         if(valid){const auto count=fillSheet(items[i].rectMm.size(),printable,gap->value()*u).size();text+=QString("\nSelected item: %1 copies fit at current size and gap (0 if none or over 128).").arg(count);}
         if(!err.isEmpty())text+="\n"+err;else if(!strict.isEmpty())text+="\nClipping explicitly allowed; artwork outside the printable area will not print.";
-        summary->setText(text);go->setEnabled(err.isEmpty());view->update();}
+        summary->setText(destinationText(m_printer)+"\n"+text);go->setEnabled(err.isEmpty()&&printerReady(m_printer));view->update();}
     void resizeItem(bool horizontal,bool percent){
         const int i=list->currentRow();if(i<0||i>=items.size())return;
         auto &item=items[i];const auto orig=item.scene.canvasSizeMm();
@@ -99,7 +111,7 @@ private:
     void moveItem(){const int i=list->currentRow();if(i<0||i>=items.size())return;items[i].rectMm.moveTopLeft({x->value()*u,y->value()*u});sync();}
     void arrangeItems(bool fit){if(!arrangeSheet(items,printable,gap->value()*u,fit))QMessageBox::information(this,"Arrange sheet","Cannot arrange all items with these sizes and gap. Use Fit all, reduce the gap or choose larger paper.");sync();}
     void fill(){const int index=list->currentRow();if(index<0||index>=items.size())return;const auto selected=items[index];const auto positions=fillSheet(selected.rectMm.size(),printable,gap->value()*u);if(positions.isEmpty()){QMessageBox::information(this,"Fill sheet","No valid grid or more than 128 copies.");return;}if(QMessageBox::question(this,"Fill sheet",QString("Replace this temporary layout with %1 copies of the selected item? Source files are unchanged.").arg(positions.size()))!=QMessageBox::Yes)return;items.clear();for(const auto &r:positions){auto i=selected;i.rectMm=r;items.append(i);}rebuild(0);}
-    void submit(){QStringList warnings;for(const auto &i:items)warnings<<Output::warnings(i.scene);warnings.removeDuplicates();bool allow=warnings.isEmpty();if(!allow)allow=QMessageBox::warning(this,"Approximate rendering",warnings.join("\n")+"\n\nPrint anyway?",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes;if(!allow)return;
+    void submit(){if(!printerReady(m_printer))return;QStringList warnings;for(const auto &i:items)warnings<<Output::warnings(i.scene);warnings.removeDuplicates();bool allow=warnings.isEmpty();if(!allow)allow=QMessageBox::warning(this,"Approximate rendering",warnings.join("\n")+"\n\nPrint anyway?",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes;if(!allow)return;
         try{printSheet(m_printer,items,clip->isChecked(),allow);logPrintEvent("Submitted multi-item print: "+m_printer.printerName());accept();}catch(const std::exception &e){logPrintEvent("Sheet print failed: "+QString::fromUtf8(e.what()));QMessageBox::critical(this,"Print failed",QString::fromUtf8(e.what()));}}
     QPrinter &m_printer;QString dir,unit;double u;QRectF printable;QList<SheetItem> items,original;QListWidget *list;QDoubleSpinBox *w,*h,*x,*y,*gap,*sx,*sy,*grid;QCheckBox *lock,*snap,*clip;SheetPreview *view;QLabel *summary;QPushButton *go;
 };

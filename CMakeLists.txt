@@ -112,6 +112,7 @@ qt_add_executable(avryj-printshop
     apps/desktop/previewwidget.h
     apps/desktop/updatecheck.h
     apps/desktop/precisionprint.h
+    apps/desktop/printersetup.h
     apps/desktop/printerprofiles.h
     apps/desktop/profiledialog.h
     apps/desktop/workflowdialogs.h

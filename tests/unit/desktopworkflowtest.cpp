@@ -17,6 +17,9 @@ void exercise(const QString &directory){
     QSettings settings;settings.setValue("display/unit","mm");settings.setValue("export/remember",false);
     Artwork a;a.scene=Output::compactCalibrationScene();a.path=directory+"/sample.sig";
     ExportDialog exportDialog(a,nullptr);
+    auto *exportPreview=control<QWidget>(exportDialog,"exportArtworkPreview");
+    exportPreview->resize(400,400);const auto exportImage=exportPreview->grab().toImage();
+    check(!exportImage.isNull()&&exportImage.pixelColor(exportImage.width()/2,exportImage.height()/2)==QColor(Qt::black),"Export preview paints calibration artwork");
     auto *dpi=control<QSpinBox>(exportDialog,"exportDpi");auto *name=control<QLineEdit>(exportDialog,"exportName");
     check(dpi->value()==300,"Default export DPI");dpi->setValue(777);name->setText("custom");
     control<QPushButton>(exportDialog,"exportReset")->click();check(dpi->value()==300&&name->text()=="sample-export","Export resets all fields");
@@ -27,6 +30,8 @@ void exercise(const QString &directory){
     QPrinter printer(QPrinter::HighResolution);printer.setOutputFormat(QPrinter::PdfFormat);
     check(printer.setPageLayout(QPageLayout(QPageSize(QPageSize::Letter),QPageLayout::Portrait,QMarginsF(5,5,5,5),QPageLayout::Millimeter)),"PDF test printer geometry");
     SheetDialog sheet(a,printer,directory,nullptr);
+    check(control<QWidget>(sheet,"sheetArtworkPreview")!=nullptr,"Sheet preview exists before destination selection");
+    check(!printerReady(printer),"PDF printer without destination cannot submit");
     auto *w=control<QDoubleSpinBox>(sheet,"sheetWidth"),*h=control<QDoubleSpinBox>(sheet,"sheetHeight");
     auto *sx=control<QDoubleSpinBox>(sheet,"sheetScaleX"),*sy=control<QDoubleSpinBox>(sheet,"sheetScaleY");
     const auto orig=a.scene.canvasSizeMm();near(w->value(),orig.width(),"Original sheet width");
@@ -34,7 +39,11 @@ void exercise(const QString &directory){
     control<QCheckBox>(sheet,"sheetAspectLock")->setChecked(false);h->setValue(orig.height()*0.75);near(sy->value(),75,"Height changes percentage");near(sx->value(),50,"Unlocked x unchanged");
     auto *grid=control<QDoubleSpinBox>(sheet,"sheetGridSpacing");check(!grid->isEnabled(),"Grid disabled when snap off");control<QCheckBox>(sheet,"sheetSnap")->setChecked(true);check(grid->isEnabled(),"Grid enabled when snap on");grid->setValue(4);
     control<QPushButton>(sheet,"sheetReset")->click();near(sx->value(),100,"Sheet reset x");near(sy->value(),100,"Sheet reset y");near(grid->value(),1,"Sheet reset grid");check(!grid->isEnabled(),"Sheet reset snap");
-    PrecisionPrintDialog precision(a.scene,printer,nullptr);control<QComboBox>(precision,"precisionAnchor")->setCurrentIndex(2);control<QDoubleSpinBox>(precision,"precisionOffsetX")->setValue(10);near(precision.placement().offsetMm.x(),10,"Millimeter offset");
+    PrecisionPrintDialog precision(a.scene,printer,nullptr);
+    auto *precisionPreview=control<QWidget>(precision,"precisionArtworkPreview");
+    precisionPreview->resize(400,400);const auto printImage=precisionPreview->grab().toImage();
+    check(!printImage.isNull()&&printImage.pixelColor(printImage.width()/2,printImage.height()/2)==QColor(Qt::black),"Precision preview paints centered artwork before destination selection");
+    control<QComboBox>(precision,"precisionAnchor")->setCurrentIndex(2);control<QDoubleSpinBox>(precision,"precisionOffsetX")->setValue(10);near(precision.placement().offsetMm.x(),10,"Millimeter offset");
     control<QPushButton>(precision,"precisionReset")->click();check(precision.placement().anchor==PrintAnchor::CenterPrintable,"Precision reset anchor");
     settings.setValue("display/unit","in");PrecisionPrintDialog inches(a.scene,printer,nullptr);control<QComboBox>(inches,"precisionAnchor")->setCurrentIndex(2);control<QDoubleSpinBox>(inches,"precisionOffsetX")->setValue(1);near(inches.placement().offsetMm.x(),25.4,"Inch offset mapped to mm");
     ProfileDialog profile({"",OutputArea::Canvas,{PrintAnchor::Custom,{8,9}},""},printer,nullptr);

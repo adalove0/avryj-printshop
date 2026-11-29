@@ -52,7 +52,15 @@ public:
         auto *viewer=new QWidget(this); auto *v=new QVBoxLayout(viewer);
         v->setContentsMargins(0,0,0,0);
         auto *toolbar=new QHBoxLayout; auto *minus=new QPushButton("−",viewer); auto *plus=new QPushButton("+",viewer); auto *fit=new QPushButton("Fit",viewer);
-        toolbar->addStretch();toolbar->addWidget(minus);toolbar->addWidget(plus);toolbar->addWidget(fit);v->addLayout(toolbar);
+        auto *open=new QPushButton("Open…",viewer); auto *exportButton=new QPushButton("Export…",viewer);
+        auto *printButton=new QPushButton("Print preview…",viewer); auto *sheetButton=new QPushButton("Sheet layout…",viewer);
+        toolbar->addWidget(open);toolbar->addWidget(exportButton);toolbar->addWidget(printButton);toolbar->addWidget(sheetButton);
+        connect(open,&QPushButton::clicked,this,[this]{chooseDocument();});
+        connect(exportButton,&QPushButton::clicked,this,[this]{exportDocument();});
+        connect(printButton,&QPushButton::clicked,this,[this]{printDocument(true);});
+        connect(sheetButton,&QPushButton::clicked,this,[this]{openSheet();});
+        toolbar->addStretch();v->addLayout(toolbar);
+        auto *zoomBar=new QHBoxLayout;zoomBar->addStretch();zoomBar->addWidget(minus);zoomBar->addWidget(plus);zoomBar->addWidget(fit);v->addLayout(zoomBar);
         auto *scroll=new QScrollArea(viewer);scroll->setWidgetResizable(true);scroll->setWidget(m_preview);v->addWidget(scroll,1);
         connect(minus,&QPushButton::clicked,m_preview,[this]{m_preview->zoomBy(1/1.25);});
         connect(plus,&QPushButton::clicked,m_preview,[this]{m_preview->zoomBy(1.25);});
@@ -174,13 +182,21 @@ private:
         if(dialog.exec()==QDialog::Accepted)statusBar()->showMessage("Exported: "+dialog.exportedPath());
     }
 
+    void chooseDocument() {
+        const auto path=QFileDialog::getOpenFileName(this,"Open document",m_directory,avryj_printshop::Artwork::openFilter());
+        if(!path.isEmpty())openDocument(path);
+    }
+    void openSheet() {
+        QPrinter printer(QPrinter::HighResolution);desktop::ensurePreviewPage(printer);
+        desktop::SheetDialog d(m_artwork,printer,m_directory,this);
+        if(d.exec()==QDialog::Accepted)statusBar()->showMessage("Sheet print submitted");
+    }
     void printDocument(bool precision = false)
     {
         using namespace avryj_printshop;
         const auto *scene = m_preview->scene();
         if (!scene) return;
         OutputOptions options;
-        if (!approveOutput(*scene,options)) return;
         QPrinter printer(QPrinter::HighResolution);
         auto paper = scene->paperSizeMm;
         const auto orientation = paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
@@ -189,15 +205,17 @@ private:
             printer.setPageSize(QPageSize(paper,QPageSize::Millimeter,QString(),QPageSize::ExactMatch));
             printer.setPageOrientation(orientation);
         }
-        QPrintDialog dialog(&printer,this);
-        if (dialog.exec() != QDialog::Accepted) return;
+        desktop::ensurePreviewPage(printer);
         try {
             if (precision) {
                 PrecisionPrintDialog placement(*scene,printer,this);
                 if (placement.exec() != QDialog::Accepted) return;
+                if (!approveOutput(*scene,options)) return;
+                if (!desktop::printerReady(printer)) return;
                 options.area = placement.area();
                 printPlaced(printer,*scene,options,placement.placement());
             } else {
+                if (!desktop::choosePrintDestination(printer,this) || !approveOutput(*scene,options)) return;
                 Output::print(printer,*scene,options);
             }
             logPrintEvent("Submitted print job: "+printer.printerName());
@@ -242,13 +260,13 @@ private:
         connect(exportAction,&QAction::triggered,this,[this]{ exportDocument(); });
         auto *batchAction=fileMenu->addAction("Batch conversion…");
         connect(batchAction,&QAction::triggered,this,[this]{desktop::BatchDialog d(m_directory,this);d.exec();});
-        auto *printAction = fileMenu->addAction("&Print...");
+        auto *printAction = fileMenu->addAction("&Print preview…");
         printAction->setShortcut(QKeySequence::Print);
-        connect(printAction,&QAction::triggered,this,[this]{ printDocument(); });
+        connect(printAction,&QAction::triggered,this,[this]{ printDocument(true); });
         auto *sheetAction=fileMenu->addAction("Multi-item precision sheet…");
-        connect(sheetAction,&QAction::triggered,this,[this]{QPrinter printer(QPrinter::HighResolution);QPrintDialog driver(&printer,this);if(driver.exec()!=QDialog::Accepted)return;desktop::SheetDialog d(m_artwork,printer,m_directory,this);if(d.exec()==QDialog::Accepted)statusBar()->showMessage("Sheet print submitted");});
-        auto *precisionAction = fileMenu->addAction("Precision print (actual size)...");
-        connect(precisionAction,&QAction::triggered,this,[this]{ printDocument(true); });
+        connect(sheetAction,&QAction::triggered,this,[this]{openSheet();});
+        auto *precisionAction = fileMenu->addAction("Original document print (native dialog)…");
+        connect(precisionAction,&QAction::triggered,this,[this]{ printDocument(false); });
         auto *calibrationAction = fileMenu->addAction("Open &calibration sheet (1 inch)");
         connect(calibrationAction,&QAction::triggered,this,[this]{
             generated(avryj_printshop::Output::calibrationScene());
@@ -259,7 +277,7 @@ private:
         connect(compactAction,&QAction::triggered,this,[this]{
             generated(avryj_printshop::Output::compactCalibrationScene());
             setWindowTitle("avryj-printshop - Movable one-inch target");
-            statusBar()->showMessage("25.4 mm square | Use File > Precision print and choose actual paper in driver");
+            statusBar()->showMessage("25.4 mm square | Use Print preview and choose actual paper in Printer settings");
         });
         auto *registrationAction = fileMenu->addAction("Open Letter registration sheet (6 x 8 inches)");
         connect(registrationAction,&QAction::triggered,this,[this]{

@@ -58,12 +58,12 @@ The native driver may still have settings outside avryj-printshop's control.
 The workspace has collapsible folder and document-information docks, viewer-local zoom,
 Ctrl+wheel and units in the properties dock. View > Preferences controls default units
 and the large raster buffer warning. File > Export lets you set physical dimensions,
-DPI, destination, resampling, JPEG quality and raster profile assignment/conversion.
+DPI, destination, resampling, JPEG quality and raster profile assignment/conversion. A persistent artwork preview reflects the selected source area and aspect ratio; it is not a full-resolution encoder proof.
 The default keeps original raster pixel dimensions (no resampling); JPEG and explicit
 color conversions can still change samples. Source files remain untouched. PNG density
 is read from pHYs; JPEG/TIFF and untagged inputs require size confirmation. Batch conversion
 uses shared settings, skips unverified densities and existing destinations, and reports
-actual output sizes. File > Multi-item precision sheet selects driver settings then lets
+actual output sizes. File > Multi-item precision sheet opens the layout preview first and lets
 you place/duplicate/resize items, drag or snap, arrange or explicitly shrink/clip, and fill
 with copies. Driver capabilities are not bypassed. Full details and limitations in
 [design review implementation](docs/design-review-implementation.md).
@@ -151,15 +151,15 @@ not all printers, paper sizes, or full-artwork/lenticular tolerances.
 
 ## Precision printing and lenticular registration
 
-**File > Precision print (actual size)** is separate from the original Print
-command. Select the real paper and media settings in the native printer dialog
-first. Then choose the artwork canvas (without original document margins) or
+**File > Print preview** (Ctrl+P) opens the artwork preview and placement controls first.
+Choose **Printer settings…** to select the native printer, paper and media.
+Then choose the artwork canvas (without original document margins) or
 full document paper, and center, align to the printable top-left, or enter a
 custom source origin in millimeters from the physical sheet edge. The preview
 shows the driver-reported printable rectangle and original-sized artwork. The
 print button is disabled if the source extends outside the selected page or the
 canvas exceeds its reported printable area. No implicit resize or crop is
-performed. The normal Print command keeps its original strict paper-size check.
+performed. The separate **Original document print (native dialog)…** command keeps the original strict paper-size check.
 Disable driver fit-to-page, scaling and borderless expansion yourself; the Qt
 layout cannot prove what the driver or printer actually does to a job.
 
@@ -328,7 +328,7 @@ The repository directory itself may retain its old name.
 
 ### Placement profiles and workflow review
 
-In **Precision print**, use **Printer profiles…** to save named source-area,
+In **Print preview**, use **Printer profiles…** to save named source-area,
 anchor and offset settings, with optional notes about paper/media/resolution.
 These are Avryj Printshop presets, not native printer-driver profiles. Use
 **Printer settings…** to change actual driver choices; the preview checks the
