@@ -1,7 +1,8 @@
 # Windows PowerShell 5.1. Run -InstallShortcuts once after the initial build.
 param(
     [switch]$InstallShortcuts,
-    [string]$MsysRoot = 'C:\msys64'
+    [string]$MsysRoot = 'C:\msys64',
+    [int]$WaitForProcessId = 0
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -46,6 +47,17 @@ try {
     try { $locked = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $locked = $true }
     if (!$locked) { Show-Message 'An update is already running.'; exit 1 }
     if (!(Test-Path -LiteralPath $bash)) { throw "MSYS2 not found at $MsysRoot" }
+    # An in-app handoff starts us before Qt exits. Wait for that process only;
+    # never kill it or replace files while another copy is open.
+    if ($WaitForProcessId -gt 0) {
+        $caller = Get-Process -Id $WaitForProcessId -ErrorAction SilentlyContinue
+        if ($caller) {
+            if ($caller.ProcessName -ne 'avryj-printshop') { throw 'The update caller is not Printshop.' }
+            try {
+                if (!$caller.WaitForExit(30000)) { throw 'Printshop did not close. Close it and try again.' }
+            } finally { $caller.Dispose() }
+        }
+    }
     if (Get-Process -Name 'avryj-printshop','avryj-printshop-cli' -ErrorAction SilentlyContinue) {
         Show-Message 'Please close Printshop, then open Update Printshop again.'
         exit 1
@@ -93,8 +105,12 @@ try {
         if ($choice -eq 'Yes') { Start-Process explorer.exe -ArgumentList ('"' + $logDir + '"') }
         exit 1
     }
-    $choice = [System.Windows.Forms.MessageBox]::Show('Printshop is up to date. Open it now?', $title, 'YesNo', 'Information')
-    if ($choice -eq 'Yes') { Start-Process -FilePath $app -WorkingDirectory $bundle }
+    if ($WaitForProcessId -gt 0) {
+        Start-Process -FilePath $app -WorkingDirectory $bundle
+    } else {
+        $choice = [System.Windows.Forms.MessageBox]::Show('Printshop is up to date. Open it now?', $title, 'YesNo', 'Information')
+        if ($choice -eq 'Yes') { Start-Process -FilePath $app -WorkingDirectory $bundle }
+    }
 } catch {
     Show-Message ("Update failed: " + $_.Exception.Message) 'Error'
     exit 1

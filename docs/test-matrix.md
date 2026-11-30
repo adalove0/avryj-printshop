@@ -8,7 +8,7 @@
 |---|---|---|---|
 | T00 | Native build | Fedora `cmake --preset debug`, build, `ctest --preset debug`; Windows UCRT64 `bash tools/build-windows.sh`. Record logs and actual tests run/skipped. | New precision commit unverified |
 | T01 | Package | Start portable executable from Explorer with no MSYS2 PATH; CLI staged smoke tests; verify no loader errors. | Earlier build required DLL workaround; new collector pending |
-| T02 | Updater | Install shortcuts, success update, no-change update, simulated failure, offline; working package remains available, logs accessible, no visible terminal. Test from actual Surface. | Simulated shell tests reported passed; GUI pending |
+| T02 | Updater | Install shortcuts; automatic startup offer on remote difference; Later retains current app, Update now closes app and launches updater; successful restart, no-change update, simulated failure, offline; working package remains available, logs accessible, no visible terminal. Test from actual Surface. | Simulated shell tests reported passed; GUI pending |
 | T03 | Revision check | Launch at upstream match; publish controlled commit, check reminder; pull but fail build and verify reminder persists; offline/manual check. Confirm app continues printing. | Local git tests reported passed; GUI pending |
 | T04 | Inch target | Ordinary Print built-in stroke-free Letter square; measure both ink edges with suitable instrument, record actual readings/uncertainty. | Qualitative exact pass 2026-11-28; repeat numeric |
 | T05 | Precision geometry | Center, top-left, custom offsets; canvas vs paper; overflow rejected. Compare expected mm and generated PDF page/ink geometry, then physical supported media. Test landscape and cancel paths. | C++ tests written; not run in assistant environment |
@@ -89,3 +89,5 @@ T16 batch conversion and batch export reported working by Ada at 6c65512. T04/T0
 | T26 | Pitch UI: preview, invalidate on edit, explicit print, closest/accepted history, refine, restore, save/load/new session | Generate/record/refine/invalidate tests written; manual session & hardware acceptance pending |
 | T27 | Lentigram XML read-only: observed sample, external/missing/repeated refs, DTD and malformed input rejection, import settings | Synthetic native tests written; actual sample reviewed via independent extraction; native execution pending |
 | T28 | Physical optical/mechanical test comparison on known lens, supported media, both printer axes, exact settings, viewing distance, compare existing workflow | Open, no new project fixture needed; obtain original pitch test at next natural session |
+
+T02 startup offer follow-up: `update-offer` exercises synthetic probe results, acceptance/deferral, launch failure, manual offer and modal-dialog deferral with a fake launcher. Native Qt execution and real Windows PID handoff/restart remain unverified until built and tested. Existing read-only probe and staged packaging simulations remain separate.
