@@ -83,6 +83,10 @@ raster inputs keep source pixel dimensions. TIFF requires the optional Qt imagef
 plugin (`qt6-qtimageformats` on Fedora; `mingw-w64-ucrt-x86_64-qt6-imageformats` on MSYS2).
 Existing Windows installations without TIFF can still build and use other formats.
 Print diagnostics contain session-local app-reported errors/submissions; not hardware proof.
+Help > Print troubleshooting log shows a bounded, persistent local operation trace
+for printer-dialog and precision-preview failures, even after restarting. It records
+fixed operation labels and timestamps, not printer names, filenames or network details.
+No automatic upload. A last checkpoint identifies a region to investigate, not a crash stack.
 
 ## Tests
 

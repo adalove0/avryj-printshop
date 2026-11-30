@@ -132,6 +132,10 @@ target_link_libraries(avryj-printshop PRIVATE
     Qt6::Widgets
 )
 
+if(WIN32)
+    target_link_libraries(avryj-printshop PRIVATE user32)
+endif()
+
 # Command-line application
 
 add_executable(avryj-printshop-cli
@@ -154,6 +158,9 @@ if(BUILD_TESTING)
     target_link_libraries(avryj-printshop-desktop-workflow-test PRIVATE avryj_printshop_print Qt6::Widgets)
     add_executable(avryj-printshop-update-offer-test tests/unit/updateoffertest.cpp)
     target_link_libraries(avryj-printshop-update-offer-test PRIVATE Qt6::Widgets Qt6::Test)
+    if(WIN32)
+        target_link_libraries(avryj-printshop-update-offer-test PRIVATE user32)
+    endif()
     add_test(NAME update-offer COMMAND avryj-printshop-update-offer-test)
     set_tests_properties(update-offer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
     add_executable(avryj-printshop-pitch-test tests/unit/pitchtest.cpp)

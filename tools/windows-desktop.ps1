@@ -92,6 +92,15 @@ try {
         -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     [void]$process.Handle
+    # Request foreground activation once. The initiating Qt process grants
+    # foreground permission before exiting on an accepted in-app update.
+    # Do not keep the progress window on top of unrelated applications.
+    $form.ShowInTaskbar = $true
+    $form.Add_Shown({
+        param($sender, $eventArgs)
+        $sender.BringToFront()
+        $sender.Activate()
+    })
     $form.Show()
     while (!$process.HasExited) {
         [System.Windows.Forms.Application]::DoEvents()

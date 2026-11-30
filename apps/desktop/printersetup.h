@@ -1,4 +1,5 @@
 #pragma once
+#include "diagnosticlog.h"
 #include <QPrinter>
 #include <QPrintDialog>
 #include <QPageSize>
@@ -19,9 +20,17 @@ inline void ensurePreviewPage(QPrinter &printer) {
     }
 }
 inline bool choosePrintDestination(QPrinter &printer,QWidget *parent) {
-    QPrintDialog dialog(&printer,parent);
-    dialog.setWindowTitle("Printer and paper settings — return to preview");
-    return dialog.exec()==QDialog::Accepted;
+    tracePrintStep("Printer settings: constructing dialog");
+    bool accepted=false;
+    {
+        QPrintDialog dialog(&printer,parent);
+        dialog.setWindowTitle("Printer and paper settings — return to preview");
+        tracePrintStep("Printer settings: entering dialog");
+        accepted=dialog.exec()==QDialog::Accepted;
+        tracePrintStep(accepted?"Printer settings: dialog accepted":"Printer settings: dialog cancelled");
+    }
+    tracePrintStep("Printer settings: dialog destroyed");
+    return accepted;
 }
 inline QString destinationText(const QPrinter &printer) {
     if (!printerReady(printer)) return "No print destination selected — choose Printer settings… to print. Preview only.";

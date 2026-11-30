@@ -20,6 +20,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 inline void showPrinterDiagnostics(QWidget *parent, const QPrinter &printer)
 {
@@ -81,7 +82,9 @@ private:
 
 class PrecisionPrintDialog : public QDialog {
 public:
-    PrecisionPrintDialog(const avryj_printshop::PmwScene &scene, QPrinter &printer, QWidget *parent)
+    using PrinterChooser = std::function<bool(QPrinter &, QWidget *)>;
+    PrecisionPrintDialog(const avryj_printshop::PmwScene &scene, QPrinter &printer, QWidget *parent,
+                         PrinterChooser choosePrinter=desktop::choosePrintDestination)
         : QDialog(parent), m_scene(scene), m_printer(printer)
     {
         setWindowTitle("Precision print — size and placement");
@@ -129,10 +132,20 @@ public:
             m_profileNotes->setText("Last applied profile: "+m_profileName+" (placement remains editable)\nDriver reminder: "+m_driverNotes.left(240)+(m_driverNotes.size()>240?"…":""));m_profileNotes->setToolTip(m_driverNotes);m_profileNotes->setTextFormat(Qt::PlainText);m_profileNotes->show();refresh();
         });
         auto *settings=new QPushButton("Printer settings…",this);actions->insertWidget(0,settings);
-        connect(settings,&QPushButton::clicked,this,[this]{desktop::choosePrintDestination(m_printer,this);refresh();});
+        settings->setObjectName("precisionPrinterSettings");
         auto *diagnostics=new QPushButton("Printer diagnostics",this);actions->addWidget(diagnostics);
+        connect(settings,&QPushButton::clicked,this,[this,choosePrinter,profiles,diagnostics,fit]{
+            // Rejection is not proof that a native driver left its configuration intact.
+            // Do not query the same engine again until the user confirms a destination.
+            m_destinationUnconfirmed=true;
+            m_destinationUnconfirmed=!choosePrinter(m_printer,this);
+            profiles->setEnabled(!m_destinationUnconfirmed);
+            diagnostics->setEnabled(!m_destinationUnconfirmed);
+            fit->setEnabled(!m_destinationUnconfirmed);
+            refresh(true);
+        });
         connect(diagnostics,&QPushButton::clicked,this,[this]{showPrinterDiagnostics(this,m_printer);});
-        connect(m_buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);
+        connect(m_buttons,&QDialogButtonBox::accepted,this,[this]{refresh(true);if(m_buttons->button(QDialogButtonBox::Ok)->isEnabled())accept();});
         connect(m_buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);
         connect(m_area,&QComboBox::currentIndexChanged,this,[this]{refresh();});
         connect(m_anchor,&QComboBox::currentIndexChanged,this,[this]{refresh();});
@@ -156,6 +169,7 @@ protected:
 private:
     void fitToPage() {
         using namespace avryj_printshop;
+        if(m_destinationUnconfirmed||!m_printer.isValid())return;
         const auto original=Output::sizeMm(m_scene,area()),canvas=m_scene.canvasSizeMm();
         const auto plan=planPrint(m_scene,area(),m_printer.pageLayout(),{});
         if(original.isEmpty()||canvas.isEmpty()||plan.printableMm.isEmpty())return;
@@ -167,12 +181,33 @@ private:
         if(lo<0.00001)return;
         m_anchor->setCurrentIndex(0);m_scale->setValue(std::floor(lo*100000.0+1e-8)/1000.0);refresh();
     }
-    void refresh() {
+    void refresh(bool trace=false) {
         using namespace avryj_printshop;
         const bool custom=placement().anchor==PrintAnchor::Custom;
         m_x->setEnabled(custom); m_y->setEnabled(custom);
-        m_driverDpi->setText(QString("%1 / %2 (driver-selected)").arg(m_printer.logicalDpiX()).arg(m_printer.logicalDpiY()));
-        const auto plan=planPrint(m_scene,area(),m_printer.pageLayout(),placement());
+        auto step=[trace](const QString &label){if(trace)tracePrintStep(label);};
+        auto unavailable=[this]{
+            m_driverDpi->setText("Unavailable");
+            // The last confirmed page is safe value data, not a live driver query.
+            // Keep the layout editable while it is explicitly marked unconfirmed.
+            m_preview->setPlan(m_lastLayout.isValid()?planPrint(m_scene,area(),m_lastLayout,placement()):PrintPlan{},area());
+            m_destination->setText("Printer configuration unavailable or unconfirmed — reopen Printer settings and confirm a destination.");
+            m_summary->setText("Artwork placement retained. Printing is disabled until a valid configuration is available.");
+            m_buttons->button(QDialogButtonBox::Ok)->setEnabled(false);
+        };
+        if(m_destinationUnconfirmed){step("Precision preview: settings cancelled; driver queries skipped");unavailable();return;}
+        step("Precision preview: checking printer validity");
+        if(!m_printer.isValid()){step("Precision preview: invalid printer");unavailable();return;}
+        step("Precision preview: reading page layout");
+        const auto layout=m_printer.pageLayout();
+        if(!layout.isValid()){step("Precision preview: invalid layout");unavailable();return;}
+        m_lastLayout=layout;
+        step("Precision preview: reading logical DPI");
+        const auto dpiX=m_printer.logicalDpiX(),dpiY=m_printer.logicalDpiY();
+        if(dpiX<=0||dpiY<=0){step("Precision preview: invalid DPI");unavailable();return;}
+        m_driverDpi->setText(QString("%1 / %2 (driver-selected)").arg(dpiX).arg(dpiY));
+        step("Precision preview: calculating placement");
+        const auto plan=planPrint(m_scene,area(),layout,placement());
         m_preview->setPlan(plan,area());
         const auto canvas=m_scene.canvasSizeMm()*placement().scale;
         const auto source=Output::sizeMm(m_scene,area())*placement().scale;
@@ -180,11 +215,15 @@ private:
             .arg(desktop::sizeText(plan.pageMm.size(),m_unit),desktop::sizeText(plan.printableMm.size(),m_unit),
                  desktop::sizeText(source,m_unit),desktop::sizeText(canvas,m_unit),QString::number(placement().scale*100,'f',3),
                  plan.valid() ? QString("Canvas origin: %1, %2 %3").arg(plan.artworkMm.x()/m_u,0,'f',3).arg(plan.artworkMm.y()/m_u,0,'f',3).arg(m_unit) : plan.error));
+        step("Precision preview: checking destination");
         m_destination->setText(desktop::destinationText(m_printer));
         m_buttons->button(QDialogButtonBox::Ok)->setEnabled(plan.valid() && desktop::printerReady(m_printer));
+        step("Precision preview: refresh completed");
     }
     const avryj_printshop::PmwScene &m_scene;
     QPrinter &m_printer;
+    bool m_destinationUnconfirmed=false;
+    QPageLayout m_lastLayout;
     QString m_unit=desktop::unitPreference();
     double m_u=desktop::mmPerUnit(m_unit);
     QString m_profileName,m_driverNotes;

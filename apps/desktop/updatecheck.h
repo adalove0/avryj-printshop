@@ -140,7 +140,14 @@ private:
         updater.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {
             args->flags |= CREATE_NO_WINDOW;
         });
-        return updater.startDetached();
+        qint64 updaterPid = 0;
+        if (!updater.startDetached(&updaterPid)) return false;
+        // Transfer foreground permission while the user-initiated offer is
+        // still in our process, before closing the main window. Windows can
+        // deny or revoke this permission; failure is not a failed launch.
+        if (updaterPid > 0)
+            AllowSetForegroundWindow(static_cast<DWORD>(updaterPid));
+        return true;
 #else
         return false;
 #endif
@@ -165,6 +172,16 @@ private:
         auto *later = offer.addButton(tr("Later"), QMessageBox::RejectRole);
         offer.setDefaultButton(later);
         offer.setEscapeButton(later);
+        // A modal dialog is not necessarily the foreground window on Windows.
+        // Request activation once, without a persistent always-on-top flag.
+        offer.setWindowModality(Qt::WindowModal);
+        offer.show();
+        offer.raise();
+        offer.activateWindow();
+        QTimer::singleShot(0, &offer, [&offer] {
+            if (offer.isVisible() && !offer.isActiveWindow())
+                QApplication::alert(&offer);
+        });
         offer.exec();
         if (offer.clickedButton() == now) {
             // Launch first so a failed process start leaves the app usable.

@@ -79,6 +79,18 @@ void pitchGui(const QString &directory){
     {PitchDialog large(directory,nullptr);large.show();QApplication::processEvents();checkPitchPanel(large);large.close();}
     QApplication::setFont(oldFont);
 }
+void traceRegression(const QString &directory){
+    printTracePath()=directory+"/trace.log";
+    tracePrintStep("Printer settings: entering dialog");
+    tracePrintStep("Precision preview: reading page layout");
+    const auto trace=printTraceReport();
+    check(trace.indexOf("entering dialog")>=0&&trace.indexOf("reading page layout")>trace.indexOf("entering dialog"),"Trace checkpoints persisted in order of operations");
+    QFile file(printTracePath());check(file.open(QIODevice::WriteOnly|QIODevice::Truncate),"Prepare bounded trace");
+    check(file.write(QByteArray(128*1024,'x'))==128*1024,"Write large trace");file.close();
+    tracePrintStep("Application started");
+    check(printTraceReport().contains("Application started")&&QFileInfo(printTracePath()).size()<1024,"Trace resets at size limit");
+    printTracePath().clear();
+}
 void exercise(const QString &directory){
     QSettings settings;settings.setValue("display/unit","mm");settings.setValue("export/remember",false);
     Artwork a;a.scene=Output::compactCalibrationScene();a.path=directory+"/sample.sig";
@@ -127,7 +139,38 @@ void exercise(const QString &directory){
     check(guarded.result()!=QDialog::Accepted&&!QFileInfo::exists(destination),"Enter never submits sheet print");guarded.close();
     PrecisionPrintDialog guardedPrecision(a.scene,printer,nullptr);guardedPrecision.show();QApplication::processEvents();
     pressReturn(control<QDoubleSpinBox>(guardedPrecision,"precisionScale"));pressReturn(control<QPushButton>(guardedPrecision,"precisionPrint"));pressReturn(&guardedPrecision);
-    check(guardedPrecision.result()!=QDialog::Accepted,"Enter never accepts precision print");guardedPrecision.close();
+    check(guardedPrecision.result()!=QDialog::Accepted,"Enter never accepts precision print");
+    auto *precisionPrint=control<QPushButton>(guardedPrecision,"precisionPrint");
+    check(precisionPrint->isEnabled(),"Precision print enabled with ready PDF destination");
+    // Clearing a PDF filename may switch QPrinter to NativeFormat when a
+    // system printer exists. Force the intended no-destination PDF state
+    // explicitly so this test is independent of installed printers.
+    printer.setOutputFileName(QString());
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    check(printer.outputFormat()==QPrinter::PdfFormat&&printer.outputFileName().isEmpty(),"Test setup: PDF destination removed");
+    check(!printerReady(printer),"Test setup: removed destination cannot submit");
+    precisionPrint->click();
+    check(guardedPrecision.result()!=QDialog::Accepted,"Revalidate removed destination: dialog must not accept");
+    check(!precisionPrint->isEnabled(),"Revalidate removed destination: print button must disable");
+    check(!QFileInfo::exists(destination),"Removed destination must not create a PDF");
+    guardedPrecision.close();
+    printer.setOutputFileName(destination);
+    check(printer.setPageLayout(QPageLayout(QPageSize(QPageSize::Letter),QPageLayout::Portrait,QMarginsF(5,5,5,5),QPageLayout::Millimeter)),"Restore PDF test printer geometry");
+    bool confirm=false;
+    PrecisionPrintDialog reconnect(a.scene,printer,nullptr,[&confirm](QPrinter &,QWidget *){return confirm;});
+    auto *reconnectPrint=control<QPushButton>(reconnect,"precisionPrint");
+    auto *reconnectSettings=control<QPushButton>(reconnect,"precisionPrinterSettings");
+    auto *reconnectScale=control<QDoubleSpinBox>(reconnect,"precisionScale");
+    check(reconnectPrint->isEnabled(),"Ready before printer settings cancellation");
+    reconnectScale->setValue(75);
+    reconnectSettings->click();
+    check(!reconnectPrint->isEnabled(),"Cancelled settings invalidate print authorization");
+    near(reconnect.placement().scale,0.75,"Cancelled settings preserve artwork scale");
+    reconnectScale->setValue(65);
+    check(!reconnectPrint->isEnabled(),"Placement edits cannot reenable unconfirmed printer");
+    confirm=true;reconnectSettings->click();
+    check(reconnectPrint->isEnabled(),"Confirmed settings reenable valid printer");
+    near(reconnect.placement().scale,0.65,"Confirmed settings preserve edited artwork scale");
 }
 }
-int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");exercise(dir.path());pitchGui(dir.path());check(argc==2,"Expected warned fixture argument");batchPreflight(dir.path(),QString::fromLocal8Bit(argv[1]));return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}
+int main(int argc,char **argv){QApplication app(argc,argv);QTemporaryDir dir;try{check(dir.isValid(),"Temporary settings directory");QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());QCoreApplication::setOrganizationName("avryj-test-isolated");QCoreApplication::setApplicationName("desktop-workflow");traceRegression(dir.path());exercise(dir.path());pitchGui(dir.path());check(argc==2,"Expected warned fixture argument");batchPreflight(dir.path(),QString::fromLocal8Bit(argv[1]));return 0;}catch(const std::exception &e){QTextStream(stderr)<<e.what()<<'\n';return 1;}}

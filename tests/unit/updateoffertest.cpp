@@ -20,6 +20,7 @@ void exercise(bool accept, bool launchSucceeds, bool manual = false, bool defer 
 {
     QMainWindow window;
     int launches = 0, offers = 0, warnings = 0;
+    bool offerPresentationOk = false;
     UpdateCheck update(&window, window.statusBar(), [&] { ++launches; return launchSucceeds; });
     window.show();
     QTest::qWait(20);
@@ -30,6 +31,10 @@ void exercise(bool accept, bool launchSucceeds, bool manual = false, bool defer 
         if (!box) return;
         if (box->windowTitle() == "Printshop update available") {
             ++offers;
+            // Offscreen tests cannot measure OS foreground ownership. They
+            // can verify that the offer is visible, owned and not sticky.
+            offerPresentationOk = box->isVisible() && box->parentWidget() == &window &&
+                box->isModal() && !box->windowFlags().testFlag(Qt::WindowStaysOnTopHint);
             for (auto *button : box->buttons()) {
                 if (box->buttonRole(button) == (accept ? QMessageBox::AcceptRole : QMessageBox::RejectRole)) {
                     button->click();
@@ -73,6 +78,7 @@ void exercise(bool accept, bool launchSucceeds, bool manual = false, bool defer 
         QTest::qWait(100);
     }
     require(offers == 1, "Exactly one actionable offer after a different revision");
+    require(offerPresentationOk, "Offer must be visible, owned, modal and not always on top");
     require(launches == (accept ? 1 : 0), "Only explicit acceptance launches the updater");
     require(warnings == (accept && !launchSucceeds ? 1 : 0), "Report launch failure only");
     require(window.isVisible() == !(accept && launchSucceeds), "Close only after successful handoff");

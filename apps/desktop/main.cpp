@@ -198,6 +198,7 @@ private:
         const auto *scene = m_preview->scene();
         if (!scene) return;
         OutputOptions options;
+        tracePrintStep(precision?"Precision print: constructing printer":"Original print: constructing printer");
         QPrinter printer(QPrinter::HighResolution);
         auto paper = scene->paperSizeMm;
         const auto orientation = paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait;
@@ -209,13 +210,16 @@ private:
         desktop::ensurePreviewPage(printer);
         try {
             if (precision) {
+                tracePrintStep("Precision print: constructing placement dialog");
                 PrecisionPrintDialog placement(*scene,printer,this);
                 if (placement.exec() != QDialog::Accepted) return;
                 if (!approveOutput(*scene,options)) return;
                 if (!desktop::printerReady(printer)) return;
                 options.area = placement.area();
                 printer.setDocName("Avryj Printshop - precision artwork");
+                tracePrintStep("Precision print: submitting artwork");
                 printPlaced(printer,*scene,options,placement.placement());
+                tracePrintStep("Precision print: submission returned");
             } else {
                 if (!desktop::choosePrintDestination(printer,this) || !approveOutput(*scene,options)) return;
                 printer.setDocName("Avryj Printshop - original document");
@@ -224,6 +228,7 @@ private:
             logPrintEvent(desktop::submissionText(printer)+" | "+desktop::destinationText(printer)+" | Qt state: "+desktop::printerStateText(printer));
             statusBar()->showMessage(desktop::submissionText(printer));
         } catch (const std::exception &e) {
+            tracePrintStep("Print: caught standard exception");
             logPrintEvent("Print failed: "+QString::fromUtf8(e.what()));
             QMessageBox::critical(this,"Printing failed",QString::fromUtf8(e.what()));
         }
@@ -348,6 +353,17 @@ private:
             QPrinter printer(QPrinterInfo::printerInfo(name),QPrinter::HighResolution);
             showPrinterDiagnostics(this,printer);
         });
+        auto *traceAction=helpMenu->addAction("Print troubleshooting log…");
+        connect(traceAction,&QAction::triggered,this,[this]{
+            QDialog dialog(this);dialog.setWindowTitle("Print troubleshooting log");
+            auto *layout=new QVBoxLayout(&dialog);
+            auto *text=new QPlainTextEdit(printTraceReport(),&dialog);text->setReadOnly(true);layout->addWidget(text);
+            auto *buttons=new QDialogButtonBox(QDialogButtonBox::Close,&dialog);
+            auto *copy=buttons->addButton("Copy log",QDialogButtonBox::ActionRole);
+            connect(copy,&QPushButton::clicked,&dialog,[text]{QApplication::clipboard()->setText(text->toPlainText());});
+            connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);layout->addWidget(buttons);
+            dialog.resize(680,420);dialog.exec();
+        });
         auto *updateAction = helpMenu->addAction("Check for &updates...");
         connect(updateAction, &QAction::triggered, this, [this] { m_updates->check(true); });
     }
@@ -367,6 +383,8 @@ int main(int argc, char *argv[])
         "avryj-printshop");
 
     QApplication::setOrganizationName("avryj");
+    initializePrintTrace();
+    tracePrintStep("Application started");
     MainWindow window;
 
     window.show();
